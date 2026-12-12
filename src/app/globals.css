@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #ebebeb;
+  --color-frame: #f6f6f6;
+  --color-card: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #6f6f6f;
+  --color-line: #e7e7e7;
+  --color-accent: #f05a28;
+  --color-accent-soft: #fde8df;
+  --color-good: #16a34a;
+  --color-good-soft: #dcfce7;
+  --color-warn: #ca8a04;
+  --color-warn-soft: #fef9c3;
+  --color-bad: #dc2626;
+  --color-bad-soft: #fee2e2;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(-45deg, #f05a28 0 3px, #f7845c 3px 6px);
+}
+
+.track {
+  background-image: repeating-linear-gradient(-45deg, #e4e4e4 0 3px, #f1f1f1 3px 6px);
+}

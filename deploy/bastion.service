@@ -1,0 +1,26 @@
+[Unit]
+Description=Bastion control panel
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ops
+Group=ops
+SupplementaryGroups=docker
+WorkingDirectory=/opt/bastion
+EnvironmentFile=/etc/bastion/bastion.env
+Environment=NODE_ENV=production
+# /var/lib/bastion holds the panel database; systemd creates it owned by ops, mode 0700.
+StateDirectory=bastion
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

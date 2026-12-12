@@ -1,0 +1,38 @@
+# Rendered by setup-server.sh into /etc/caddy/Caddyfile. Every backend listens
+# on 127.0.0.1 only; this file is the single public entry point.
+
+panel.__HOST__ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Supabase Studio has no login of its own here: the panel session gates it,
+# and Caddy supplies the gateway's dashboard credentials on the way in.
+studio.__HOST__ {
+	forward_auth 127.0.0.1:3000 {
+		uri /api/auth/verify
+	}
+	@client_auth header Authorization *
+	handle @client_auth {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up Authorization "Basic __STUDIO_BASIC__"
+		}
+	}
+}
+
+# Public Supabase API for apps. Keys protect it; the dashboard routes are not served here.
+api.__HOST__ {
+	@api path /auth/v1/* /rest/v1/* /storage/v1/* /realtime/v1/* /functions/v1/* /graphql/v1/*
+	handle @api {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		respond 404
+	}
+}
+
+# Other apps on this server drop their own site blocks here.
+import /etc/caddy/sites/*.caddy
