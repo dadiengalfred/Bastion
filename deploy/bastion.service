@@ -11,6 +11,10 @@ SupplementaryGroups=docker
 WorkingDirectory=/opt/bastion
 EnvironmentFile=/etc/bastion/bastion.env
 Environment=NODE_ENV=production
+# ProtectHome hides /home, so git and docker keep their config in the panel's own state folder;
+# otherwise docker can't load its CLI plugins (buildx) and falls back to the legacy builder.
+Environment=HOME=/var/lib/bastion
+Environment=DOCKER_CONFIG=/var/lib/bastion/.docker
 # /var/lib/bastion holds the panel database; systemd creates it owned by ops, mode 0700.
 StateDirectory=bastion
 StateDirectoryMode=0700
