@@ -61,6 +61,18 @@ function readJson<T>(tree: Tree, path: string): T | null {
 
 const sh = (cmd: string) => JSON.stringify(["sh", "-c", cmd]);
 
+// With no database connected Laravel's defaults point at database/database.sqlite (sessions,
+// cache and queue all use it), which isn't in Git, so create it. Migrations run on every start;
+// a failure is logged and the app still comes up so its own error page can explain.
+const LARAVEL_START = [
+  'if [ "${DB_CONNECTION:-sqlite}" = sqlite ]; then mkdir -p database && touch database/database.sqlite; fi',
+  "php artisan package:discover --ansi || true",
+  'php artisan migrate --force --no-interaction || echo "Bastion: migrations failed; check the database variables."',
+  "php artisan storage:link || true",
+  "chown -R www-data:www-data storage bootstrap/cache database 2>/dev/null || true",
+  "exec apache2-foreground",
+].join("; ");
+
 // --- Node ----------------------------------------------------------------------------------------
 
 type Pm = { name: "npm" | "pnpm" | "yarn" | "bun"; install: string; run: (script: string) => string; image: string };
@@ -253,7 +265,10 @@ export function detect(tree: Tree, o: Overrides = {}): Plan {
         "FROM php:8.4-apache",
         "RUN apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev libpng-dev libpq-dev libicu-dev \\",
         "  && docker-php-ext-install pdo_mysql pdo_pgsql zip gd intl bcmath opcache && a2enmod rewrite \\",
-        "  && rm -rf /var/lib/apt/lists/*",
+        "  && pecl install redis && docker-php-ext-enable redis \\",
+        "  && rm -rf /var/lib/apt/lists/* /tmp/pear",
+        // The proxy terminates HTTPS; without this Laravel builds http:// links and asset URLs.
+        `RUN echo 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-enabled/forwarded-https.conf`,
         "COPY --from=composer:2 /usr/bin/composer /usr/bin/composer",
         "ENV APACHE_DOCUMENT_ROOT=/var/www/html/public COMPOSER_ALLOW_SUPERUSER=1",
         "RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \\",
@@ -266,7 +281,7 @@ export function detect(tree: Tree, o: Overrides = {}): Plan {
         "  && chown -R www-data:www-data storage bootstrap/cache",
         o.build ? `RUN ${o.build}` : "",
         "EXPOSE 80",
-        `CMD ${sh(o.start ?? "php artisan package:discover --ansi || true; php artisan storage:link || true; apache2-foreground")}`,
+        `CMD ${sh(o.start ?? LARAVEL_START)}`,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -427,6 +442,7 @@ export function detect(tree: Tree, o: Overrides = {}): Plan {
       dockerfile: [
         "FROM php:8.4-apache",
         "RUN docker-php-ext-install pdo_mysql mysqli && a2enmod rewrite",
+        `RUN echo 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-enabled/forwarded-https.conf`,
         "WORKDIR /var/www/html",
         "COPY . .",
         tree.has("composer.json") ? "COPY --from=composer:2 /usr/bin/composer /usr/bin/composer" : "",

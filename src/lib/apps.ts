@@ -8,7 +8,17 @@ import { containerState, docker, ensureNetwork, freePort, MANAGED_LABEL, NAME_RU
 import { decrypt, encrypt } from "./crypto";
 import { db } from "./db";
 import { env } from "./env";
-import { DOCKERIGNORE, detect, type Tree } from "./frameworks";
+import { credentialsOf, databaseState, listDatabases, type ManagedDatabase } from "./databases";
+import { ENGINE_SPECS } from "./engines";
+import {
+  databaseVars,
+  type EnvTemplate,
+  expandRefs,
+  isPublicKey,
+  productionEnv,
+  readEnvTemplate,
+} from "./envtemplate";
+import { DOCKERIGNORE, detect, FRAMEWORKS, type Tree } from "./frameworks";
 import { defaultDomain, HOSTNAME_RULE, isReservedHost, RESERVED_NAMES, routeApp, unrouteApp } from "./routes";
 
 const ENV_PURPOSE = "app-env";
@@ -34,6 +44,8 @@ const AppRow = z.object({
   memory_mb: z.number(),
   cpus: z.number(),
   env: z.string().nullable(),
+  env_template: z.string().nullable().optional(),
+  env_changed_at: z.number().nullable().optional(),
   current_deployment: z.number().nullable(),
   created_at: z.number(),
   created_by: z.string(),
@@ -55,6 +67,8 @@ export type App = {
   domain: string | null;
   memoryMb: number;
   cpus: number;
+  envTemplate: EnvTemplate | null;
+  envChangedAt: number | null;
   currentDeployment: number | null;
   createdAt: number;
   createdBy: string;
@@ -77,10 +91,22 @@ function toApp(r: z.infer<typeof AppRow>): App {
     domain: r.domain,
     memoryMb: r.memory_mb,
     cpus: r.cpus,
+    envTemplate: parseStoredTemplate(r.env_template ?? null),
+    envChangedAt: r.env_changed_at ?? null,
     currentDeployment: r.current_deployment,
     createdAt: r.created_at,
     createdBy: r.created_by,
   };
+}
+
+const StoredTemplate = z.object({ file: z.string(), entries: z.array(z.tuple([z.string(), z.string()])) });
+function parseStoredTemplate(text: string | null): EnvTemplate | null {
+  if (!text) return null;
+  try {
+    return StoredTemplate.parse(JSON.parse(text));
+  } catch {
+    return null;
+  }
 }
 
 const DeploymentRow = z.object({
@@ -190,6 +216,11 @@ export const CreateApp = Settings.extend({
     .refine((n) => !RESERVED_NAMES.has(n) && !n.startsWith("studio-"), "That name is reserved"),
   source: z.enum(["git", "image"]),
   repoUrl: optional(RepoUrl),
+  // From the inspect step: shapes how a linked database is written (Laravel wants DB_* keys).
+  framework: optional(z.enum(Object.keys(FRAMEWORKS) as [keyof typeof FRAMEWORKS, ...(keyof typeof FRAMEWORKS)[]])),
+  envText: optional(z.string().max(100_000)),
+  // An existing database's name, or "new:<engine>" to create one for this app.
+  database: optional(z.string().trim().max(48)),
 }).superRefine((v, ctx) => {
   if (v.source === "git" && !v.repoUrl) ctx.addIssue({ code: "custom", message: "Enter the repository URL" });
   if (v.source === "image" && !v.image) ctx.addIssue({ code: "custom", message: "Enter the image name" });
@@ -229,9 +260,49 @@ export function getEnv(app: App): Record<string, string> {
   return z.record(z.string(), z.string()).parse(JSON.parse(decrypt(r.env, ENV_PURPOSE)));
 }
 
-export function setEnv(app: App, vars: Record<string, string>): void {
+/** `touch: false` is for values the deploy itself fills in, which the running version already has. */
+export function setEnv(app: App, vars: Record<string, string>, { touch = true } = {}): void {
   const value = Object.keys(vars).length ? encrypt(JSON.stringify(vars), ENV_PURPOSE) : null;
-  db().prepare("UPDATE apps SET env = ? WHERE id = ?").run(value, app.id);
+  if (touch) db().prepare("UPDATE apps SET env = ?, env_changed_at = ? WHERE id = ?").run(value, Date.now(), app.id);
+  else db().prepare("UPDATE apps SET env = ? WHERE id = ?").run(value, app.id);
+}
+
+/** Adds or replaces only the given keys; the rest stay as they are, unseen. */
+export function mergeEnv(app: App, add: Record<string, string>): string[] {
+  const vars = { ...getEnv(app), ...add };
+  if (Object.keys(vars).length > 300) throw new Error("At most 300 variables");
+  setEnv(app, vars);
+  return Object.keys(vars);
+}
+
+export function removeEnvKey(app: App, key: string): string[] {
+  const vars = getEnv(app);
+  delete vars[key];
+  setEnv(app, vars);
+  return Object.keys(vars);
+}
+
+/** Wires a managed database in without its password ever passing through the browser. */
+export function linkDatabase(app: App, database: ManagedDatabase, key?: string | null): string[] {
+  const spec = ENGINE_SPECS[database.engine];
+  const creds = credentialsOf(database);
+  const add = databaseVars(
+    app.framework,
+    database.engine,
+    creds,
+    database.container,
+    spec.port,
+    spec.url(creds, database.container, spec.port),
+    key,
+  );
+  return mergeEnv(app, add);
+}
+
+/** The variables changed after the newest deploy started, so what's running doesn't have them. */
+export function envNeedsRedeploy(app: App): boolean {
+  if (!app.envChangedAt) return false;
+  const latest = db().prepare("SELECT MAX(created_at) AS t FROM deployments WHERE app_id = ?").get(app.id) as { t: number | null };
+  return latest.t != null && app.envChangedAt > latest.t;
 }
 
 export function envKeys(app: App): string[] {
@@ -294,8 +365,8 @@ export function createApp(input: z.infer<typeof CreateApp>, actor: { username: s
   db()
     .prepare(
       `INSERT INTO apps (name, source, repo_url, branch, root_dir, image, port, install_command, build_command,
-         start_command, domain, memory_mb, cpus, created_at, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         start_command, domain, memory_mb, cpus, created_at, created_by, framework)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       input.name,
@@ -313,6 +384,7 @@ export function createApp(input: z.infer<typeof CreateApp>, actor: { username: s
       input.cpus,
       Date.now(),
       actor.username,
+      input.framework ?? null,
     );
   const app = findApp(input.name);
   if (!app) throw new Error("App was not saved");
@@ -422,6 +494,73 @@ function setStatus(id: number, status: Deployment["status"], fields: Partial<Rec
  * Queues a deploy. Builds run one at a time so two big builds can't starve the server's memory.
  * With `from`, it re-runs an earlier deployment's image (a rollback) and skips the build.
  */
+/** A database created alongside the app may still be starting; the app would crash without it. */
+async function waitForLinkedDatabases(vars: Record<string, string>, say: (line: string) => void): Promise<void> {
+  const values = Object.values(vars);
+  const linked = listDatabases().filter((d) => values.some((v) => v === d.container || v.includes(`@${d.container}:`)));
+  for (const d of linked) {
+    const deadline = Date.now() + 4 * 60_000;
+    let told = false;
+    for (;;) {
+      const state = await databaseState(d);
+      if (state?.health === "healthy") break;
+      if (Date.now() > deadline) {
+        say(`${d.name} still isn't ready; starting the app anyway.`);
+        break;
+      }
+      if (!told) say(`Waiting for the database ${d.name} to be ready…`);
+      told = true;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+}
+
+export const InspectRepo = z.object({
+  name: z.string().trim().toLowerCase().max(32).optional(),
+  repoUrl: RepoUrl,
+  branch: optional(Branch),
+  rootDir: optional(RootDir),
+});
+
+let inspecting = 0;
+
+/**
+ * A quick look at the repository before the first deploy: what it is, and which variables its
+ * .env.example expects, so they can be filled in before anything crashes for want of them.
+ */
+export async function inspectRepo(input: z.infer<typeof InspectRepo>) {
+  if (inspecting >= 2) throw new Error("Another repository is being checked. Try again in a moment.");
+  inspecting++;
+  const dir = join(dataDir("inspect"), randomBytes(6).toString("hex"));
+  try {
+    const args = ["clone", "--depth", "1", "--single-branch", "--no-tags"];
+    if (input.branch) args.push("--branch", input.branch);
+    args.push("--", input.repoUrl, dir);
+    const gitEnv = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_ASKPASS: "/bin/false" };
+    const cloned = await run("git", args, { timeoutMs: 2 * 60_000, env: gitEnv });
+    if (cloned.code !== 0) throw new Error("Couldn't read the repository. Is it public, and does the branch exist?");
+    const context = resolve(dir, input.rootDir ?? ".");
+    if (relative(dir, context).startsWith("..") || !existsSync(context)) {
+      throw new Error(`The root directory "${input.rootDir}" doesn't exist in the repository`);
+    }
+    const tree = fsTree(context);
+    const plan = detect(tree);
+    const template = readEnvTemplate(tree);
+    const domain = input.name ? defaultDomain(input.name) : null;
+    const url = domain && env().BASTION_PROXY_DIR ? `https://${domain}` : null;
+    return {
+      framework: plan.framework,
+      label: plan.label,
+      port: plan.port,
+      templateFile: template?.file ?? null,
+      entries: productionEnv(plan.framework, template?.entries ?? [], url),
+    };
+  } finally {
+    inspecting--;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 export function queueDeploy(app: App, actor: { id: number; username: string }, ip: string, from?: Deployment): number {
   recoverInterrupted();
   if (activeDeployment(app)) throw new Error("A deploy is already in progress for this app");
@@ -429,7 +568,8 @@ export function queueDeploy(app: App, actor: { id: number; username: string }, i
     .prepare("INSERT INTO deployments (app_id, status, created_at, created_by) VALUES (?, 'queued', ?, ?)")
     .run(app.id, Date.now(), actor.username);
   const id = Number(r.lastInsertRowid);
-  appendFileSync(logPath(id), `Queued by ${actor.username} at ${new Date().toISOString()}\n`);
+  // Write, not append: deleting the newest app frees its ids, and a stale log must not show through.
+  writeFileSync(logPath(id), `Queued by ${actor.username} at ${new Date().toISOString()}\n`);
   const previous = g.bastionDeployQueue ?? Promise.resolve();
   g.bastionDeployQueue = previous.then(() => runDeploy(app.id, id, actor, ip, from)).catch(() => undefined);
   return id;
@@ -545,6 +685,8 @@ async function runDeploy(
       detectedPort = plan.port;
       say(`Detected ${plan.label}. It listens on port ${app.port ?? plan.port}.`);
       for (const note of plan.notes) say(note);
+      const template = readEnvTemplate(fsTree(context));
+      db().prepare("UPDATE apps SET env_template = ? WHERE id = ?").run(template ? JSON.stringify(template) : null, app.id);
       let dockerfile = join(context, "Dockerfile");
       if (plan.dockerfile) {
         dockerfile = join(context, "Dockerfile.bastion");
@@ -552,6 +694,14 @@ async function runDeploy(
         for (const [name, content] of Object.entries(plan.files ?? {})) writeFileSync(join(context, name), content);
         if (!existsSync(join(context, ".dockerignore"))) writeFileSync(join(context, ".dockerignore"), DOCKERIGNORE);
         appendFileSync(log, `\nGenerated Dockerfile:\n${plan.dockerfile}\n`);
+        // Browser-facing variables (NEXT_PUBLIC_*, VITE_*…) are compiled into the bundle, so the
+        // build needs them. Only those: they end up public anyway. Secrets stay runtime-only.
+        const publicVars = Object.entries(expandRefs(getEnv(app))).filter(([k]) => isPublicKey(k));
+        if (publicVars.length) {
+          const lines = publicVars.map(([k, v]) => `${k}=${JSON.stringify(v.replace(/\r?\n/g, " "))}`);
+          writeFileSync(join(context, ".env.production.local"), `${lines.join("\n")}\n`);
+          say(`Passed ${publicVars.length} public variable${publicVars.length === 1 ? "" : "s"} to the build: ${publicVars.map(([k]) => k).join(", ")}.`);
+        }
       }
       imageTag = `bastion-app-${app.name}:${id}`;
       say("Building…");
@@ -566,11 +716,24 @@ async function runDeploy(
 
     // Laravel refuses to boot without an APP_KEY; make one the first time so the deploy just works.
     const vars = getEnv(app);
-    if (framework === "laravel" && !vars.APP_KEY) {
-      vars.APP_KEY = `base64:${randomBytes(32).toString("base64")}`;
-      setEnv(app, vars);
-      say("Generated an APP_KEY and saved it in the app's environment.");
+    if (framework === "laravel") {
+      let filled = false;
+      if (!vars.APP_KEY) {
+        vars.APP_KEY = `base64:${randomBytes(32).toString("base64")}`;
+        say("Generated an APP_KEY and saved it in the app's environment.");
+        filled = true;
+      }
+      const url = appUrl(app, null);
+      if (!vars.APP_URL && url?.startsWith("https://")) {
+        vars.APP_URL = url;
+        filled = true;
+      }
+      if (filled) setEnv(app, vars, { touch: false });
+      if (!vars.DB_CONNECTION || vars.DB_CONNECTION === "sqlite") {
+        say("No database connected: Laravel will use SQLite inside the container, which is wiped on every deploy. Connect a database under Environment variables to keep data.");
+      }
     }
+    await waitForLinkedDatabases(vars, say);
 
     setStatus(id, "starting", { image_tag: imageTag, framework, commit_sha: commit });
     db().prepare("UPDATE apps SET framework = ? WHERE id = ?").run(framework, app.id);
@@ -583,7 +746,7 @@ async function runDeploy(
 
     // Values go through a private file that is deleted right after `docker run`, never through argv.
     envFile = join(dataDir("builds"), `env-${id}`);
-    const lines = Object.entries({ PORT: String(port), ...vars }).map(([k, v]) => `${k}=${v.replace(/\r?\n/g, " ")}`);
+    const lines = Object.entries(expandRefs({ PORT: String(port), ...vars })).map(([k, v]) => `${k}=${v.replace(/\r?\n/g, " ")}`);
     writeFileSync(envFile, `${lines.join("\n")}\n`, { mode: 0o600 });
     chmodSync(envFile, 0o600);
 

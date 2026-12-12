@@ -106,6 +106,10 @@ const MIGRATIONS: string[] = [
   `,
   // 3: the port the app listens on inside its container, so a rollback starts it the same way.
   `ALTER TABLE deployments ADD COLUMN app_port INTEGER;`,
+  // 4: the repo's .env.example (to show what's still unset) and when the variables last changed
+  // (to offer a redeploy once they differ from what's running).
+  `ALTER TABLE apps ADD COLUMN env_template TEXT;
+   ALTER TABLE apps ADD COLUMN env_changed_at INTEGER;`,
 ];
 
 const globalForDb = globalThis as unknown as { bastionDb?: DatabaseSync };

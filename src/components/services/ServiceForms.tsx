@@ -1,6 +1,7 @@
 "use client";
 
 import { Play, RotateCcw, RotateCw, Rocket, Square } from "lucide-react";
+import { type DbOption, EnvStep, type Inspection } from "@/components/services/EnvForms";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -47,23 +48,69 @@ function LimitFields({ memoryMb = 512, cpus = 1 }: { memoryMb?: number; cpus?: n
   );
 }
 
-export function CreateServiceForm({ frameworks }: { frameworks: string[] }) {
+export function CreateServiceForm({ frameworks, databases }: { frameworks: string[]; databases: DbOption[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<"git" | "image">("git");
   const [advanced, setAdvanced] = useState(false);
-  const { busy, error, run } = useFormAction();
+  // Step one's answers, kept while step two asks for the variables.
+  const [base, setBase] = useState<Record<string, string> | null>(null);
+  const [inspection, setInspection] = useState<Inspection | null>(null);
+  const check = useFormAction();
+  const create = useFormAction();
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onContinue(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const v = formValues(event.currentTarget);
-    const data = await run(() => sendJson<{ name: string }>("/api/apps", "POST", { ...v, source }));
+    if (source === "git") {
+      const data = await check.run(() =>
+        sendJson<Inspection>("/api/repo-inspect", "POST", {
+          name: v.name,
+          repoUrl: v.repoUrl,
+          branch: v.branch,
+          rootDir: v.rootDir,
+        }),
+      );
+      if (!data) return;
+      setInspection(data);
+    } else {
+      setInspection(null);
+    }
+    setBase(v);
+  }
+
+  async function onDeploy(extra: { envText: string; database: string; framework: string | null }) {
+    if (!base) return;
+    const data = await create.run(() =>
+      sendJson<{ name: string }>("/api/apps", "POST", {
+        ...base,
+        source,
+        envText: extra.envText,
+        database: extra.database,
+        framework: extra.framework ?? "",
+      }),
+    );
     if (data) router.push(`/services/${data.name}`);
   }
 
   if (!open) return <Button onClick={() => setOpen(true)}>New service</Button>;
+  if (base) {
+    return (
+      <div className="w-full rounded-2xl border border-line bg-card p-5">
+        <EnvStep
+          appName={base.name ?? ""}
+          inspection={inspection}
+          databases={databases}
+          busy={create.busy}
+          error={create.error}
+          onBack={() => setBase(null)}
+          onDeploy={onDeploy}
+        />
+      </div>
+    );
+  }
   return (
-    <form onSubmit={onSubmit} className="w-full space-y-4 rounded-2xl border border-line bg-card p-5">
+    <form onSubmit={onContinue} className="w-full space-y-4 rounded-2xl border border-line bg-card p-5">
       <div className="flex gap-2">
         {(["git", "image"] as const).map((s) => (
           <button
@@ -97,7 +144,7 @@ export function CreateServiceForm({ frameworks }: { frameworks: string[] }) {
           <Field label="Branch" hint="Leave empty for the default branch.">
             <input name="branch" placeholder="main" className={inputClass} />
           </Field>
-          <Field label="Root directory" hint="For monorepos: the folder the app lives in.">
+          <Field label="Root directory" hint="Leave empty if the app is at the top of the repo. For monorepos: the folder it lives in.">
             <input name="rootDir" placeholder="apps/web" className={inputClass} />
           </Field>
         </div>
@@ -106,14 +153,16 @@ export function CreateServiceForm({ frameworks }: { frameworks: string[] }) {
       <button type="button" onClick={() => setAdvanced((a) => !a)} className="text-[13px] text-muted hover:text-ink">
         {advanced ? "Hide" : "Show"} build and start commands
       </button>
-      {advanced && <CommandFields />}
+      <div className={advanced ? "" : "hidden"}>
+        <CommandFields />
+      </div>
       <p className="text-[12.5px] text-muted">
         Detected automatically: {frameworks.join(", ")}. A repository with its own Dockerfile is built with it as is.
       </p>
-      <FormError message={error} />
+      <FormError message={check.error} />
       <div className="flex gap-2">
-        <Button type="submit" busy={busy}>
-          <Rocket size={14} /> {busy ? "Starting…" : "Deploy"}
+        <Button type="submit" busy={check.busy}>
+          {check.busy ? "Reading the repository…" : "Continue"}
         </Button>
         <Button type="button" tone="light" onClick={() => setOpen(false)}>
           Cancel
@@ -238,128 +287,6 @@ export function RollbackButton({ name, id }: { name: string; id: number }) {
     >
       <RotateCcw size={12} /> {busy ? "Rolling back…" : "Roll back"}
     </button>
-  );
-}
-
-export function EnvEditor({
-  name,
-  keys,
-  totp,
-  databases,
-}: {
-  name: string;
-  keys: string[];
-  totp: boolean;
-  databases: { name: string; label: string }[];
-}) {
-  const router = useRouter();
-  const [text, setText] = useState<string | null>(keys.length ? null : "");
-  const [asking, setAsking] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const reveal = useFormAction();
-  const save = useFormAction();
-  const link = useFormAction();
-
-  async function onReveal(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = await reveal.run(() => sendJson<{ text: string }>(`/api/apps/${name}/env/reveal`, "POST", formValues(event.currentTarget)));
-    if (data) {
-      setText(data.text);
-      setAsking(false);
-    }
-  }
-
-  async function onSave() {
-    setSaved(false);
-    const data = await save.run(() => sendJson(`/api/apps/${name}/env`, "PUT", { text: text ?? "" }));
-    if (data) {
-      setSaved(true);
-      router.refresh();
-    }
-  }
-
-  async function onLink(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = await link.run(() => sendJson(`/api/apps/${name}/env/link`, "POST", formValues(event.currentTarget)));
-    if (data) {
-      setText(null);
-      router.refresh();
-    }
-  }
-
-  return (
-    <div className="space-y-4">
-      {text === null ? (
-        <>
-          <div className="flex flex-wrap gap-1.5">
-            {keys.map((k) => (
-              <code key={k} className="rounded-lg bg-frame px-2.5 py-1 font-mono text-[12.5px]">
-                {k}=••••
-              </code>
-            ))}
-          </div>
-          {!asking ? (
-            <Button tone="light" onClick={() => setAsking(true)}>
-              Show and edit values
-            </Button>
-          ) : (
-            <form onSubmit={onReveal} className="space-y-3">
-              <StepUpFields totp={totp} />
-              <FormError message={reveal.error} />
-              <div className="flex gap-2">
-                <Button type="submit" busy={reveal.busy}>
-                  Show values
-                </Button>
-                <Button type="button" tone="light" onClick={() => setAsking(false)}>
-                  Cancel
-                </Button>
-              </div>
-            </form>
-          )}
-        </>
-      ) : (
-        <div className="space-y-3">
-          <textarea
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setSaved(false);
-            }}
-            rows={Math.min(16, Math.max(5, text.split("\n").length + 1))}
-            spellCheck={false}
-            placeholder={"DATABASE_URL=postgresql://…\nAPI_KEY=…"}
-            className={`${inputClass} font-mono text-[12.5px]`}
-          />
-          <FormError message={save.error} />
-          <div className="flex items-center gap-3">
-            <Button busy={save.busy} onClick={onSave}>
-              Save variables
-            </Button>
-            {saved && <span className="text-[13px] text-good">Saved. They apply on the next deploy.</span>}
-          </div>
-        </div>
-      )}
-      {databases.length > 0 && (
-        <form onSubmit={onLink} className="flex flex-wrap items-end gap-2 border-t border-line pt-4">
-          <Field label="Connect a database">
-            <select name="database" className={inputClass}>
-              {databases.map((d) => (
-                <option key={d.name} value={d.name}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="As variable">
-            <input name="key" defaultValue="DATABASE_URL" className={inputClass} />
-          </Field>
-          <Button type="submit" tone="light" busy={link.busy}>
-            Add
-          </Button>
-          <FormError message={link.error} />
-        </form>
-      )}
-    </div>
   );
 }
 

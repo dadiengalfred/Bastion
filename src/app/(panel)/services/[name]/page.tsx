@@ -4,11 +4,11 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import {
   DeleteService,
   DeploymentLog,
-  EnvEditor,
   RollbackButton,
   ServiceActions,
   ServiceSettings,
 } from "@/components/services/ServiceForms";
+import { EnvEditor, RedeployBanner } from "@/components/services/EnvForms";
 import { deploymentBadge, serviceBadge } from "@/components/services/status";
 import { Badge, Card, CardTitle, PageHeader } from "@/components/ui";
 import {
@@ -19,11 +19,13 @@ import {
   currentDeployment,
   deploymentLog,
   envKeys,
+  envNeedsRedeploy,
   findApp,
   listDeployments,
 } from "@/lib/apps";
 import { listDatabases } from "@/lib/databases";
 import { ENGINE_SPECS } from "@/lib/engines";
+import { missingKeys } from "@/lib/envtemplate";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { formatAgo } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -45,6 +47,12 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
     deployments.find((d) => String(d.id) === picked) ?? active ?? deployments[0] ?? null;
   const canDeploy = can(role, "services:deploy");
   const canOperate = can(role, "services:operate");
+  const keys = envKeys(app);
+  const examples = new Map(app.envTemplate?.entries ?? []);
+  const missing = missingKeys(app.envTemplate?.entries ?? null, keys, app.framework).map((key) => ({
+    key,
+    example: examples.get(key) ?? "",
+  }));
   const framework = app.framework ? (FRAMEWORKS[app.framework as keyof typeof FRAMEWORKS] ?? app.framework) : null;
 
   return (
@@ -64,6 +72,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
           />
         }
       />
+      {canDeploy && !active && envNeedsRedeploy(app) && <RedeployBanner name={app.name} />}
       <div className="grid gap-5 xl:grid-cols-3">
         <Card>
           <CardTitle title="Status" action={<Badge tone={badge.tone}>{badge.label}</Badge>} />
@@ -123,6 +132,27 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
             <p className="text-[14px] text-muted">No deployments yet.</p>
           )}
         </Card>
+        {canDeploy && (
+          <Card className="xl:col-span-3">
+            <CardTitle
+              title="Environment variables"
+              subtitle="Encrypted at rest and handed to the app through a private file, never the command line. Changes apply on the next deploy."
+            />
+            <EnvEditor
+              name={app.name}
+              keys={keys}
+              totp={session.user.totpEnabled}
+              framework={app.framework}
+              missing={missing}
+              canRedeploy={!active && deployments.length > 0}
+              databases={listDatabases().map((d) => ({
+                name: d.name,
+                engine: d.engine,
+                label: `${d.name} (${ENGINE_SPECS[d.engine].label})`,
+              }))}
+            />
+          </Card>
+        )}
         <Card className="xl:col-span-3">
           <CardTitle title="History" subtitle="The last 20 deploys. The newest three images are kept for instant rollback." />
           <div className="divide-y divide-line">
@@ -147,20 +177,6 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
             })}
           </div>
         </Card>
-        {canDeploy && (
-          <Card className="xl:col-span-3">
-            <CardTitle
-              title="Environment variables"
-              subtitle="Encrypted at rest and handed to the app through a private file, never the command line. Changes apply on the next deploy."
-            />
-            <EnvEditor
-              name={app.name}
-              keys={envKeys(app)}
-              totp={session.user.totpEnabled}
-              databases={listDatabases().map((d) => ({ name: d.name, label: `${d.name} (${ENGINE_SPECS[d.engine].label})` }))}
-            />
-          </Card>
-        )}
         {live && canOperate && (
           <Card className="xl:col-span-3">
             <CardTitle title="Runtime logs" subtitle="Last 100 lines from the live version." />

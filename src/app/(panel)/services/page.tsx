@@ -5,6 +5,8 @@ import { CreateServiceForm } from "@/components/services/ServiceForms";
 import { serviceBadge } from "@/components/services/status";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { activeDeployment, appState, appUrl, currentDeployment, listApps } from "@/lib/apps";
+import { listDatabases } from "@/lib/databases";
+import { ENGINE_SPECS } from "@/lib/engines";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { can } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
@@ -25,7 +27,10 @@ export default async function ServicesPage() {
       <PageHeader title="Services" subtitle="Deploy any app from a Git repository or a Docker image, in one click." />
       {can(session.user.role, "services:deploy") && (
         <div className="mb-5">
-          <CreateServiceForm frameworks={frameworkNames} />
+          <CreateServiceForm
+            frameworks={frameworkNames}
+            databases={listDatabases().map((d) => ({ name: d.name, engine: d.engine, label: `${d.name} (${ENGINE_SPECS[d.engine].label})` }))}
+          />
         </div>
       )}
       {apps.length === 0 ? (
