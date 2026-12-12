@@ -110,6 +110,11 @@ const MIGRATIONS: string[] = [
   // (to offer a redeploy once they differ from what's running).
   `ALTER TABLE apps ADD COLUMN env_template TEXT;
    ALTER TABLE apps ADD COLUMN env_changed_at INTEGER;`,
+  // 5: each service counts its own deploys from 1; the id stays global for logs and links.
+  `ALTER TABLE deployments ADD COLUMN number INTEGER;
+   UPDATE deployments SET number =
+     (SELECT COUNT(*) FROM deployments d WHERE d.app_id = deployments.app_id AND d.id <= deployments.id);
+   CREATE UNIQUE INDEX deployments_app_number ON deployments(app_id, number);`,
 ];
 
 const globalForDb = globalThis as unknown as { bastionDb?: DatabaseSync };

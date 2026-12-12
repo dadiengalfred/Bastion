@@ -268,7 +268,7 @@ export function DeploymentLog({ name, id, initial }: { name: string; id: number;
   );
 }
 
-export function RollbackButton({ name, id }: { name: string; id: number }) {
+export function RollbackButton({ name, id, number }: { name: string; id: number; number: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
@@ -276,7 +276,7 @@ export function RollbackButton({ name, id }: { name: string; id: number }) {
       type="button"
       disabled={busy}
       onClick={async () => {
-        if (!window.confirm(`Roll ${name} back to deployment #${id}? It skips the build and reuses that version.`)) return;
+        if (!window.confirm(`Roll ${name} back to deployment #${number}? It skips the build and reuses that version.`)) return;
         setBusy(true);
         const r = await sendJson(`/api/apps/${name}/deploy`, "POST", { from: id });
         setBusy(false);

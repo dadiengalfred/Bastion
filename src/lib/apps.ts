@@ -112,6 +112,7 @@ function parseStoredTemplate(text: string | null): EnvTemplate | null {
 const DeploymentRow = z.object({
   id: z.number(),
   app_id: z.number(),
+  number: z.number(),
   status: z.enum(["queued", "building", "starting", "live", "failed", "superseded", "cancelled"]),
   commit_sha: z.string().nullable(),
   framework: z.string().nullable(),
@@ -128,6 +129,8 @@ const DeploymentRow = z.object({
 export type Deployment = {
   id: number;
   appId: number;
+  /** Counts from 1 within its service; what people see. */
+  number: number;
   status: z.infer<typeof DeploymentRow>["status"];
   commitSha: string | null;
   framework: string | null;
@@ -145,6 +148,7 @@ function toDeployment(r: z.infer<typeof DeploymentRow>): Deployment {
   return {
     id: r.id,
     appId: r.app_id,
+    number: r.number,
     status: r.status,
     commitSha: r.commit_sha,
     framework: r.framework,
@@ -565,8 +569,11 @@ export function queueDeploy(app: App, actor: { id: number; username: string }, i
   recoverInterrupted();
   if (activeDeployment(app)) throw new Error("A deploy is already in progress for this app");
   const r = db()
-    .prepare("INSERT INTO deployments (app_id, status, created_at, created_by) VALUES (?, 'queued', ?, ?)")
-    .run(app.id, Date.now(), actor.username);
+    .prepare(
+      `INSERT INTO deployments (app_id, number, status, created_at, created_by)
+       VALUES (?, (SELECT COALESCE(MAX(number), 0) + 1 FROM deployments WHERE app_id = ?), 'queued', ?, ?)`,
+    )
+    .run(app.id, app.id, Date.now(), actor.username);
   const id = Number(r.lastInsertRowid);
   // Write, not append: deleting the newest app frees its ids, and a stale log must not show through.
   writeFileSync(logPath(id), `Queued by ${actor.username} at ${new Date().toISOString()}\n`);
@@ -650,7 +657,7 @@ async function runDeploy(
       if (!from.imageTag) throw new Error("That deployment has no image to roll back to");
       const exists = await docker(["image", "inspect", from.imageTag], { timeoutMs: 15_000 });
       if (exists.code !== 0) throw new Error("That deployment's image has been cleaned up. Deploy again instead.");
-      say(`Rolling back to deployment #${from.id} (${from.imageTag}).`);
+      say(`Rolling back to deployment #${from.number} (${from.imageTag}).`);
       imageTag = from.imageTag;
       framework = from.framework;
       commit = from.commitSha;
@@ -797,7 +804,7 @@ async function runDeploy(
     if (old && old.id !== id) {
       setStatus(old.id, "superseded");
       if (old.container) await docker(["rm", "-f", old.container], { timeoutMs: 60_000 });
-      say(`Traffic moved to the new version; the previous one (#${old.id}) was stopped.`);
+      say(`Traffic moved to the new version; the previous one (#${old.number}) was stopped.`);
     }
     say(`Live${route.url ? ` at ${route.url}` : ""}.`);
     audit({ actor, ip, action: "app.deployed", target: app.name, detail: { deployment: id, framework, commit } });

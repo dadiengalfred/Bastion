@@ -44,7 +44,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
   const badge = serviceBadge(state, !!live, !!active);
   const url = appUrl(app, live);
   const shown =
-    deployments.find((d) => String(d.id) === picked) ?? active ?? deployments[0] ?? null;
+    deployments.find((d) => String(d.number) === picked) ?? active ?? deployments[0] ?? null;
   const canDeploy = can(role, "services:deploy");
   const canOperate = can(role, "services:operate");
   const keys = envKeys(app);
@@ -118,7 +118,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
         </Card>
         <Card className="xl:col-span-2">
           <CardTitle
-            title={shown ? `Deployment #${shown.id}` : "Deployments"}
+            title={shown ? `Deployment #${shown.number}` : "Deployments"}
             subtitle={shown ? `${deploymentBadge(shown.status).label} · started ${formatAgo(shown.createdAt)} by ${shown.createdBy}` : undefined}
           />
           {shown && canOperate ? (
@@ -160,8 +160,8 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
               const b = deploymentBadge(d.status);
               return (
                 <div key={d.id} className="flex flex-wrap items-center gap-3 py-2.5 text-[13.5px]">
-                  <a href={`?deployment=${d.id}`} className="w-14 font-mono hover:underline">
-                    #{d.id}
+                  <a href={`?deployment=${d.number}`} className="w-14 font-mono hover:underline">
+                    #{d.number}
                   </a>
                   <Badge tone={b.tone}>{b.label}</Badge>
                   <span className="font-mono text-[12.5px] text-muted">{d.commitSha?.slice(0, 7) ?? ""}</span>
@@ -170,7 +170,7 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
                     {formatAgo(d.createdAt)} · {d.createdBy}
                   </span>
                   {canDeploy && d.status === "superseded" && d.imageTag && !active && (
-                    <RollbackButton name={app.name} id={d.id} />
+                    <RollbackButton name={app.name} id={d.id} number={d.number} />
                   )}
                 </div>
               );
