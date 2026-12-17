@@ -15,7 +15,7 @@ import { env } from "@/lib/env";
 import { formatAgo } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
-import { STUDIOS, studioStatus } from "@/lib/studios";
+import { legacyStudioTarget, STUDIOS, studioStatus } from "@/lib/studios";
 
 export default async function DatabasePage({ params }: PageProps<"/databases/[name]">) {
   const session = await requireSession();
@@ -26,7 +26,7 @@ export default async function DatabasePage({ params }: PageProps<"/databases/[na
   const [state, logs, studio] = await Promise.all([
     databaseState(d),
     databaseLogs(d, 80).catch(() => ""),
-    studioStatus(d).catch(() => ({ running: false, url: null })),
+    studioStatus(legacyStudioTarget(d)).catch(() => ({ running: false, url: null })),
   ]);
   const ready = !!state?.running && state.health === "healthy";
   const job = creationStatus(d.name);

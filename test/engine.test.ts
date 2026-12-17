@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEngine, EngineError, fromEngineDomains, parseDeployLog, settingsToEngine, statusWord, toEngineDomains } from "../src/lib/enginecore.ts";
+import {
+  createEngine,
+  dbTypeOf,
+  EngineError,
+  fromEngineDomains,
+  isEngineBackupPath,
+  maskConnectionUrl,
+  parseConnection,
+  parseDeployLog,
+  settingsToEngine,
+  statusWord,
+  toEngineDomains,
+} from "../src/lib/enginecore.ts";
 
 const TOKEN = "secret-token-0123456789abcdef";
 
@@ -95,4 +107,46 @@ test("addresses go to the engine as http and come back as bare hosts", () => {
 test("an empty health check path switches the check off without sending the path", () => {
   assert.deepEqual(settingsToEngine({ healthCheckPath: "" }), { health_check_enabled: false });
   assert.deepEqual(settingsToEngine({ healthCheckPath: "/up" }), { health_check_path: "/up", health_check_enabled: true });
+});
+
+test("connection URLs split into the parts consoles and apps need", () => {
+  assert.deepEqual(parseConnection("postgres://postgres:p%40ss@abc123:5432/shop", 5432), {
+    host: "abc123",
+    port: 5432,
+    username: "postgres",
+    password: "p@ss",
+    dbName: "shop",
+    url: "postgres://postgres:p%40ss@abc123:5432/shop",
+  });
+  // Redis URLs end in a database number, which isn't a name.
+  assert.equal(parseConnection("redis://default:x@r1:6379/0", 6379)?.dbName, "");
+  assert.equal(parseConnection("mongodb://root:x@m1/?directConnection=true", 27017)?.port, 27017);
+  assert.equal(parseConnection("not a url", 1), null);
+  assert.equal(parseConnection(null, 1), null);
+});
+
+test("passwords are masked in displayed URLs", () => {
+  assert.equal(maskConnectionUrl("postgres://u:secret@h:5432/d"), "postgres://u:••••••@h:5432/d");
+  assert.equal(maskConnectionUrl("redis://default:s3cr3t@h:6379/0"), "redis://default:••••••@h:6379/0");
+});
+
+test("only files in the engine's backup folders can be downloaded or restored", () => {
+  assert.ok(isEngineBackupPath("/data/coolify/backups/databases/root-team-0/shop-abc/pg-dump-1.dmp"));
+  assert.ok(!isEngineBackupPath("/etc/bastion/bastion.env"));
+  assert.ok(!isEngineBackupPath("/data/coolify/backups/databases/root-team-0/../../../../etc/passwd"));
+  assert.ok(!isEngineBackupPath("/data/coolify/backups/databases/a/b/c/d"));
+});
+
+test("engine database types map to the panel's types", () => {
+  assert.equal(dbTypeOf({ database_type: "standalone-postgresql" }), "postgresql");
+  assert.equal(dbTypeOf({ database_type: "standalone-dragonfly" }), "dragonfly");
+  assert.equal(dbTypeOf({ database_type: "something-else" }), null);
+});
+
+test("a database that was just created reads as starting, not stopped", async () => {
+  const { databaseWord } = await import("../src/lib/enginecore.ts");
+  const now = Date.parse("2026-12-17T12:00:00Z");
+  assert.equal(databaseWord({ status: "exited", created_at: "2026-12-17T11:59:00Z" }, now), "starting");
+  assert.equal(databaseWord({ status: "exited", created_at: "2026-12-17T11:00:00Z" }, now), "stopped");
+  assert.equal(databaseWord({ status: "running:healthy", created_at: "2026-12-17T11:59:00Z" }, now), "running");
 });

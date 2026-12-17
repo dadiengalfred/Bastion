@@ -263,12 +263,17 @@ export async function databaseLogs(d: ManagedDatabase, lines = 200): Promise<str
 }
 
 /** Runs one console input through the engine's own CLI inside the container. */
-export async function runQuery(d: ManagedDatabase, input: string) {
-  const spec = ENGINE_SPECS[d.engine];
-  const { env, argv } = spec.exec(credentialsOf(d), input);
+export function runQuery(d: ManagedDatabase, input: string) {
+  return runInContainer(d.engine, d.container, credentialsOf(d), input);
+}
+
+/** The console for any database container, whichever part of Bastion runs it. */
+export async function runInContainer(engine: Engine, container: string, creds: { dbName: string; username: string; password: string }, input: string) {
+  const spec = ENGINE_SPECS[engine];
+  const { env, argv } = spec.exec(creds, input);
   const envArgs = Object.entries(env).flatMap(([k, v]) => ["-e", `${k}=${v}`]);
   const started = Date.now();
-  const r = await docker(["exec", ...envArgs, d.container, ...argv], { timeoutMs: 30_000, maxBytes: 1024 * 1024 });
+  const r = await docker(["exec", ...envArgs, container, ...argv], { timeoutMs: 30_000, maxBytes: 1024 * 1024 });
   return {
     ok: r.code === 0 && !r.timedOut,
     output: (r.stdout + (r.stderr ? (r.stdout ? "\n" : "") + r.stderr : "")).slice(0, 200_000),

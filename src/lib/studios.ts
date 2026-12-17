@@ -10,12 +10,21 @@ import { routeSite, unrouteSite } from "./routes";
 
 export const STUDIO_PORT_RANGE = [17000, 17999] as const;
 
+type Creds = { dbName: string; username: string; password: string };
+
+/** What a studio needs to know about a database, whichever part of Bastion runs it. */
+export type StudioTarget = { name: string; engine: Engine; container: string; network: string; creds: Creds; port?: number };
+
+export function legacyStudioTarget(d: ManagedDatabase): StudioTarget {
+  return { name: d.name, engine: d.engine, container: d.container, network: NETWORK, creds: credentialsOf(d) };
+}
+
 type StudioSpec = {
   label: string;
   image: string;
   port: number;
   command?: string[];
-  env: (d: ManagedDatabase, c: { dbName: string; username: string; password: string }, publicUrl: string | null) => Record<string, string>;
+  env: (d: StudioTarget, c: Creds, publicUrl: string | null) => Record<string, string>;
 };
 
 // Each studio logs in by itself with the database's own credentials. There is no second login
@@ -78,10 +87,10 @@ export const STUDIOS: Record<Engine, StudioSpec> = {
   },
 };
 
-const studioContainer = (d: ManagedDatabase) => `bastion-studio-${d.name}`;
-const siteKey = (d: ManagedDatabase) => `studio-${d.name}`;
+const studioContainer = (d: StudioTarget) => `bastion-studio-${d.name}`;
+const siteKey = (d: StudioTarget) => `studio-${d.name}`;
 
-export function studioDomain(d: ManagedDatabase): string | null {
+export function studioDomain(d: StudioTarget): string | null {
   const base = env().BASTION_APPS_DOMAIN;
   return base && env().BASTION_PROXY_DIR ? `studio-${d.name}.${base}` : null;
 }
@@ -92,7 +101,7 @@ async function hostPortOf(container: string): Promise<number | null> {
   return port ? Number(port) : null;
 }
 
-export async function studioStatus(d: ManagedDatabase): Promise<{ running: boolean; url: string | null }> {
+export async function studioStatus(d: StudioTarget): Promise<{ running: boolean; url: string | null }> {
   const state = await containerState(studioContainer(d));
   if (!state?.running) return { running: false, url: null };
   const domain = studioDomain(d);
@@ -124,13 +133,13 @@ function dockerError(stderr: string): string {
 }
 
 /** Starts (or reuses) the database's studio and returns the address to open. */
-export function openStudio(d: ManagedDatabase): Promise<string> {
+export function openStudio(d: StudioTarget): Promise<string> {
   const next = queue.then(() => startStudio(d), () => startStudio(d));
   queue = next.catch(() => undefined);
   return next;
 }
 
-async function startStudio(d: ManagedDatabase): Promise<string> {
+async function startStudio(d: StudioTarget): Promise<string> {
   const name = studioContainer(d);
   const spec = STUDIOS[d.engine];
   let state = await containerState(name);
@@ -147,12 +156,12 @@ async function startStudio(d: ManagedDatabase): Promise<string> {
     for (const m of ls.stdout.matchAll(/127\.0\.0\.1:(\d+)/g)) taken.add(Number(m[1]));
     const port = await freePort(STUDIO_PORT_RANGE[0], STUDIO_PORT_RANGE[1], taken);
     const domain = studioDomain(d);
-    const vars = spec.env(d, credentialsOf(d), domain ? `https://${domain}` : null);
+    const vars = spec.env(d, d.creds, domain ? `https://${domain}` : null);
     // Credentials go through a private file deleted right after `docker run`, never argv.
     const envFile = join(env().BASTION_DATA_DIR, `studio-env-${d.name}-${Date.now()}`);
     writeFileSync(envFile, `${Object.entries(vars).map(([k, v]) => `${k}=${v}`).join("\n")}\n`, { mode: 0o600 });
     try {
-      await ensureNetwork();
+      if (d.network === NETWORK) await ensureNetwork();
       const r = await docker(
         [
           "run",
@@ -160,7 +169,7 @@ async function startStudio(d: ManagedDatabase): Promise<string> {
           "--name",
           name,
           "--network",
-          NETWORK,
+          d.network,
           "--restart",
           "unless-stopped",
           "--memory",
@@ -204,7 +213,7 @@ async function startStudio(d: ManagedDatabase): Promise<string> {
   return `https://${domain}`;
 }
 
-export async function closeStudio(d: ManagedDatabase): Promise<void> {
+export async function closeStudio(d: StudioTarget): Promise<void> {
   await unrouteSite(siteKey(d));
   await docker(["rm", "-f", studioContainer(d)], { timeoutMs: 60_000 });
 }

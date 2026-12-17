@@ -12,12 +12,13 @@ import {
   EnvCard,
   RuntimeLogs,
 } from "@/components/engine/EngineServiceForms";
+import { ConnectDatabase } from "@/components/engine/EngineDatabaseForms";
 import { engineDeployBadge, engineServiceBadge } from "@/components/services/status";
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
 import { recommendedRecords } from "@/lib/domaincore";
 import { serverAddresses } from "@/lib/domains";
 import { defaultHost, engine } from "@/lib/engine";
-import { ACTIVE_DEPLOY, EngineError, fromEngineDomains, statusWord } from "@/lib/enginecore";
+import { ACTIVE_DEPLOY, DB_TYPES, dbTypeOf, EngineError, fromEngineDomains, statusWord } from "@/lib/enginecore";
 import { env } from "@/lib/env";
 import { formatAgo } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -51,10 +52,11 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
   const role = session.user.role;
   const canDeploy = can(role, "services:deploy");
   const canOperate = can(role, "services:operate");
-  const [deployments, envs, server] = await Promise.all([
+  const [deployments, envs, server, databases] = await Promise.all([
     e.appDeployments(uuid, 20).catch(() => []),
     canDeploy ? e.envs(uuid).catch(() => []) : Promise.resolve([]),
     serverAddresses(),
+    canDeploy ? e.databases().catch(() => []) : Promise.resolve([]),
   ]);
 
   const active = deployments.find((d) => ACTIVE_DEPLOY.has(d.status)) ?? null;
@@ -178,6 +180,19 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
           <Card className="xl:col-span-3">
             <CardTitle title="Environment variables" subtitle="Values stay on the server and are never shown again. Changes apply on the next deploy." />
             <EnvCard uuid={uuid} keys={keys} canEdit={canDeploy} />
+          </Card>
+        )}
+        {canDeploy && (
+          <Card className="xl:col-span-3">
+            <CardTitle title="Connect a database" subtitle="Adds the connection variables for you. The password goes straight to the service." />
+            <ConnectDatabase
+              uuid={uuid}
+              suggestLaravel={keys.includes("APP_KEY") || keys.includes("DB_CONNECTION")}
+              databases={databases.map((d) => {
+                const t = dbTypeOf(d);
+                return { uuid: d.uuid, label: `${d.name} (${t ? DB_TYPES[t].label : "database"})` };
+              })}
+            />
           </Card>
         )}
         <Card className="xl:col-span-3">

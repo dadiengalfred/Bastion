@@ -83,3 +83,33 @@ export async function hostTaken(hostname: string, exceptUuid: string | null): Pr
   );
   return other ? `${hostname} is already used by ${other.name}` : null;
 }
+
+/** An engine database with what the console, studio and app links need. */
+export async function engineDatabase(uuid: string) {
+  const { DB_TYPES, dbTypeOf, parseConnection } = await import("./enginecore");
+  const e = requireEngine();
+  const db = await e.database(uuid);
+  const type = dbTypeOf(db);
+  const conn = parseConnection(db.internal_db_url, type ? DB_TYPES[type].port : 0);
+  // Mongo's URL names no database; the console needs one to start in.
+  if (conn && type === "mongodb" && !conn.dbName) {
+    const initial = (db as Record<string, unknown>).mongo_initdb_database;
+    conn.dbName = typeof initial === "string" && initial ? initial : "admin";
+  }
+  return { e, db, type, conn };
+}
+
+export async function engineStudioTarget(uuid: string) {
+  const { DB_TYPES } = await import("./enginecore");
+  const { db, type, conn } = await engineDatabase(uuid);
+  const studio = type ? DB_TYPES[type].studio : null;
+  if (!studio || !conn) return null;
+  const { ENGINE_NETWORK } = await import("./engineapi");
+  return {
+    name: db.name,
+    engine: studio,
+    container: db.uuid,
+    network: ENGINE_NETWORK,
+    creds: { dbName: conn.dbName, username: conn.username, password: conn.password },
+  };
+}

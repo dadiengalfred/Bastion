@@ -144,7 +144,7 @@ export function DatabaseActions({ name, running }: { name: string; running: bool
 
 type Conn = { internalUrl: string; tunnelUrl: string; cli: string; password: string | null };
 
-function CopyRow({ label, value, hint }: { label: string; value: string; hint?: string }) {
+export function CopyRow({ label, value, hint }: { label: string; value: string; hint?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div>
@@ -232,7 +232,19 @@ export function ConnectionCard({
 
 type QueryResult = { ok: boolean; output: string; ms: number; timedOut: boolean };
 
-export function QueryConsole({ name, language, example }: { name: string; language: string; example: string }) {
+export function QueryConsole({
+  name,
+  language,
+  example,
+  base,
+}: {
+  name: string;
+  language: string;
+  example: string;
+  /** API path of the database; the older databases live under /api/databases/<name>. */
+  base?: string;
+}) {
+  const api = base ?? `/api/databases/${name}`;
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<{ input: string; result: QueryResult }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -242,7 +254,7 @@ export function QueryConsole({ name, language, example }: { name: string; langua
     if (!input.trim() || busy) return;
     setBusy(true);
     setError(null);
-    const r = await sendJson<QueryResult>(`/api/databases/${name}/query`, "POST", { input });
+    const r = await sendJson<QueryResult>(`${api}/query`, "POST", { input });
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setHistory((h) => [{ input, result: r.data }, ...h].slice(0, 20));
@@ -349,12 +361,15 @@ export function StudioButton({
   label,
   running,
   disabled,
+  base,
 }: {
   name: string;
   label: string;
   running: boolean;
   disabled: boolean;
+  base?: string;
 }) {
+  const api = base ?? `/api/databases/${name}`;
   const router = useRouter();
   const [busy, setBusy] = useState<"open" | "close" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -364,7 +379,7 @@ export function StudioButton({
     setError(null);
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.document.title = `Starting ${label}…`;
-    const r = await sendJson<{ url: string }>(`/api/databases/${name}/studio`, "POST", { action: "open" });
+    const r = await sendJson<{ url: string }>(`${api}/studio`, "POST", { action: "open" });
     setBusy(null);
     if (!r.ok) {
       tab?.close();
@@ -378,7 +393,7 @@ export function StudioButton({
 
   async function close() {
     setBusy("close");
-    const r = await sendJson(`/api/databases/${name}/studio`, "POST", { action: "close" });
+    const r = await sendJson(`${api}/studio`, "POST", { action: "close" });
     setBusy(null);
     if (!r.ok) setError(r.error);
     router.refresh();

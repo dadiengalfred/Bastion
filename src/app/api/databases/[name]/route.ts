@@ -3,7 +3,7 @@ import { z } from "zod";
 import { guard, jsonError, parseBody, stepUp } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { deleteDatabase, findDatabase } from "@/lib/databases";
-import { closeStudio } from "@/lib/studios";
+import { closeStudio, legacyStudioTarget } from "@/lib/studios";
 
 const Body = z.object({
   confirmName: z.string(),
@@ -22,7 +22,7 @@ export async function DELETE(request: NextRequest, ctx: RouteContext<"/api/datab
   if (body.data.confirmName !== d.name) return jsonError("Type the database name exactly to confirm", 400);
   const denied = await stepUp(g, body.data.confirmPassword, body.data.code);
   if (denied) return denied;
-  await closeStudio(d);
+  await closeStudio(legacyStudioTarget(d));
   await deleteDatabase(d, body.data.keepData);
   audit({
     actor: g.session.user,

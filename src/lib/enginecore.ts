@@ -56,7 +56,49 @@ export const Application = z.looseObject({
 });
 export type Application = z.infer<typeof Application>;
 
-export const Database = z.looseObject({ uuid: z.string(), name: z.string(), status: z.string().optional() });
+export const Database = z.looseObject({
+  uuid: z.string(),
+  name: z.string(),
+  status: z.string().optional(),
+  database_type: z.string().optional(),
+  image: z.string().optional(),
+  is_public: z.boolean().nullable().optional(),
+  public_port: z.number().nullable().optional(),
+  internal_db_url: z.string().nullable().optional(),
+  external_db_url: z.string().nullable().optional(),
+  limits_memory: z.string().nullable().optional(),
+  created_at: z.string().optional(),
+});
+export type EngineDatabase = z.infer<typeof Database>;
+
+export const BackupExecution = z.looseObject({
+  uuid: z.string(),
+  status: z.string(),
+  filename: z.string().nullable().optional(),
+  size: z.number().nullable().optional(),
+  message: z.string().nullable().optional(),
+  created_at: z.string().optional(),
+  finished_at: z.string().nullable().optional(),
+});
+export type BackupExecution = z.infer<typeof BackupExecution>;
+
+export const BackupSchedule = z.looseObject({
+  uuid: z.string(),
+  enabled: z.boolean(),
+  frequency: z.string(),
+  database_backup_retention_amount_locally: z.number().nullable().optional(),
+  last_execution_at: z.string().nullable().optional(),
+  executions: z.array(BackupExecution).optional(),
+});
+export type BackupSchedule = z.infer<typeof BackupSchedule>;
+
+export const ImportStatus = z.looseObject({
+  id: z.number(),
+  status: z.string(),
+  output: z.string().nullable().optional(),
+  exit_code: z.number().nullable().optional(),
+  finished_at: z.string().nullable().optional(),
+});
 export const Service = z.looseObject({ uuid: z.string(), name: z.string(), status: z.string().optional() });
 
 export const Deployment = z.looseObject({
@@ -235,6 +277,43 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
       call(`/deploy?uuid=${id(uuid)}${force ? "&force=true" : ""}`, DeployResult, { method: "POST" }),
 
     databases: () => call("/databases", z.array(Database)),
+    database: (uuid: string) => call(`/databases/${id(uuid)}`, Database),
+    createDatabase: (type: DbTypeSlug, body: Record<string, unknown>) =>
+      call(`/databases/${DB_TYPES[type].endpoint}`, Created, { method: "POST", body, timeoutMs: 90_000 }),
+    updateDatabase: (uuid: string, body: Record<string, unknown>) => call(`/databases/${id(uuid)}`, z.unknown(), { method: "PATCH", body }),
+    deleteDatabase: (uuid: string, keepVolumes: boolean) =>
+      call(
+        `/databases/${id(uuid)}?delete_configurations=true&delete_volumes=${keepVolumes ? "false" : "true"}&docker_cleanup=true&delete_connected_networks=true`,
+        z.unknown(),
+        { method: "DELETE" },
+      ),
+    databaseLogs: (uuid: string, lines = 200) =>
+      call(`/databases/${id(uuid)}/logs?lines=${lines}`, z.looseObject({ logs: z.string().nullable().optional() })).then((r) => r.logs ?? ""),
+
+    backups: (uuid: string) => call(`/databases/${id(uuid)}/backups`, z.array(BackupSchedule)),
+    createBackup: (uuid: string, body: Record<string, unknown>) =>
+      call(`/databases/${id(uuid)}/backups`, Created, { method: "POST", body }),
+    updateBackup: (uuid: string, backup: string, body: Record<string, unknown>) =>
+      call(`/databases/${id(uuid)}/backups/${id(backup)}`, z.unknown(), { method: "PATCH", body }),
+    deleteBackup: (uuid: string, backup: string) =>
+      call(`/databases/${id(uuid)}/backups/${id(backup)}?delete_s3=false`, z.unknown(), { method: "DELETE" }),
+    backupExecutions: (uuid: string, backup: string) =>
+      call(`/databases/${id(uuid)}/backups/${id(backup)}/executions`, z.looseObject({ executions: z.array(BackupExecution) })).then(
+        (r) => r.executions,
+      ),
+    deleteExecution: (uuid: string, backup: string, execution: string) =>
+      call(`/databases/${id(uuid)}/backups/${id(backup)}/executions/${id(execution)}`, z.unknown(), { method: "DELETE" }),
+    /** Restores a dump that is already on the server, from a backup or from an upload Bastion stored. */
+    importFromServer: (uuid: string, path: string, options: { replaceExisting?: boolean } = {}) =>
+      call(`/databases/${id(uuid)}/imports`, z.looseObject({ id: z.number().optional(), activity_id: z.number().optional() }), {
+        method: "POST",
+        body: { source: "server", path, replace_existing: options.replaceExisting ?? false },
+      }).then((r) => {
+        const activity = r.activity_id ?? r.id;
+        if (activity === undefined) throw new EngineError("The deployment engine didn't say which restore it started.", 200, "/imports");
+        return activity;
+      }),
+    importStatus: (uuid: string, activity: number) => call(`/databases/${id(uuid)}/imports/${activity}`, ImportStatus),
     services: () => call("/services", z.array(Service)),
     start: (kind: Kind, uuid: string) => call(`/${kind}/${id(uuid)}/start`, z.unknown(), { method: "POST" }),
     stop: (kind: Kind, uuid: string) => call(`/${kind}/${id(uuid)}/stop`, z.unknown(), { method: "POST" }),
@@ -272,4 +351,164 @@ export function settingsToEngine(s: ServiceSettingsInput): Record<string, unknow
   if (s.healthCheckPath === "") delete out.health_check_path;
   if (s.healthCheckPath !== undefined) out.health_check_enabled = s.healthCheckPath !== "";
   return out;
+}
+
+export type DbTypeSlug = "postgresql" | "mysql" | "mariadb" | "mongodb" | "redis" | "keydb" | "dragonfly" | "clickhouse";
+
+type DbType = {
+  label: string;
+  blurb: string;
+  endpoint: string;
+  /** The engine's database_type for this kind. */
+  engineType: string;
+  /** Image choices, newest first; the first is the default. */
+  images: string[];
+  /** Which of Bastion's console/studio definitions fits, if any. */
+  console: "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | null;
+  studio: "postgres" | "mysql" | "mariadb" | "mongodb" | "redis" | null;
+  backups: boolean;
+  port: number;
+};
+
+export const DB_TYPES: Record<DbTypeSlug, DbType> = {
+  postgresql: {
+    label: "PostgreSQL",
+    blurb: "The general-purpose SQL database. Best default for most apps.",
+    endpoint: "postgresql",
+    engineType: "standalone-postgresql",
+    images: ["postgres:18-alpine", "postgres:17-alpine", "postgres:16-alpine", "postgres:15-alpine"],
+    console: "postgres",
+    studio: "postgres",
+    backups: true,
+    port: 5432,
+  },
+  mysql: {
+    label: "MySQL",
+    blurb: "The classic for Laravel, WordPress and PHP apps.",
+    endpoint: "mysql",
+    engineType: "standalone-mysql",
+    images: ["mysql:8.4", "mysql:9.7", "mysql:8.0"],
+    console: "mysql",
+    studio: "mysql",
+    backups: true,
+    port: 3306,
+  },
+  mariadb: {
+    label: "MariaDB",
+    blurb: "The open MySQL fork; a drop-in for MySQL apps.",
+    endpoint: "mariadb",
+    engineType: "standalone-mariadb",
+    images: ["mariadb:11.8", "mariadb:12.3", "mariadb:10.11"],
+    console: "mariadb",
+    studio: "mariadb",
+    backups: true,
+    port: 3306,
+  },
+  mongodb: {
+    label: "MongoDB",
+    blurb: "Document database for JSON-shaped data.",
+    endpoint: "mongodb",
+    engineType: "standalone-mongodb",
+    images: ["mongo:8", "mongo:9", "mongo:7"],
+    console: "mongodb",
+    studio: "mongodb",
+    backups: true,
+    port: 27017,
+  },
+  redis: {
+    label: "Redis",
+    blurb: "In-memory store for caches, queues and sessions.",
+    endpoint: "redis",
+    engineType: "standalone-redis",
+    images: ["redis:8", "redis:7.4"],
+    console: "redis",
+    studio: "redis",
+    backups: false,
+    port: 6379,
+  },
+  keydb: {
+    label: "KeyDB",
+    blurb: "Multithreaded Redis-compatible store.",
+    endpoint: "keydb",
+    engineType: "standalone-keydb",
+    images: ["eqalpha/keydb:latest"],
+    console: null,
+    studio: "redis",
+    backups: false,
+    port: 6379,
+  },
+  dragonfly: {
+    label: "Dragonfly",
+    blurb: "Fast Redis-compatible store for heavy workloads.",
+    endpoint: "dragonfly",
+    engineType: "standalone-dragonfly",
+    images: ["docker.dragonflydb.io/dragonflydb/dragonfly:latest"],
+    console: null,
+    studio: "redis",
+    backups: false,
+    port: 6379,
+  },
+  clickhouse: {
+    label: "ClickHouse",
+    blurb: "Column store for analytics over large tables.",
+    endpoint: "clickhouse",
+    engineType: "standalone-clickhouse",
+    images: ["clickhouse/clickhouse-server:26.8", "clickhouse/clickhouse-server:25.11"],
+    console: null,
+    studio: null,
+    backups: false,
+    port: 9000,
+  },
+};
+
+export const DB_TYPE_SLUGS = Object.keys(DB_TYPES) as DbTypeSlug[];
+
+export function dbTypeOf(database: { database_type?: string | null }): DbTypeSlug | null {
+  return DB_TYPE_SLUGS.find((t) => DB_TYPES[t].engineType === database.database_type) ?? null;
+}
+
+export type DbConnection = { host: string; port: number; username: string; password: string; dbName: string; url: string };
+
+/** Splits the engine's connection URL into the parts consoles, studios and app variables need. */
+export function parseConnection(url: string | null | undefined, fallbackPort: number): DbConnection | null {
+  if (!url) return null;
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const db = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  return {
+    host: u.hostname,
+    port: u.port ? Number(u.port) : fallbackPort,
+    username: decodeURIComponent(u.username),
+    password: decodeURIComponent(u.password),
+    // Redis URLs end in a database number, not a name.
+    dbName: /^\d*$/.test(db) ? "" : db,
+    url,
+  };
+}
+
+/** Hides the password in a connection URL for display. */
+export function maskConnectionUrl(url: string): string {
+  return url.replace(/(\/\/[^:/@]*:)[^@]*@/, "$1••••••@");
+}
+
+/** Engine backups live under /data/coolify/backups; anything else isn't a backup we hand out. */
+export function isEngineBackupPath(path: string): boolean {
+  return /^\/data\/coolify\/backups\/databases\/[^/]+\/[^/]+\/[^/]+$/.test(path) && !path.split("/").includes("..");
+}
+
+export const BACKUP_FREQUENCIES = {
+  hourly: { label: "Every hour", cron: "0 * * * *" },
+  daily: { label: "Every day at 03:00", cron: "0 3 * * *" },
+  weekly: { label: "Every Sunday at 03:00", cron: "0 3 * * 0" },
+} as const;
+
+/** A new database reads "exited" until the engine's start job runs; call that starting, not stopped. */
+export function databaseWord(db: { status?: string; created_at?: string }, now = Date.now()) {
+  const word = statusWord(db.status);
+  const fresh = db.created_at ? now - Date.parse(db.created_at) < 3 * 60_000 : false;
+  return word === "stopped" && fresh ? "starting" : word;
 }

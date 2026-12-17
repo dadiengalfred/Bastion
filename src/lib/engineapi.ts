@@ -91,3 +91,39 @@ export const ServiceSettings = z.object({
 
 /** Bastion field names → engine field names. Empty strings clear a value. */
 export const DomainList = z.object({ hosts: z.array(Hostname).max(20) });
+
+/** The engine's Docker network: its databases and apps reach each other here. */
+export const ENGINE_NETWORK = "coolify";
+
+const DbName = ServiceName;
+
+export const CreateEngineDatabase = z.object({
+  type: z.enum(["postgresql", "mysql", "mariadb", "mongodb", "redis", "keydb", "dragonfly", "clickhouse"]),
+  name: DbName,
+  image: z.string().trim().max(200).regex(/^[a-z0-9][a-z0-9._/:-]*$/, "Pick a version from the list"),
+  memoryMb: z.coerce.number().int().min(0).max(65_536).default(0),
+});
+
+export const EngineDatabaseSettings = z.object({
+  isPublic: z.boolean().optional(),
+  publicPort: z.coerce.number().int().min(1024, "Use a port from 1024 up").max(65_535).optional(),
+  memoryMb: z.coerce.number().int().min(0).max(65_536).optional(),
+});
+
+export const BackupPlan = z.object({
+  frequency: z.enum(["hourly", "daily", "weekly"]),
+  keep: z.coerce.number().int().min(1, "Keep at least one").max(365).default(7),
+  enabled: z.boolean().default(true),
+});
+
+const Confirm = {
+  replaceExisting: z.boolean().default(true),
+  confirmName: z.string().max(100),
+  confirmPassword: z.string().max(1000),
+  code: z.string().max(40).optional(),
+};
+
+export const RestoreRequest = z.discriminatedUnion("from", [
+  z.object({ from: z.literal("backup"), execution: z.string().min(1).max(64), ...Confirm }),
+  z.object({ from: z.literal("upload"), upload: z.string().uuid(), ...Confirm }),
+]);

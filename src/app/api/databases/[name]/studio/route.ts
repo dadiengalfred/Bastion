@@ -3,7 +3,7 @@ import { z } from "zod";
 import { guard, jsonError, parseBody } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { databaseState, findDatabase } from "@/lib/databases";
-import { closeStudio, openStudio } from "@/lib/studios";
+import { closeStudio, legacyStudioTarget, openStudio } from "@/lib/studios";
 
 const Body = z.object({ action: z.enum(["open", "close"]) });
 
@@ -16,13 +16,13 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/databas
   if ("error" in body) return body.error;
   try {
     if (body.data.action === "close") {
-      await closeStudio(d);
+      await closeStudio(legacyStudioTarget(d));
       audit({ actor: g.session.user, ip: g.ip, action: "database.studio_closed", target: d.name });
       return NextResponse.json({ ok: true });
     }
     const state = await databaseState(d);
     if (!state?.running) return jsonError("Start the database first", 409);
-    const url = await openStudio(d);
+    const url = await openStudio(legacyStudioTarget(d));
     audit({ actor: g.session.user, ip: g.ip, action: "database.studio_opened", target: d.name });
     return NextResponse.json({ url });
   } catch (error) {
