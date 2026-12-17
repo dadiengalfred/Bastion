@@ -3,7 +3,7 @@ import { z } from "zod";
 import { guard, jsonError, parseBody } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { runInContainer } from "@/lib/databases";
-import { engineDatabase } from "@/lib/engine";
+import { ELSEWHERE, engineDatabase } from "@/lib/engine";
 import { engineFailure } from "@/lib/engineapi";
 import { DB_TYPES } from "@/lib/enginecore";
 
@@ -15,7 +15,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/engine/
   const body = await parseBody(request, Body);
   if ("error" in body) return body.error;
   try {
-    const { db, type, conn } = await engineDatabase((await ctx.params).uuid);
+    const { db, type, conn, here } = await engineDatabase((await ctx.params).uuid);
+    if (!here) return jsonError(ELSEWHERE, 400);
     const consoleKind = type ? DB_TYPES[type].console : null;
     if (!consoleKind || !conn) return jsonError("This database type has no console here yet", 400);
     const result = await runInContainer(consoleKind, db.uuid, conn, body.data.input);

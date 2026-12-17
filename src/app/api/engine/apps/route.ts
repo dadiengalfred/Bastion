@@ -3,7 +3,7 @@ import { guard, jsonError, parseBody } from "@/lib/api";
 import { randomBytes } from "node:crypto";
 import { listApps, parseEnvText } from "@/lib/apps";
 import { audit } from "@/lib/audit";
-import { defaultHost, ENVIRONMENT, engineContext, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
+import { ENVIRONMENT, engineTarget, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
 import { CreateService, engineFailure } from "@/lib/engineapi";
 import { toEngineDomains } from "@/lib/enginecore";
 import { smtpConfig } from "@/lib/mail";
@@ -33,21 +33,22 @@ export async function POST(request: NextRequest) {
     if (apps.some((a) => a.name === input.name) || listApps().some((a) => a.name === input.name)) {
       return jsonError(`A service called ${input.name} already exists`, 409);
     }
-    const host = defaultHost(input.name);
+    const target = await engineTarget(input.server);
+    const host = target.domain ? `${input.name}.${target.domain}` : null;
     if (host) {
       const taken = await hostTaken(host, null);
       if (taken) return jsonError(taken, 409);
     }
-    const { projectUuid, serverUuid } = await engineContext();
+    const { projectUuid, serverUuid } = target;
     const common = {
       project_uuid: projectUuid,
       server_uuid: serverUuid,
       environment_name: ENVIRONMENT,
       name: input.name,
       ports_exposes: input.port,
-      domains: host ? toEngineDomains([host]) : undefined,
-      // Caddy in front does TLS and the http→https redirect.
-      is_force_https_enabled: false,
+      domains: host ? toEngineDomains([host], !target.local) : undefined,
+      // Here Caddy in front does TLS and the http→https redirect; elsewhere that server's proxy does.
+      is_force_https_enabled: !target.local,
       instant_deploy: false,
     };
     const created =

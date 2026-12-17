@@ -10,7 +10,7 @@ import { Badge, Card, ErrorNote, PageHeader } from "@/components/ui";
 import { activeDeployment, appState, appUrl, currentDeployment, listApps } from "@/lib/apps";
 import { listDatabases } from "@/lib/databases";
 import { catalogue } from "@/lib/catalogue";
-import { engine } from "@/lib/engine";
+import { deployTargets, engine } from "@/lib/engine";
 import { type Application, type EngineService, fromEngineDomains, statusWord } from "@/lib/enginecore";
 import { ENGINE_SPECS } from "@/lib/engines";
 import { env } from "@/lib/env";
@@ -52,10 +52,11 @@ async function catalogueApps(): Promise<EngineService[]> {
 export default async function ServicesPage() {
   const session = await requireSession();
   const connected = engine() !== null;
-  const [{ apps: modern, error }, installed, entries, legacy] = await Promise.all([
+  const [{ apps: modern, error }, installed, entries, targets, legacy] = await Promise.all([
     engineApps(),
     catalogueApps(),
     connected ? catalogue().catch(() => []) : Promise.resolve([]),
+    deployTargets(),
     Promise.all(
       listApps().map(async (app) => {
         const live = currentDeployment(app);
@@ -79,7 +80,7 @@ export default async function ServicesPage() {
         <div className="mb-5">
           {connected ? (
             <div className="flex flex-wrap items-start gap-2">
-              <CreateEngineService mailReady={smtpSettings() !== null} appsDomain={env().BASTION_APPS_DOMAIN} />
+              <CreateEngineService mailReady={smtpSettings() !== null} appsDomain={env().BASTION_APPS_DOMAIN} servers={targets} />
               <Link
                 href="/services/catalogue"
                 className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-4 text-[14px] font-medium transition hover:bg-frame"

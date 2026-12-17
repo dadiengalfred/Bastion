@@ -222,3 +222,49 @@ test("white-only logos are darkened; coloured ones are left alone", async () => 
   assert.equal(darkenWhiteSvg(coloured), coloured);
   assert.equal(darkenWhiteSvg("<svg><path d='M0'/></svg>"), "<svg><path d='M0'/></svg>");
 });
+
+test("generated SSH keys are valid OpenSSH ed25519 keys whose halves match", async () => {
+  const { generateSshKey } = await import("../src/lib/sshkey.ts");
+  const { privateKey, publicKey } = generateSshKey("bastion@worker-1");
+  assert.match(publicKey, /^ssh-ed25519 [A-Za-z0-9+/=]+ bastion@worker-1$/);
+  assert.match(privateKey, /^-----BEGIN OPENSSH PRIVATE KEY-----\n[\s\S]+\n-----END OPENSSH PRIVATE KEY-----\n$/);
+  const body = Buffer.from(privateKey.split("\n").slice(1, -2).join(""), "base64");
+  assert.equal(body.subarray(0, 15).toString(), "openssh-key-v1\0");
+  let at = 15;
+  const next = () => {
+    const len = body.readUInt32BE(at);
+    const out = body.subarray(at + 4, at + 4 + len);
+    at += 4 + len;
+    return out;
+  };
+  assert.equal(next().toString(), "none");
+  assert.equal(next().toString(), "none");
+  assert.equal(next().length, 0);
+  assert.equal(body.readUInt32BE(at), 1);
+  at += 4;
+  const publicBlob = next();
+  assert.equal(publicBlob.toString("base64"), publicKey.split(" ")[1]);
+  const secret = next();
+  assert.equal(secret.length % 8, 0);
+  assert.equal(secret.readUInt32BE(0), secret.readUInt32BE(4));
+  // The private section ends with seed+public (64 bytes) whose second half is the public key.
+  const pub = publicBlob.subarray(publicBlob.length - 32);
+  const priv = secret.subarray(8 + 4 + 11 + 4 + 32 + 4, 8 + 4 + 11 + 4 + 32 + 4 + 64);
+  assert.deepEqual(priv.subarray(32), pub);
+});
+
+test("addresses use http here and https on other servers", async () => {
+  const { toEngineDomains, localEngineHosts, sslipDomain, planComponentHosts, serverOf } = await import("../src/lib/enginecore.ts");
+  assert.equal(toEngineDomains(["a.example.com"]), "http://a.example.com");
+  assert.equal(toEngineDomains(["a.example.com", "b.example.com"], true), "https://a.example.com,https://b.example.com");
+  assert.deepEqual(localEngineHosts("http://a.example.com,https://b.example.com:443,http://c.example.com:3000"), ["a.example.com", "c.example.com"]);
+  assert.equal(sslipDomain("203.0.113.7"), "203-0-113-7.sslip.io");
+  assert.equal(sslipDomain("box.example.com"), null);
+  assert.equal(
+    planComponentHosts("wiki", "203-0-113-7.sslip.io", [{ uuid: "a", name: "app", fqdn: "x", url: "http://x:3000" }], true)[0]?.url,
+    "https://wiki.203-0-113-7.sslip.io:3000",
+  );
+  assert.equal(serverOf({ destination: { server: { uuid: "srv1" } } }), "srv1");
+  assert.equal(serverOf({ destination: null }), null);
+  assert.equal(serverOf("nonsense"), null);
+});

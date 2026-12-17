@@ -4,6 +4,7 @@ import { Download, Play, RotateCw, Square, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CopyRow } from "@/components/databases/DatabaseForms";
+import { ServerPicker } from "@/components/engine/ServerForms";
 import { Button, Field, FormError, formValues, inputClass, sendJson, StepUpFields, useFormAction } from "@/components/forms";
 
 const api = (uuid: string) => `/api/engine/databases/${encodeURIComponent(uuid)}`;
@@ -35,7 +36,7 @@ type TypeOption = { id: string; label: string; blurb: string; images: string[] }
 
 const versionLabel = (image: string) => image.split(":")[1] ?? "latest";
 
-export function CreateEngineDatabase({ types }: { types: TypeOption[] }) {
+export function CreateEngineDatabase({ types, servers = [] }: { types: TypeOption[]; servers?: { uuid: string; label: string }[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState(types[0]?.id ?? "postgresql");
@@ -46,7 +47,13 @@ export function CreateEngineDatabase({ types }: { types: TypeOption[] }) {
     event.preventDefault();
     const v = formValues(event.currentTarget);
     const data = await run(() =>
-      sendJson<{ uuid: string }>("/api/engine/databases", "POST", { type, name: v.name, image: v.image, memoryMb: v.memoryMb || "0" }),
+      sendJson<{ uuid: string }>("/api/engine/databases", "POST", {
+        type,
+        name: v.name,
+        image: v.image,
+        memoryMb: v.memoryMb || "0",
+        server: v.server || null,
+      }),
     );
     if (data) router.push(`/databases/db/${data.uuid}`);
   }
@@ -90,6 +97,7 @@ export function CreateEngineDatabase({ types }: { types: TypeOption[] }) {
           <Field label="Memory limit (MB)" hint="Empty or 0 means no limit.">
             <input name="memoryMb" type="number" min={0} max={65536} step={64} placeholder="No limit" className={inputClass} />
           </Field>
+          <ServerPicker servers={servers} />
         </div>
       )}
       <p className="text-[12.5px] text-muted">
@@ -344,7 +352,7 @@ function when(iso: string | null) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-export function BackupsPanel({ uuid, name, totp }: { uuid: string; name: string; totp: boolean }) {
+export function BackupsPanel({ uuid, name, totp, local = true }: { uuid: string; name: string; totp: boolean; local?: boolean }) {
   const [state, setState] = useState<BackupState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [restoring, setRestoring] = useState<{ from: "backup"; execution: string; label: string } | { from: "upload"; upload: string; label: string } | null>(
@@ -468,9 +476,11 @@ export function BackupsPanel({ uuid, name, totp }: { uuid: string; name: string;
           <Button type="button" tone="light" busy={action.busy} onClick={backUpNow}>
             Back up now
           </Button>
-          <Button type="button" tone="light" busy={uploading !== null} onClick={() => fileInput.current?.click()}>
-            <Upload size={14} /> {uploading !== null ? `Uploading ${uploading}%` : "Restore from a file"}
-          </Button>
+          {local && (
+            <Button type="button" tone="light" busy={uploading !== null} onClick={() => fileInput.current?.click()}>
+              <Upload size={14} /> {uploading !== null ? `Uploading ${uploading}%` : "Restore from a file"}
+            </Button>
+          )}
           <input
             ref={fileInput}
             type="file"
@@ -484,7 +494,11 @@ export function BackupsPanel({ uuid, name, totp }: { uuid: string; name: string;
           {savedNote && <span className="text-[13px] text-muted">{savedNote}</span>}
         </div>
         <FormError message={action.error ?? uploadError} />
-        <p className="text-[12.5px] text-muted">Backups are kept on this server. A copy elsewhere (S3) is coming in a later update.</p>
+        <p className="text-[12.5px] text-muted">
+          {local
+            ? "Backups are kept on this server. A copy elsewhere (S3) is coming in a later update."
+            : "Backups are kept on the database's own server, so they can be restored here but not downloaded."}
+        </p>
       </form>
 
       {restoring && !activity && (
@@ -526,9 +540,9 @@ export function BackupsPanel({ uuid, name, totp }: { uuid: string; name: string;
               <span className="min-w-0 flex-1 truncate text-[12.5px] text-bad">{b.message ?? ""}</span>
               {b.status === "success" && (
                 <>
-                  <a href={`${api(uuid)}/backups/${b.uuid}`} className="inline-flex items-center gap-1 text-[13px] hover:underline">
+                  {local && <a href={`${api(uuid)}/backups/${b.uuid}`} className="inline-flex items-center gap-1 text-[13px] hover:underline">
                     <Download size={14} /> Download
-                  </a>
+                  </a>}
                   <button
                     type="button"
                     onClick={() => setRestoring({ from: "backup", execution: b.uuid, label: `the backup from ${when(b.createdAt)}` })}

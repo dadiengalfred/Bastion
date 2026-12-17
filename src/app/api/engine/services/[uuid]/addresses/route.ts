@@ -3,8 +3,8 @@ import { z } from "zod";
 import { guard, jsonError, parseBody } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { Hostname } from "@/lib/domaincore";
-import { forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
-import { componentPort } from "@/lib/enginecore";
+import { engineContext, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
+import { componentPort, serverOf } from "@/lib/enginecore";
 import { engineFailure } from "@/lib/engineapi";
 
 const Body = z.object({ component: z.string().min(1).max(64), host: Hostname });
@@ -24,7 +24,9 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/engine/s
     const taken = await hostTaken(body.data.host, uuid);
     if (taken) return jsonError(taken, 409);
     const port = componentPort(component.url);
-    await e.updateServiceComponent(uuid, component.uuid, { url: `http://${body.data.host}${port ? `:${port}` : ""}` });
+    const here = (await engineContext()).serverUuid;
+    const scheme = (serverOf(service) ?? here) === here ? "http" : "https";
+    await e.updateServiceComponent(uuid, component.uuid, { url: `${scheme}://${body.data.host}${port ? `:${port}` : ""}` });
     forgetServedHosts();
     audit({
       actor: g.session.user,

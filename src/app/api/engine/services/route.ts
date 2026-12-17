@@ -4,12 +4,15 @@ import { guard, jsonError, parseBody } from "@/lib/api";
 import { listApps } from "@/lib/apps";
 import { audit } from "@/lib/audit";
 import { catalogueEntry } from "@/lib/catalogue";
-import { ENVIRONMENT, engineContext, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
+import { ENVIRONMENT, engineTarget, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
 import { planComponentHosts } from "@/lib/enginecore";
 import { engineFailure, ServiceName } from "@/lib/engineapi";
-import { env } from "@/lib/env";
 
-const Body = z.object({ template: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/), name: ServiceName });
+const Body = z.object({
+  template: z.string().regex(/^[a-z0-9][a-z0-9-]{0,80}$/),
+  name: ServiceName,
+  server: z.string().regex(/^[a-z0-9]{8,40}$/).nullable().optional(),
+});
 
 /** Installs a ready-made app from the engine's catalogue, gives it readable addresses, and starts it. */
 export async function POST(request: NextRequest) {
@@ -27,12 +30,13 @@ export async function POST(request: NextRequest) {
     if ([...apps, ...services].some((x) => x.name === name) || listApps().some((a) => a.name === name)) {
       return jsonError(`A service named ${name} already exists`, 409);
     }
-    const domain = env().BASTION_APPS_DOMAIN;
+    const target = await engineTarget(body.data.server);
+    const domain = target.domain;
     if (domain) {
       const taken = await hostTaken(`${name}.${domain}`, null);
       if (taken) return jsonError(taken, 409);
     }
-    const { projectUuid, serverUuid } = await engineContext();
+    const { projectUuid, serverUuid } = target;
     uuid = (
       await e.createService({
         type: template,
@@ -45,7 +49,7 @@ export async function POST(request: NextRequest) {
     ).uuid;
     if (domain) {
       const created = await e.service(uuid);
-      for (const plan of planComponentHosts(name, domain, created.applications ?? [])) {
+      for (const plan of planComponentHosts(name, domain, created.applications ?? [], !target.local)) {
         if (await hostTaken(plan.host, uuid)) continue;
         await e.updateServiceComponent(uuid, plan.uuid, { url: plan.url });
       }

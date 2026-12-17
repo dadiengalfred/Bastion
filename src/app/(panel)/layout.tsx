@@ -2,6 +2,7 @@ import { ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
+import { engine } from "@/lib/engine";
 import { can } from "@/lib/permissions";
 import { smtpSettings } from "@/lib/mail";
 import { securityPosture } from "@/lib/posture";
@@ -33,6 +34,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
               canManageUsers={can(session.user.role, "users:manage")}
               canReadAudit={can(session.user.role, "audit:read")}
               canManageMail={can(session.user.role, "mail:manage")}
+              showServers={engine() !== null && can(session.user.role, "servers:manage")}
               mailDot={smtpSettings() ? undefined : "warn"}
               securityDot={securityPosture(session.user).tone}
             />

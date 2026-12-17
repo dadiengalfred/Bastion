@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { docker } from "@/lib/cli";
-import { requireEngine } from "@/lib/engine";
+import { ELSEWHERE, isHere, requireEngine } from "@/lib/engine";
 import { engineFailure } from "@/lib/engineapi";
 import { isEngineBackupPath } from "@/lib/enginecore";
 
@@ -33,6 +33,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/engine/d
     const file = hit?.execution.filename;
     if (!hit || !file || hit.execution.status !== "success") return jsonError("No such backup", 404);
     if (!isEngineBackupPath(file)) return jsonError("That backup isn't in the engine's backup folder", 400);
+    if (!(await isHere(await requireEngine().database(uuid)))) return jsonError(ELSEWHERE, 400);
     const inside = CONTAINER_DIR + file.slice(HOST_DIR.length);
     // The engine's container runs as www-data, but the backup folders are root's, so read as root.
     // Checked first: a failed cat mid-stream would hand the browser an empty "backup".

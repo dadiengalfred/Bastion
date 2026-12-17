@@ -1,5 +1,5 @@
 import "server-only";
-import { createEngine, type Engine, fromEngineDomains } from "./enginecore";
+import { createEngine, type Engine, fromEngineDomains, localEngineHosts } from "./enginecore";
 import { env } from "./env";
 
 let cached: Engine | null | undefined;
@@ -38,13 +38,35 @@ export async function engineContext(): Promise<Context> {
   return context;
 }
 
+export type Target = { projectUuid: string; serverUuid: string; local: boolean; domain: string | null };
+
+/**
+ * Where a new app goes: this server unless another usable one is named. Apps here get addresses
+ * under the panel's apps domain (fronted by Caddy); apps elsewhere get <ip>.sslip.io names served by
+ * that server's own proxy.
+ */
+export async function engineTarget(serverUuid?: string | null): Promise<Target> {
+  const { projectUuid, serverUuid: localUuid } = await engineContext();
+  if (!serverUuid || serverUuid === localUuid) {
+    return { projectUuid, serverUuid: localUuid, local: true, domain: env().BASTION_APPS_DOMAIN || null };
+  }
+  const { sslipDomain, EngineError } = await import("./enginecore");
+  const server = await requireEngine().server(serverUuid);
+  // EngineError with a 4xx status, so routes answer "can't do that" rather than a server error.
+  if (!(server.is_usable ?? server.settings?.is_usable)) {
+    throw new EngineError(`${server.name} isn't ready yet. Finish setting it up on the Servers page.`, 409, "/servers");
+  }
+  if (server.settings?.is_build_server) throw new EngineError(`${server.name} is a build server and can't run apps.`, 409, "/servers");
+  return { projectUuid, serverUuid: server.uuid, local: false, domain: sslipDomain(server.ip) };
+}
+
 /** Default address for a service, e.g. shop → shop.<apps domain>. Null when routing is off. */
 export function defaultHost(name: string): string | null {
   const apps = env().BASTION_APPS_DOMAIN;
   return apps ? `${name}.${apps}` : null;
 }
 
-/** True when some engine app serves this hostname; Caddy asks before issuing a certificate. */
+/** True when an engine app on this server serves this hostname; Caddy asks before issuing a certificate. */
 export async function engineServes(hostname: string): Promise<boolean> {
   const e = engine();
   if (!e) return false;
@@ -53,7 +75,7 @@ export async function engineServes(hostname: string): Promise<boolean> {
     const [apps, catalogueApps] = await Promise.all([e.applications(), catalogueAppHosts()]);
     served = {
       at: Date.now(),
-      hosts: new Set([...apps.flatMap((a) => fromEngineDomains(a.fqdn)), ...catalogueApps.flatMap((s) => s.hosts)]),
+      hosts: new Set([...apps.flatMap((a) => localEngineHosts(a.fqdn)), ...catalogueApps.flatMap((s) => s.localHosts)]),
     };
   }
   return served.hosts.has(hostname.toLowerCase());
@@ -62,13 +84,18 @@ export async function engineServes(hostname: string): Promise<boolean> {
 let served: { at: number; hosts: Set<string> } | undefined;
 
 /** Addresses of every catalogue app's components. The engine's list leaves them out, so each is read. */
-export async function catalogueAppHosts(): Promise<{ uuid: string; name: string; hosts: string[] }[]> {
+export async function catalogueAppHosts(): Promise<{ uuid: string; name: string; hosts: string[]; localHosts: string[] }[]> {
   const e = requireEngine();
   const list = await e.services();
   const details = await Promise.all(list.map((s) => e.service(s.uuid).catch(() => null)));
   return details
     .filter((d) => d !== null)
-    .map((d) => ({ uuid: d.uuid, name: d.name, hosts: (d.applications ?? []).flatMap((c) => fromEngineDomains(c.fqdn)) }));
+    .map((d) => ({
+      uuid: d.uuid,
+      name: d.name,
+      hosts: (d.applications ?? []).flatMap((c) => fromEngineDomains(c.fqdn)),
+      localHosts: (d.applications ?? []).flatMap((c) => localEngineHosts(c.fqdn)),
+    }));
 }
 
 /** Call after changing an app's domains so the next certificate request sees them. */
@@ -99,6 +126,15 @@ export async function hostTaken(hostname: string, exceptUuid: string | null): Pr
   return fromCatalogue ? `${hostname} is already used by ${fromCatalogue.name}` : null;
 }
 
+/** True when a resource runs on this machine, where the panel can reach its containers and files. */
+export async function isHere(resource: unknown): Promise<boolean> {
+  const { serverOf } = await import("./enginecore");
+  const { serverUuid } = await engineContext();
+  return (serverOf(resource) ?? serverUuid) === serverUuid;
+}
+
+export const ELSEWHERE = "This works only for databases on this server; this one runs on another server.";
+
 /** An engine database with what the console, studio and app links need. */
 export async function engineDatabase(uuid: string) {
   const { DB_TYPES, dbTypeOf, parseConnection } = await import("./enginecore");
@@ -111,14 +147,14 @@ export async function engineDatabase(uuid: string) {
     const initial = (db as Record<string, unknown>).mongo_initdb_database;
     conn.dbName = typeof initial === "string" && initial ? initial : "admin";
   }
-  return { e, db, type, conn };
+  return { e, db, type, conn, here: await isHere(db) };
 }
 
 export async function engineStudioTarget(uuid: string) {
   const { DB_TYPES } = await import("./enginecore");
-  const { db, type, conn } = await engineDatabase(uuid);
+  const { db, type, conn, here } = await engineDatabase(uuid);
   const studio = type ? DB_TYPES[type].studio : null;
-  if (!studio || !conn) return null;
+  if (!studio || !conn || !here) return null;
   const { ENGINE_NETWORK } = await import("./engineapi");
   return {
     name: db.name,
@@ -127,4 +163,36 @@ export async function engineStudioTarget(uuid: string) {
     network: ENGINE_NETWORK,
     creds: { dbName: conn.dbName, username: conn.username, password: conn.password },
   };
+}
+
+/** Servers new apps can go to, this one first; for the "Server" choice on create forms. */
+export async function deployTargets(): Promise<{ uuid: string; label: string }[]> {
+  const e = engine();
+  if (!e) return [];
+  try {
+    const [{ serverUuid }, servers] = await Promise.all([engineContext(), e.servers()]);
+    const others = servers.filter(
+      (s) => s.uuid !== serverUuid && !s.is_coolify_host && (s.is_usable ?? s.settings?.is_usable) && !s.settings?.is_build_server,
+    );
+    return [{ uuid: serverUuid, label: "This server" }, ...others.map((s) => ({ uuid: s.uuid, label: `${s.name} (${s.ip})` }))];
+  } catch {
+    return [];
+  }
+}
+
+/** Uuid → display name for every server, for "runs on" lines. */
+export async function serverNames(): Promise<Map<string, string>> {
+  const e = engine();
+  if (!e) return new Map();
+  const [{ serverUuid }, servers] = await Promise.all([engineContext(), e.servers()]);
+  return new Map(servers.map((s) => [s.uuid, s.uuid === serverUuid ? "This server" : s.name]));
+}
+
+/** Null for this machine, otherwise the name of the server a resource runs on. */
+export async function elsewhereName(resource: unknown): Promise<string | null> {
+  const { serverOf } = await import("./enginecore");
+  const where = serverOf(resource);
+  const { serverUuid } = await engineContext();
+  if (!where || where === serverUuid) return null;
+  return (await serverNames().catch(() => new Map<string, string>())).get(where) ?? "another server";
 }

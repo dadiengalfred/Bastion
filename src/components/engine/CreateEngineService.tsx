@@ -3,6 +3,7 @@
 import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ServerPicker } from "@/components/engine/ServerForms";
 import { Button, Field, FormError, formValues, inputClass, sendJson, useFormAction } from "@/components/forms";
 import type { Inspection } from "@/components/services/EnvForms";
 
@@ -18,7 +19,15 @@ type Base = Record<string, string>;
 
 const toText = (entries: [string, string][]) => entries.map(([k, v]) => `${k}=${v}`).join("\n");
 
-export function CreateEngineService({ mailReady, appsDomain }: { mailReady: boolean; appsDomain: string }) {
+export function CreateEngineService({
+  mailReady,
+  appsDomain,
+  servers = [],
+}: {
+  mailReady: boolean;
+  appsDomain: string;
+  servers?: { uuid: string; label: string }[];
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<"git" | "image">("git");
@@ -63,7 +72,7 @@ export function CreateEngineService({ mailReady, appsDomain }: { mailReady: bool
 
   async function onDeploy() {
     if (!base) return;
-    const common = { name: base.name, port: base.port || "3000", envText, mail };
+    const common = { name: base.name, port: base.port || "3000", envText, mail, server: base.server || null };
     const payload =
       source === "git"
         ? {
@@ -187,6 +196,7 @@ export function CreateEngineService({ mailReady, appsDomain }: { mailReady: bool
         <Field label="Port your app listens on" hint={source === "git" ? "Leave empty to use the detected one (or 3000)." : "The port inside the container."}>
           <input name="port" inputMode="numeric" pattern="\d{1,5}" placeholder={source === "git" ? "3000" : "80"} className={inputClass} />
         </Field>
+        <ServerPicker servers={servers} />
       </div>
       {source === "git" && (
         <>

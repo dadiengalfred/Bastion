@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CopyRow } from "@/components/databases/DatabaseForms";
 import { LogsBox } from "@/components/engine/EngineDatabaseForms";
+import { ServerPicker } from "@/components/engine/ServerForms";
 import { Button, Field, FormError, formValues, inputClass, sendJson, StepUpFields, useFormAction } from "@/components/forms";
 
 type Entry = { id: string; name: string; slogan: string; category: string; tags: string[]; logo: string | null; docs: string | null; outdated: boolean };
@@ -47,7 +48,15 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c[0].toUpperCase() + c.slice(1);
 
-export function CatalogueBrowser({ entries, appsDomain }: { entries: Entry[]; appsDomain: string | null }) {
+export function CatalogueBrowser({
+  entries,
+  appsDomain,
+  servers = [],
+}: {
+  entries: Entry[];
+  appsDomain: string | null;
+  servers?: { uuid: string; label: string }[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [picked, setPicked] = useState<Entry | null>(null);
@@ -69,7 +78,7 @@ export function CatalogueBrowser({ entries, appsDomain }: { entries: Entry[]; ap
 
   return (
     <div className="space-y-4">
-      {picked && <InstallForm entry={picked} appsDomain={appsDomain} onCancel={() => setPicked(null)} />}
+      {picked && <InstallForm entry={picked} appsDomain={appsDomain} servers={servers} onCancel={() => setPicked(null)} />}
       <div className="relative">
         <Search size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
         <input
@@ -124,14 +133,25 @@ export function CatalogueBrowser({ entries, appsDomain }: { entries: Entry[]; ap
   );
 }
 
-function InstallForm({ entry, appsDomain, onCancel }: { entry: Entry; appsDomain: string | null; onCancel: () => void }) {
+function InstallForm({
+  entry,
+  appsDomain,
+  servers,
+  onCancel,
+}: {
+  entry: Entry;
+  appsDomain: string | null;
+  servers: { uuid: string; label: string }[];
+  onCancel: () => void;
+}) {
   const router = useRouter();
   const { busy, error, run } = useFormAction();
   const [name, setName] = useState(entry.id.replace(/[^a-z0-9-]/g, "").slice(0, 40));
 
-  async function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = await run(() => sendJson<{ uuid: string; warning?: string }>("/api/engine/services", "POST", { template: entry.id, name }));
+    const server = formValues(event.currentTarget).server || null;
+    const data = await run(() => sendJson<{ uuid: string; warning?: string }>("/api/engine/services", "POST", { template: entry.id, name, server }));
     if (data) router.push(`/services/svc/${data.uuid}${data.warning ? `?warning=${encodeURIComponent(data.warning)}` : ""}`);
   }
 
@@ -158,6 +178,7 @@ function InstallForm({ entry, appsDomain, onCancel }: { entry: Entry; appsDomain
           className={inputClass}
         />
       </Field>
+      <ServerPicker servers={servers} />
       <p className="text-[12.5px] text-muted">
         Passwords and secret keys it needs are generated for you; you&apos;ll find them on its page. The first start
         downloads the app, which can take a few minutes.

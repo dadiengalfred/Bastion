@@ -62,6 +62,7 @@ export const CreateService = z.discriminatedUnion("source", [
     envText: z.string().max(200_000).default(""),
     framework: z.string().max(40).nullable().default(null),
     mail: z.boolean().default(false),
+    server: z.string().regex(/^[a-z0-9]{8,40}$/).nullable().optional(),
   }),
   z.object({
     source: z.literal("image"),
@@ -74,6 +75,7 @@ export const CreateService = z.discriminatedUnion("source", [
     envText: z.string().max(200_000).default(""),
     framework: z.null().default(null),
     mail: z.boolean().default(false),
+    server: z.string().regex(/^[a-z0-9]{8,40}$/).nullable().optional(),
   }),
 ]);
 
@@ -102,6 +104,7 @@ export const CreateEngineDatabase = z.object({
   name: DbName,
   image: z.string().trim().max(200).regex(/^[a-z0-9][a-z0-9._/:-]*$/, "Pick a version from the list"),
   memoryMb: z.coerce.number().int().min(0).max(65_536).default(0),
+  server: z.string().regex(/^[a-z0-9]{8,40}$/).nullable().optional(),
 });
 
 export const EngineDatabaseSettings = z.object({

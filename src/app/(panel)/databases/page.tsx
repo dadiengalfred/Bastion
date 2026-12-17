@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
 import { formatBytes } from "@/lib/format";
 import { groupHealth } from "@/lib/health";
 import { creationStatus, databaseState, listDatabases } from "@/lib/databases";
-import { engine } from "@/lib/engine";
+import { deployTargets, engine } from "@/lib/engine";
 import { DB_TYPE_SLUGS, DB_TYPES, databaseWord, dbTypeOf, type EngineDatabase } from "@/lib/enginecore";
 import { ENGINE_SPECS, ENGINES } from "@/lib/engines";
 import { can } from "@/lib/permissions";
@@ -71,6 +71,7 @@ export default async function DatabasesPage() {
         <div className="mb-5">
           {connected ? (
             <CreateEngineDatabase
+              servers={await deployTargets()}
               types={DB_TYPE_SLUGS.map((id) => ({ id, label: DB_TYPES[id].label, blurb: DB_TYPES[id].blurb, images: DB_TYPES[id].images }))}
             />
           ) : (

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError, parseBody, stepUp } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { requireEngine } from "@/lib/engine";
+import { ELSEWHERE, isHere, requireEngine } from "@/lib/engine";
 import { engineFailure, RestoreRequest } from "@/lib/engineapi";
 import { isEngineBackupPath } from "@/lib/enginecore";
 import { rememberRestoreUpload } from "@/lib/restores";
@@ -30,6 +30,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/engine/
       }
       if (!path || !isEngineBackupPath(path)) return jsonError("No such backup", 404);
     } else {
+      if (!(await isHere(db))) return jsonError(ELSEWHERE, 400);
       path = uploadPath(input.upload);
       if (!path) return jsonError("No such upload", 404);
     }

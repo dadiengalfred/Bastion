@@ -17,8 +17,8 @@ import { engineDeployBadge, engineServiceBadge } from "@/components/services/sta
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
 import { recommendedRecords } from "@/lib/domaincore";
 import { serverAddresses } from "@/lib/domains";
-import { defaultHost, engine } from "@/lib/engine";
-import { ACTIVE_DEPLOY, DB_TYPES, dbTypeOf, EngineError, fromEngineDomains, statusWord } from "@/lib/enginecore";
+import { defaultHost, engine, elsewhereName } from "@/lib/engine";
+import { ACTIVE_DEPLOY, DB_TYPES, dbTypeOf, EngineError, fromEngineDomains, statusWord, serverOf } from "@/lib/enginecore";
 import { env } from "@/lib/env";
 import { formatAgo } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -52,11 +52,12 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
   const role = session.user.role;
   const canDeploy = can(role, "services:deploy");
   const canOperate = can(role, "services:operate");
-  const [deployments, envs, server, databases] = await Promise.all([
+  const [deployments, envs, server, databases, elsewhere] = await Promise.all([
     e.appDeployments(uuid, 20).catch(() => []),
     canDeploy ? e.envs(uuid).catch(() => []) : Promise.resolve([]),
     serverAddresses(),
     canDeploy ? e.databases().catch(() => []) : Promise.resolve([]),
+    elsewhereName(app),
   ]);
 
   const active = deployments.find((d) => ACTIVE_DEPLOY.has(d.status)) ?? null;
@@ -65,10 +66,10 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
   const everDeployed = deployments.some((d) => d.status === "finished");
   const badge = engineServiceBadge(word, !!active, everDeployed);
   const hosts = fromEngineDomains(app.fqdn);
-  const builtIn = defaultHost(app.name);
+  const builtIn = elsewhere ? null : defaultHost(app.name);
   const appsDomain = env().BASTION_APPS_DOMAIN;
   const hints: Record<string, DnsHint[]> = {};
-  for (const h of hosts) {
+  for (const h of elsewhere ? [] : hosts) {
     if (appsDomain && (h === appsDomain || h.endsWith(`.${appsDomain}`))) continue;
     hints[h] = recommendedRecords(h, server);
   }
@@ -83,7 +84,7 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
       {(active || word === "starting") && !shown && <AutoRefresh everyMs={4000} />}
       <PageHeader
         title={app.name}
-        subtitle={`${BUILD_LABELS[app.build_pack ?? ""] ?? app.build_pack ?? "Service"}${app.created_at ? ` · created ${when(app.created_at)}` : ""}`}
+        subtitle={`${BUILD_LABELS[app.build_pack ?? ""] ?? app.build_pack ?? "Service"}${elsewhere ? ` · on ${elsewhere}` : ""}${app.created_at ? ` · created ${when(app.created_at)}` : ""}`}
         action={
           <EngineActions
             uuid={uuid}
@@ -188,7 +189,7 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
             <ConnectDatabase
               uuid={uuid}
               suggestLaravel={keys.includes("APP_KEY") || keys.includes("DB_CONNECTION")}
-              databases={databases.map((d) => {
+              databases={databases.filter((d) => serverOf(d) === serverOf(app)).map((d) => {
                 const t = dbTypeOf(d);
                 return { uuid: d.uuid, label: `${d.name} (${t ? DB_TYPES[t].label : "database"})` };
               })}
@@ -196,7 +197,10 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
           </Card>
         )}
         <Card className="xl:col-span-3">
-          <CardTitle title="Domains" subtitle="Your own domains get HTTPS automatically once their DNS points to this server." />
+          <CardTitle
+            title="Domains"
+            subtitle={`Your own domains get HTTPS automatically once their DNS points to ${elsewhere ?? "this server"}.`}
+          />
           <DomainsEditor uuid={uuid} hosts={hosts} builtIn={builtIn} hints={hints} canEdit={canDeploy} />
         </Card>
         {canDeploy && (

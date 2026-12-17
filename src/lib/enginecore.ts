@@ -24,6 +24,38 @@ export const Server = z.looseObject({
   uuid: z.string(),
   name: z.string(),
   ip: z.string(),
+  description: z.string().nullable().optional(),
+  user: z.string().nullable().optional(),
+  port: z.number().nullable().optional(),
+  is_reachable: z.boolean().nullable().optional(),
+  is_usable: z.boolean().nullable().optional(),
+  is_coolify_host: z.boolean().nullable().optional(),
+  private_key_uuid: z.string().nullable().optional(),
+  settings: z
+    .looseObject({
+      is_reachable: z.boolean().nullable().optional(),
+      is_usable: z.boolean().nullable().optional(),
+      is_build_server: z.boolean().nullable().optional(),
+      concurrent_builds: z.number().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+});
+export type EngineServer = z.infer<typeof Server>;
+
+export const ServerResource = z.looseObject({
+  uuid: z.string(),
+  name: z.string(),
+  type: z.string().optional(),
+  status: z.string().nullable().optional(),
+});
+
+export const DockerCleanup = z.looseObject({
+  docker_cleanup_frequency: z.string().nullable().optional(),
+  docker_cleanup_threshold: z.number().nullable().optional(),
+  force_docker_cleanup: z.boolean().nullable().optional(),
+  delete_unused_volumes: z.boolean().nullable().optional(),
+  delete_unused_networks: z.boolean().nullable().optional(),
 });
 
 export const Project = z.looseObject({
@@ -200,8 +232,27 @@ export function parseDeployLog(raw: string | null | undefined): LogLine[] {
  * The engine's proxy sits behind Caddy, which does TLS. So the engine must store plain http://
  * addresses, or its proxy would redirect to https and loop back through Caddy.
  */
-export function toEngineDomains(hosts: string[]): string {
-  return hosts.map((h) => `http://${h}`).join(",");
+/**
+ * On this server Caddy terminates TLS in front of the engine's proxy, so addresses are stored as
+ * http:// (https would make the proxy redirect back to Caddy forever). Other servers run their own
+ * proxy, which only gets certificates for https:// addresses.
+ */
+export function toEngineDomains(hosts: string[], secure = false): string {
+  return hosts.map((h) => `${secure ? "https" : "http"}://${h}`).join(",");
+}
+
+/** Only the plain http:// addresses: the ones this server's Caddy fronts. */
+export function localEngineHosts(fqdn: string | null | undefined): string[] {
+  return (fqdn ?? "")
+    .split(",")
+    .map((d) => d.trim())
+    .filter((d) => /^http:\/\//i.test(d))
+    .flatMap((d) => fromEngineDomains(d));
+}
+
+/** 203.0.113.7 → 203-0-113-7.sslip.io, a name that resolves to the server with no DNS setup. */
+export function sslipDomain(ip: string): string | null {
+  return /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(ip) ? `${ip.replace(/\./g, "-")}.sslip.io` : null;
 }
 
 export function fromEngineDomains(fqdn: string | null | undefined): string[] {
@@ -337,6 +388,31 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
       }),
     importStatus: (uuid: string, activity: number) => call(`/databases/${id(uuid)}/imports/${activity}`, ImportStatus),
     services: () => call("/services", z.array(Service)),
+    server: (uuid: string) => call(`/servers/${id(uuid)}`, Server),
+    createServer: (body: Record<string, unknown>) => call("/servers", Created, { method: "POST", body }),
+    updateServer: (uuid: string, body: Record<string, unknown>) => call(`/servers/${id(uuid)}`, z.unknown(), { method: "PATCH", body }),
+    deleteServer: (uuid: string) => call(`/servers/${id(uuid)}`, z.unknown(), { method: "DELETE" }),
+    validateServer: (uuid: string, install: boolean) =>
+      call(`/servers/${id(uuid)}/validate`, z.unknown(), { method: "POST", body: { install } }),
+    resetHostKey: (uuid: string) => call(`/servers/${id(uuid)}/host-key/reset`, z.unknown(), { method: "POST" }),
+    serverResources: (uuid: string) => call(`/servers/${id(uuid)}/resources`, z.array(ServerResource)),
+    restartProxy: (uuid: string) => call(`/servers/${id(uuid)}/proxy/restart`, z.unknown(), { method: "POST" }),
+    dockerCleanup: (uuid: string) => call(`/servers/${id(uuid)}/docker-cleanup`, DockerCleanup),
+    updateDockerCleanup: (uuid: string, body: Record<string, unknown>) =>
+      call(`/servers/${id(uuid)}/docker-cleanup`, z.unknown(), { method: "PATCH", body }),
+    runDockerCleanup: (uuid: string) => call(`/servers/${id(uuid)}/docker-cleanup/run`, z.unknown(), { method: "POST" }),
+    createKey: (name: string, privateKey: string, description: string) =>
+      call("/security/keys", Created, { method: "POST", body: { name, private_key: privateKey, description } }),
+    /** Only the public half ever leaves this module. */
+    publicKey: (uuid: string) =>
+      call(`/security/keys/${id(uuid)}`, z.looseObject({ public_key: z.string().nullable().optional() })).then((k) => k.public_key ?? null),
+    deleteKey: (uuid: string) => call(`/security/keys/${id(uuid)}`, z.unknown(), { method: "DELETE" }),
+    renameKey: (uuid: string, name: string) => call(`/security/keys/${id(uuid)}`, z.unknown(), { method: "PATCH", body: { name } }),
+    /** Names and public halves only; the private keys the engine also returns are dropped here. */
+    keys: () =>
+      call("/security/keys", z.array(z.looseObject({ uuid: z.string(), name: z.string(), public_key: z.string().nullable().optional() }))).then(
+        (list) => list.map((k) => ({ uuid: k.uuid, name: k.name, publicKey: k.public_key ?? null })),
+      ),
     service: (uuid: string) => call(`/services/${id(uuid)}`, Service),
     createService: (body: Record<string, unknown>) => call("/services", Created, { method: "POST", body, timeoutMs: 90_000 }),
     updateServiceComponent: (uuid: string, component: string, body: Record<string, unknown>) =>
@@ -575,13 +651,14 @@ export function planComponentHosts(
   name: string,
   domain: string,
   components: { uuid: string; name: string; fqdn?: string | null; url?: string | null }[],
+  secure = false,
 ): { uuid: string; host: string; url: string }[] {
   const web = components.filter((c) => (c.fqdn ?? "").trim() !== "");
   return web.map((c, i) => {
     const slug = c.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
     const host = i === 0 ? `${name}.${domain}` : `${name}-${slug}.${domain}`;
     const port = componentPort(c.url);
-    return { uuid: c.uuid, host, url: `http://${host}${port ? `:${port}` : ""}` };
+    return { uuid: c.uuid, host, url: `${secure ? "https" : "http"}://${host}${port ? `:${port}` : ""}` };
   });
 }
 
@@ -678,3 +755,14 @@ export function darkenWhiteSvg(svg: string): string {
   if (colors.length === 0 || !colors.every((c) => WHITE.has(c))) return svg;
   return svg.replace(PAINT, (all, prefix: string, color: string) => (WHITE.has(color.toLowerCase()) ? `${prefix}#18181b` : all));
 }
+
+/** Which server a resource runs on, from the destination the engine attaches to it. */
+export function serverOf(resource: unknown): string | null {
+  const parsed = z
+    .looseObject({ destination: z.looseObject({ server: z.looseObject({ uuid: z.string() }).nullable().optional() }).nullable().optional() })
+    .safeParse(resource);
+  return parsed.success ? (parsed.data.destination?.server?.uuid ?? null) : null;
+}
+
+/** The engine doesn't say which key a server uses, so Bastion names each key after its server. */
+export const serverKeyName = (serverUuid: string) => `bastion-server-${serverUuid}`;

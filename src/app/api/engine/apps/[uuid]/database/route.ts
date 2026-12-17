@@ -4,7 +4,7 @@ import { guard, jsonError, parseBody } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { engineDatabase, requireEngine } from "@/lib/engine";
 import { EnvKey, engineFailure } from "@/lib/engineapi";
-import { DB_TYPES } from "@/lib/enginecore";
+import { DB_TYPES, serverOf } from "@/lib/enginecore";
 import { databaseVars } from "@/lib/envtemplate";
 
 const Body = z.object({
@@ -25,6 +25,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/engine/
     const app = await e.application(uuid);
     const { db, type, conn } = await engineDatabase(body.data.database);
     if (!type || !conn) return jsonError("The engine didn't return this database's connection details", 502);
+    // Private addresses only work between containers on the same machine.
+    if (serverOf(app) !== serverOf(db)) return jsonError("The service and the database run on different servers", 400);
     // Redis-compatible stores share Redis's variable names; ClickHouse only takes a URL.
     const kind = DB_TYPES[type].studio ?? DB_TYPES[type].console;
     const framework = body.data.style === "laravel" ? "laravel" : null;

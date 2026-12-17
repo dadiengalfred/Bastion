@@ -11,7 +11,7 @@ import {
   LogsBox,
 } from "@/components/engine/EngineDatabaseForms";
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
-import { engineDatabase, engineStudioTarget } from "@/lib/engine";
+import { elsewhereName, engineDatabase, engineStudioTarget } from "@/lib/engine";
 import { DB_TYPES, databaseWord, EngineError, maskConnectionUrl } from "@/lib/enginecore";
 import { ENGINE_SPECS } from "@/lib/engines";
 import { formatAgo } from "@/lib/format";
@@ -42,7 +42,8 @@ export default async function EngineDatabasePage({ params }: PageProps<"/databas
     if (error instanceof EngineError && error.status === 404) notFound();
     return <ErrorNote message={error instanceof Error ? error.message : "Couldn't reach the deployment engine"} />;
   }
-  const { db, type, conn } = found;
+  const { db, type, conn, here } = found;
+  const elsewhere = here ? null : await elsewhereName(db);
   const spec = type ? DB_TYPES[type] : null;
   const word = databaseWord(db);
   const running = word === "running" || word === "unhealthy";
@@ -59,7 +60,7 @@ export default async function EngineDatabasePage({ params }: PageProps<"/databas
       {(word === "starting" || word === "unknown") && <AutoRefresh everyMs={3000} />}
       <PageHeader
         title={db.name}
-        subtitle={`${spec?.label ?? "Database"} ${version}${db.created_at ? ` · created ${formatAgo(Date.parse(db.created_at))}` : ""}`}
+        subtitle={`${spec?.label ?? "Database"} ${version}${elsewhere ? ` · on ${elsewhere}` : ""}${db.created_at ? ` · created ${formatAgo(Date.parse(db.created_at))}` : ""}`}
         action={can(role, "services:operate") ? <EngineDbActions uuid={uuid} running={running} /> : undefined}
       />
       <div className="grid gap-5 xl:grid-cols-2">
@@ -101,7 +102,7 @@ export default async function EngineDatabasePage({ params }: PageProps<"/databas
             totp={session.user.totpEnabled}
           />
         </Card>
-        {studioKind && can(role, "studio:open") && (
+        {here && studioKind && can(role, "studio:open") && (
           <Card className="xl:col-span-2">
             <CardTitle
               title="Studio"
@@ -116,7 +117,7 @@ export default async function EngineDatabasePage({ params }: PageProps<"/databas
             />
           </Card>
         )}
-        {consoleKind && can(role, "databases:query") && (
+        {here && consoleKind && can(role, "databases:query") && (
           <Card className="xl:col-span-2">
             <CardTitle title="Console" subtitle="Runs one command at a time with the database's own client. Every run is in the audit log." />
             <QueryConsole
@@ -130,7 +131,7 @@ export default async function EngineDatabasePage({ params }: PageProps<"/databas
         {manage && spec?.backups && (
           <Card className="xl:col-span-2">
             <CardTitle title="Backups" subtitle="Scheduled dumps you can download or restore with one click." />
-            <BackupsPanel uuid={uuid} name={db.name} totp={session.user.totpEnabled} />
+            <BackupsPanel uuid={uuid} name={db.name} totp={session.user.totpEnabled} local={here} />
           </Card>
         )}
         {can(role, "services:operate") && (

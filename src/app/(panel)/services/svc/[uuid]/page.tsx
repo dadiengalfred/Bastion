@@ -11,7 +11,7 @@ import {
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
 import { catalogueEntry } from "@/lib/catalogue";
 import { serverAddresses } from "@/lib/domains";
-import { requireEngine } from "@/lib/engine";
+import { elsewhereName, requireEngine } from "@/lib/engine";
 import { ADDRESS_VAR, type EngineService, EngineError, fromEngineDomains, statusWord } from "@/lib/enginecore";
 import { formatAgo } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -48,10 +48,11 @@ export default async function CatalogueAppPage({ params, searchParams }: PagePro
   }
   const role = session.user.role;
   const canDeploy = can(role, "services:deploy");
-  const [entry, envs, server] = await Promise.all([
+  const [entry, envs, server, elsewhere] = await Promise.all([
     service.service_type ? catalogueEntry(service.service_type).catch(() => null) : null,
     canDeploy ? e.serviceEnvs(uuid).catch(() => []) : Promise.resolve([]),
     serverAddresses(),
+    elsewhereName(service),
   ]);
   const word = appWord(service);
   // While it starts, offer stop and restart rather than a second start.
@@ -65,7 +66,7 @@ export default async function CatalogueAppPage({ params, searchParams }: PagePro
       {(word === "starting" || word === "unknown") && <AutoRefresh everyMs={4000} />}
       <PageHeader
         title={service.name}
-        subtitle={`${entry?.name ?? service.service_type ?? "App"}${service.created_at ? ` · installed ${formatAgo(Date.parse(service.created_at))}` : ""}`}
+        subtitle={`${entry?.name ?? service.service_type ?? "App"}${elsewhere ? ` · on ${elsewhere}` : ""}${service.created_at ? ` · installed ${formatAgo(Date.parse(service.created_at))}` : ""}`}
         action={can(role, "services:operate") ? <CatalogueAppActions uuid={uuid} running={running} /> : undefined}
       />
       {typeof warning === "string" && (
@@ -115,7 +116,7 @@ export default async function CatalogueAppPage({ params, searchParams }: PagePro
                   label={label(c)}
                   host={fromEngineDomains(c.fqdn)[0] ?? null}
                   canEdit={canDeploy}
-                  serverIp={server.ipv4[0] ?? null}
+                  serverIp={elsewhere ? null : (server.ipv4[0] ?? null)}
                 />
               ))}
             </div>

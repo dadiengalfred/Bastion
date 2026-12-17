@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError, parseBody } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { domainParts } from "@/lib/domaincore";
-import { forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
+import { engineContext, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
 import { DomainList, engineFailure } from "@/lib/engineapi";
-import { fromEngineDomains, toEngineDomains } from "@/lib/enginecore";
+import { fromEngineDomains, serverOf, toEngineDomains } from "@/lib/enginecore";
 
 /** Replaces the service's address list. New addresses take effect on the next deploy. */
 export async function PUT(request: NextRequest, ctx: RouteContext<"/api/engine/apps/[uuid]/domains">) {
@@ -23,7 +23,8 @@ export async function PUT(request: NextRequest, ctx: RouteContext<"/api/engine/a
       const taken = await hostTaken(host, uuid);
       if (taken) return jsonError(taken, 409);
     }
-    await e.updateApp(uuid, { domains: toEngineDomains(hosts) });
+    const here = (await engineContext()).serverUuid;
+    await e.updateApp(uuid, { domains: toEngineDomains(hosts, (serverOf(app) ?? here) !== here) });
     forgetServedHosts();
     audit({
       actor: g.session.user,
