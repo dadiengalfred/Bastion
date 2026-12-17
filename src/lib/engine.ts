@@ -50,13 +50,26 @@ export async function engineServes(hostname: string): Promise<boolean> {
   if (!e) return false;
   // Scanners send random names in TLS handshakes; one engine call per 30s is enough to answer them.
   if (!served || Date.now() - served.at > 30_000) {
-    const apps = await e.applications();
-    served = { at: Date.now(), hosts: new Set(apps.flatMap((a) => fromEngineDomains(a.fqdn))) };
+    const [apps, catalogueApps] = await Promise.all([e.applications(), catalogueAppHosts()]);
+    served = {
+      at: Date.now(),
+      hosts: new Set([...apps.flatMap((a) => fromEngineDomains(a.fqdn)), ...catalogueApps.flatMap((s) => s.hosts)]),
+    };
   }
   return served.hosts.has(hostname.toLowerCase());
 }
 
 let served: { at: number; hosts: Set<string> } | undefined;
+
+/** Addresses of every catalogue app's components. The engine's list leaves them out, so each is read. */
+export async function catalogueAppHosts(): Promise<{ uuid: string; name: string; hosts: string[] }[]> {
+  const e = requireEngine();
+  const list = await e.services();
+  const details = await Promise.all(list.map((s) => e.service(s.uuid).catch(() => null)));
+  return details
+    .filter((d) => d !== null)
+    .map((d) => ({ uuid: d.uuid, name: d.name, hosts: (d.applications ?? []).flatMap((c) => fromEngineDomains(c.fqdn)) }));
+}
 
 /** Call after changing an app's domains so the next certificate request sees them. */
 export function forgetServedHosts() {
@@ -81,7 +94,9 @@ export async function hostTaken(hostname: string, exceptUuid: string | null): Pr
   const other = (await requireEngine().applications()).find(
     (a) => a.uuid !== exceptUuid && fromEngineDomains(a.fqdn).includes(hostname),
   );
-  return other ? `${hostname} is already used by ${other.name}` : null;
+  if (other) return `${hostname} is already used by ${other.name}`;
+  const fromCatalogue = (await catalogueAppHosts()).find((s) => s.uuid !== exceptUuid && s.hosts.includes(hostname));
+  return fromCatalogue ? `${hostname} is already used by ${fromCatalogue.name}` : null;
 }
 
 /** An engine database with what the console, studio and app links need. */

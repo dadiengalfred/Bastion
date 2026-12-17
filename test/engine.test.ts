@@ -150,3 +150,75 @@ test("a database that was just created reads as starting, not stopped", async ()
   assert.equal(databaseWord({ status: "exited", created_at: "2026-12-17T11:00:00Z" }, now), "stopped");
   assert.equal(databaseWord({ status: "running:healthy", created_at: "2026-12-17T11:59:00Z" }, now), "running");
 });
+
+test("catalogue apps keep their internal port when given readable addresses", async () => {
+  const { componentPort, planComponentHosts } = await import("../src/lib/enginecore.ts");
+  assert.equal(componentPort("http://x.sslip.io:3001"), 3001);
+  assert.equal(componentPort("http://x.sslip.io"), null);
+  assert.deepEqual(
+    planComponentHosts("wiki", "apps.example.com", [
+      { uuid: "a", name: "outline", fqdn: "http://outline-1.ip.sslip.io", url: "http://outline-1.ip.sslip.io:3000" },
+      { uuid: "b", name: "postgres", fqdn: null },
+      { uuid: "c", name: "minio_console", fqdn: "http://m.ip.sslip.io", url: "http://m.ip.sslip.io:9001" },
+    ]),
+    [
+      { uuid: "a", host: "wiki.apps.example.com", url: "http://wiki.apps.example.com:3000" },
+      { uuid: "c", host: "wiki-minio-console.apps.example.com", url: "http://wiki-minio-console.apps.example.com:9001" },
+    ],
+  );
+});
+
+test("the catalogue parses the engine's templates and drops what it can't trust", async () => {
+  const { parseCatalogue, catalogueName } = await import("../src/lib/enginecore.ts");
+  assert.equal(catalogueName("uptime-kuma"), "Uptime Kuma");
+  assert.equal(catalogueName("open-webui-ai"), "Open Webui AI");
+  const list = parseCatalogue({
+    "uptime-kuma": {
+      slogan: " A monitoring tool. ",
+      category: "Monitoring",
+      tags: "['status', 'uptime']",
+      logo: "svgs/uptime-kuma.svg",
+      documentation: "https://github.com/louislam/uptime-kuma?utm_source=x",
+    },
+    "../etc": { slogan: "bad id" },
+    weird: { slogan: "bad logo", logo: "svgs/../../secret", documentation: "javascript:alert(1)", category: "a,b" },
+  });
+  assert.deepEqual(list.map((e) => e.id), ["uptime-kuma", "weird"]);
+  assert.deepEqual(list[0], {
+    id: "uptime-kuma",
+    name: "Uptime Kuma",
+    slogan: "A monitoring tool.",
+    category: "monitoring",
+    tags: ["status", "uptime"],
+    logo: "uptime-kuma.svg",
+    docs: "https://github.com/louislam/uptime-kuma",
+    outdated: false,
+  });
+  assert.equal(list[1].logo, null);
+  assert.equal(list[1].docs, null);
+  assert.equal(list[1].category, "a");
+});
+
+test("variables that point at other variables show the value they resolve to", async () => {
+  const { resolveReference } = await import("../src/lib/enginecore.ts");
+  const vars = new Map([
+    ["SERVICE_PASSWORD_PG", "s3cret"],
+    ["POSTGRES_PASSWORD", "$SERVICE_PASSWORD_PG"],
+    ["LOOP_A", "$LOOP_B"],
+    ["LOOP_B", "$LOOP_A"],
+  ]);
+  assert.equal(resolveReference("$SERVICE_PASSWORD_PG", vars), "s3cret");
+  assert.equal(resolveReference("${POSTGRES_PASSWORD}", vars), "s3cret");
+  assert.equal(resolveReference("$MISSING", vars), "$MISSING");
+  assert.equal(resolveReference("pa$$word", vars), "pa$$word");
+  assert.ok(["$LOOP_A", "$LOOP_B"].includes(resolveReference("$LOOP_A", vars)));
+});
+
+test("white-only logos are darkened; coloured ones are left alone", async () => {
+  const { darkenWhiteSvg } = await import("../src/lib/enginecore.ts");
+  assert.equal(darkenWhiteSvg('<svg><path fill="#fff" d="M0"/></svg>'), '<svg><path fill="#18181b" d="M0"/></svg>');
+  assert.equal(darkenWhiteSvg('<svg><path style="fill:white" d="M0"/></svg>'), '<svg><path style="fill:#18181b" d="M0"/></svg>');
+  const coloured = '<svg><path fill="#fff"/><path fill="#e11d48"/></svg>';
+  assert.equal(darkenWhiteSvg(coloured), coloured);
+  assert.equal(darkenWhiteSvg("<svg><path d='M0'/></svg>"), "<svg><path d='M0'/></svg>");
+});

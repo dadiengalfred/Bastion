@@ -99,7 +99,29 @@ export const ImportStatus = z.looseObject({
   exit_code: z.number().nullable().optional(),
   finished_at: z.string().nullable().optional(),
 });
-export const Service = z.looseObject({ uuid: z.string(), name: z.string(), status: z.string().optional() });
+export const ServiceComponent = z.looseObject({
+  uuid: z.string(),
+  name: z.string(),
+  human_name: z.string().nullable().optional(),
+  fqdn: z.string().nullable().optional(),
+  url: z.string().nullable().optional(),
+  image: z.string().nullable().optional(),
+  status: z.string().optional(),
+  exclude_from_status: z.boolean().optional(),
+});
+export type ServiceComponent = z.infer<typeof ServiceComponent>;
+
+export const Service = z.looseObject({
+  uuid: z.string(),
+  name: z.string(),
+  status: z.string().optional(),
+  service_type: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  created_at: z.string().optional(),
+  applications: z.array(ServiceComponent).optional(),
+  databases: z.array(ServiceComponent).optional(),
+});
+export type EngineService = z.infer<typeof Service>;
 
 export const Deployment = z.looseObject({
   deployment_uuid: z.string(),
@@ -315,6 +337,30 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
       }),
     importStatus: (uuid: string, activity: number) => call(`/databases/${id(uuid)}/imports/${activity}`, ImportStatus),
     services: () => call("/services", z.array(Service)),
+    service: (uuid: string) => call(`/services/${id(uuid)}`, Service),
+    createService: (body: Record<string, unknown>) => call("/services", Created, { method: "POST", body, timeoutMs: 90_000 }),
+    updateServiceComponent: (uuid: string, component: string, body: Record<string, unknown>) =>
+      call(`/services/${id(uuid)}/applications/${id(component)}`, z.unknown(), { method: "PATCH", body }),
+    deleteService: (uuid: string, keepVolumes: boolean) =>
+      call(
+        `/services/${id(uuid)}?delete_configurations=true&delete_volumes=${keepVolumes ? "false" : "true"}&docker_cleanup=true&delete_connected_networks=true`,
+        z.unknown(),
+        { method: "DELETE" },
+      ),
+    serviceLogs: (uuid: string, component: string, kind: "applications" | "databases", lines = 200) =>
+      call(
+        `/services/${id(uuid)}/${kind}/${id(component)}/logs?lines=${lines}`,
+        z.looseObject({ logs: z.string().nullable().optional() }),
+      ).then((r) => r.logs ?? ""),
+    serviceEnvs: (uuid: string) =>
+      call(`/services/${id(uuid)}/envs`, z.array(EnvVar)).then((list) => list.filter((e) => !e.is_preview)),
+    /** Creates the variable, or updates it when the key already exists. */
+    async setServiceEnv(uuid: string, key: string, value: string) {
+      const existing = (await call(`/services/${id(uuid)}/envs`, z.array(EnvVar))).some((e) => !e.is_preview && e.key === key);
+      return call(`/services/${id(uuid)}/envs`, z.unknown(), { method: existing ? "PATCH" : "POST", body: { key, value } });
+    },
+    deleteServiceEnv: (uuid: string, envUuid: string) =>
+      call(`/services/${id(uuid)}/envs/${id(envUuid)}`, z.unknown(), { method: "DELETE" }),
     start: (kind: Kind, uuid: string) => call(`/${kind}/${id(uuid)}/start`, z.unknown(), { method: "POST" }),
     stop: (kind: Kind, uuid: string) => call(`/${kind}/${id(uuid)}/stop`, z.unknown(), { method: "POST" }),
     restart: (kind: Kind, uuid: string) => call(`/${kind}/${id(uuid)}/restart`, z.unknown(), { method: "POST" }),
@@ -511,4 +557,124 @@ export function databaseWord(db: { status?: string; created_at?: string }, now =
   const word = statusWord(db.status);
   const fresh = db.created_at ? now - Date.parse(db.created_at) < 3 * 60_000 : false;
   return word === "stopped" && fresh ? "starting" : word;
+}
+
+
+/** The engine keeps a component's internal port on its address ("http://host:3001"); keep it when renaming. */
+export function componentPort(url: string | null | undefined): number | null {
+  const first = (url ?? "").split(",")[0]?.trim();
+  const m = /^https?:\/\/[^/:]+:(\d+)/.exec(first ?? "");
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * Readable addresses for a catalogue app's web components: the first gets <name>.<domain>, any
+ * others <name>-<component>.<domain>. Components the engine gave no address aren't web-facing.
+ */
+export function planComponentHosts(
+  name: string,
+  domain: string,
+  components: { uuid: string; name: string; fqdn?: string | null; url?: string | null }[],
+): { uuid: string; host: string; url: string }[] {
+  const web = components.filter((c) => (c.fqdn ?? "").trim() !== "");
+  return web.map((c, i) => {
+    const slug = c.name.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+    const host = i === 0 ? `${name}.${domain}` : `${name}-${slug}.${domain}`;
+    const port = componentPort(c.url);
+    return { uuid: c.uuid, host, url: `http://${host}${port ? `:${port}` : ""}` };
+  });
+}
+
+/** Variables the engine derives from a component's address; the address card owns those. */
+export const ADDRESS_VAR = /^SERVICE_(FQDN|URL)_/;
+
+export type CatalogueEntry = {
+  id: string;
+  name: string;
+  slogan: string;
+  category: string;
+  tags: string[];
+  logo: string | null;
+  docs: string | null;
+  outdated: boolean;
+};
+
+const ACRONYMS = new Set(["ai", "api", "cms", "crm", "db", "erp", "git", "io", "llm", "mcp", "rss", "sql", "ui", "vpn"]);
+
+/** "uptime-kuma" → "Uptime Kuma". The catalogue has ids only, no display names. */
+export function catalogueName(id: string): string {
+  return id
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+const TemplateEntry = z.looseObject({
+  slogan: z.string().optional(),
+  category: z.string().nullable().optional(),
+  tags: z.union([z.string(), z.array(z.string())]).nullable().optional(),
+  logo: z.string().nullable().optional(),
+  documentation: z.string().nullable().optional(),
+  outdated: z.unknown().optional(),
+});
+
+export const LOGO_FILE = /^[a-z0-9][a-z0-9._-]{0,80}\.(svg|png|webp|jpe?g)$/i;
+
+/** Parses the engine's template file into what the catalogue shows. Bad entries are skipped. */
+export function parseCatalogue(raw: unknown): CatalogueEntry[] {
+  if (!raw || typeof raw !== "object") return [];
+  const out: CatalogueEntry[] = [];
+  for (const [id, value] of Object.entries(raw)) {
+    if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(id)) continue;
+    const t = TemplateEntry.safeParse(value);
+    if (!t.success) continue;
+    const tags = Array.isArray(t.data.tags)
+      ? t.data.tags
+      : (t.data.tags ?? "").replace(/[[\]'"]/g, "").split(",").map((x) => x.trim()).filter(Boolean);
+    const logo = (t.data.logo ?? "").replace(/^svgs\//, "");
+    let docs: string | null = null;
+    try {
+      const u = new URL(t.data.documentation ?? "");
+      if (u.protocol === "https:" || u.protocol === "http:") {
+        u.searchParams.delete("utm_source");
+        docs = u.toString();
+      }
+    } catch {}
+    out.push({
+      id,
+      name: catalogueName(id),
+      slogan: (t.data.slogan ?? "").trim(),
+      category: (t.data.category ?? "other").split(",")[0].trim().toLowerCase() || "other",
+      tags: tags.slice(0, 8),
+      logo: LOGO_FILE.test(logo) ? logo : null,
+      docs,
+      outdated: !!t.data.outdated,
+    });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** "$KEY" or "${KEY}" becomes KEY's value, following up to a few hops; anything else is returned as is. */
+export function resolveReference(value: string, vars: Map<string, string>): string {
+  let current = value;
+  for (let hop = 0; hop < 5; hop++) {
+    const m = /^\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?$/.exec(current.trim());
+    const next = m ? vars.get(m[1]) : undefined;
+    if (next === undefined) return current;
+    current = next;
+  }
+  return current;
+}
+
+const WHITE = new Set(["#fff", "#ffffff", "white", "#fefefe", "#fdfdfd"]);
+const PAINT = /((?:fill|stroke|stop-color)\s*[:=]\s*"?\s*)([#a-zA-Z0-9]+)/g;
+
+/** Some logos are white-only (made for dark backgrounds) and vanish on the panel's light tiles; darken those. */
+export function darkenWhiteSvg(svg: string): string {
+  const colors = [...svg.matchAll(PAINT)]
+    .map((m) => m[2].toLowerCase())
+    .filter((c) => !["none", "currentcolor", "transparent", "url"].includes(c));
+  if (colors.length === 0 || !colors.every((c) => WHITE.has(c))) return svg;
+  return svg.replace(PAINT, (all, prefix: string, color: string) => (WHITE.has(color.toLowerCase()) ? `${prefix}#18181b` : all));
 }
