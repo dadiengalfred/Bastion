@@ -28,6 +28,8 @@ export const FRAMEWORKS = {
   vite: "Static site (Vite, React, Vue, Astro…)",
   node: "Node.js / TypeScript",
   laravel: "Laravel",
+  codeigniter: "CodeIgniter 4",
+  codeigniter3: "CodeIgniter 3",
   php: "PHP",
   django: "Django",
   fastapi: "FastAPI",
@@ -72,6 +74,71 @@ const LARAVEL_START = [
   "chown -R www-data:www-data storage bootstrap/cache database 2>/dev/null || true",
   "exec apache2-foreground",
 ].join("; ");
+
+// --- CodeIgniter ---------------------------------------------------------------------------------
+
+// CodeIgniter 4 reads its config overrides from $_ENV/$_SERVER (app_baseURL, database_default_*);
+// set variables_order explicitly so container variables always reach $_ENV.
+const PHP_ENV_INI = `RUN echo 'variables_order = "EGPCS"' > /usr/local/etc/php/conf.d/bastion-env.ini`;
+const FORWARDED_HTTPS = `RUN echo 'SetEnvIf X-Forwarded-Proto "^https$" HTTPS=on' > /etc/apache2/conf-enabled/forwarded-https.conf`;
+
+// Migrations run on every start, like Laravel; a failure is logged and the app still comes up.
+const CI4_START = [
+  "mkdir -p writable/cache writable/logs writable/session writable/uploads writable/debugbar",
+  'php spark migrate --all || echo "Bastion: migrations failed; check the database variables."',
+  "chown -R www-data:www-data writable 2>/dev/null || true",
+  "exec apache2-foreground",
+].join("; ");
+
+function codeigniter4(o: Overrides): string {
+  return [
+    // 8.3 runs every CodeIgniter 4 release from 4.4 on; 8.4 needs 4.5+.
+    "FROM php:8.3-apache",
+    "RUN apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev libpng-dev libpq-dev libicu-dev \\",
+    "  && docker-php-ext-install intl mysqli pdo_mysql pgsql pdo_pgsql zip gd opcache && a2enmod rewrite \\",
+    "  && rm -rf /var/lib/apt/lists/*",
+    FORWARDED_HTTPS,
+    PHP_ENV_INI,
+    "COPY --from=composer:2 /usr/bin/composer /usr/bin/composer",
+    "ENV APACHE_DOCUMENT_ROOT=/var/www/html/public COMPOSER_ALLOW_SUPERUSER=1 CI_ENVIRONMENT=production",
+    "RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \\",
+    "  && sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf",
+    "WORKDIR /var/www/html",
+    "COPY . .",
+    `RUN ${o.install ?? "composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader"}`,
+    o.build ? `RUN ${o.build}` : "",
+    "RUN mkdir -p writable && chown -R www-data:www-data writable",
+    "EXPOSE 80",
+    `CMD ${sh(o.start ?? CI4_START)}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function codeigniter3(tree: Tree, o: Overrides): string {
+  return [
+    // CodeIgniter 3 predates PHP 8.3's deprecations; 8.2 is the newest it runs on cleanly.
+    "FROM php:8.2-apache",
+    "RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libpng-dev libpq-dev \\",
+    "  && docker-php-ext-install mysqli pdo_mysql pgsql zip gd opcache && a2enmod rewrite \\",
+    "  && rm -rf /var/lib/apt/lists/*",
+    FORWARDED_HTTPS,
+    PHP_ENV_INI,
+    "RUN sed -ri 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf",
+    "WORKDIR /var/www/html",
+    "COPY . .",
+    tree.has("composer.json") ? "COPY --from=composer:2 /usr/bin/composer /usr/bin/composer" : "",
+    tree.has("composer.json")
+      ? `RUN ${o.install ?? "COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --prefer-dist"}`
+      : "",
+    o.build ? `RUN ${o.build}` : "",
+    "RUN mkdir -p application/cache application/logs && chown -R www-data:www-data application/cache application/logs",
+    "EXPOSE 80",
+    o.start ? `CMD ${sh(o.start)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
 
 // --- Node ----------------------------------------------------------------------------------------
 
@@ -285,6 +352,32 @@ export function detect(tree: Tree, o: Overrides = {}): Plan {
       ]
         .filter(Boolean)
         .join("\n"),
+    };
+  }
+
+  const composer = (tree.read("composer.json") ?? "").toLowerCase();
+  if (tree.has("spark") && (composer.includes("codeigniter4/") || tree.has("app/Config/App.php"))) {
+    return {
+      framework: "codeigniter",
+      label: FRAMEWORKS.codeigniter,
+      port: 80,
+      notes: [
+        "Served by Apache from public/ with CI_ENVIRONMENT=production. app_baseURL is set to the app's address on deploy.",
+        "Database settings go in database_default_* variables (hostname, database, username, password, DBDriver, port).",
+      ],
+      dockerfile: codeigniter4(o),
+    };
+  }
+  if (tree.has("system/core/CodeIgniter.php") || (tree.has("application/config/config.php") && tree.has("index.php"))) {
+    return {
+      framework: "codeigniter3",
+      label: FRAMEWORKS.codeigniter3,
+      port: 80,
+      notes: [
+        "Served by Apache from the project root on PHP 8.2.",
+        "CodeIgniter 3 keeps base_url and database settings in application/config, so set them there (or read them with getenv()).",
+      ],
+      dockerfile: codeigniter3(tree, o),
     };
   }
 

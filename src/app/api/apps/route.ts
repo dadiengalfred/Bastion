@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { guard, jsonError, parseBody } from "@/lib/api";
-import { CreateApp, createApp, deleteApp, findApp, linkDatabase, parseEnvText, queueDeploy, setEnv } from "@/lib/apps";
+import { CreateApp, createApp, deleteApp, findApp, linkDatabase, linkMail, parseEnvText, queueDeploy, setEnv } from "@/lib/apps";
 import { audit } from "@/lib/audit";
 import { createDatabase, findDatabase } from "@/lib/databases";
 import { ENGINE_SPECS, isEngine } from "@/lib/engines";
@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
       audit({ actor: g.session.user, ip: g.ip, action: "database.created", target: newName, detail: { engine: newEngine, for: app.name } });
     }
     if (database) linkDatabase(app, database);
+    if (input.mail) linkMail(app, Object.keys(parsed.vars));
   } catch (error) {
     // Nothing deployed yet: undo the half-made app so the form can simply be submitted again.
     await deleteApp(app).catch(() => undefined);

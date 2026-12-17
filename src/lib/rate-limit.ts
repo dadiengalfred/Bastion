@@ -27,3 +27,17 @@ export function recordFailure(key: string, now = Date.now()): void {
 export function clearFailures(key: string): void {
   failures.delete(key);
 }
+
+const hits = new Map<string, { count: number; resetAt: number }>();
+
+/** Counts one use of `key`; false once it has been used `max` times inside the window. */
+export function hit(key: string, max: number, windowMs: number, now = Date.now()): boolean {
+  const entry = hits.get(key);
+  if (!entry || entry.resetAt <= now) {
+    hits.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= max) return false;
+  entry.count += 1;
+  return true;
+}

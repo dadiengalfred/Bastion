@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { randomInt } from "node:crypto";
+import { type AlertPrefs, parsePrefs } from "./alertcore";
 import { decrypt, encrypt, sha256 } from "./crypto";
 import { db, transaction } from "./db";
 import { Role } from "./permissions";
@@ -18,6 +20,12 @@ const UserRow = z.object({
   totp_last_counter: z.number().nullable(),
   created_at: z.number(),
   password_changed_at: z.number(),
+  email: z.string().nullable().optional(),
+  email_pending: z.string().nullable().optional(),
+  email_code_hash: z.string().nullable().optional(),
+  email_code_expires: z.number().nullable().optional(),
+  email_code_tries: z.number().optional(),
+  alerts: z.string().nullable().optional(),
 });
 type UserRow = z.infer<typeof UserRow>;
 
@@ -29,6 +37,11 @@ export type User = {
   totpEnabled: boolean;
   createdAt: number;
   passwordChangedAt: number;
+  /** Verified alert address; null until the user proves they read it. */
+  email: string | null;
+  /** Waiting for its code. */
+  emailPending: string | null;
+  alerts: AlertPrefs;
 };
 
 function toUser(row: UserRow): User {
@@ -40,6 +53,9 @@ function toUser(row: UserRow): User {
     totpEnabled: row.totp_secret !== null,
     createdAt: row.created_at,
     passwordChangedAt: row.password_changed_at,
+    email: row.email ?? null,
+    emailPending: row.email_pending && (row.email_code_expires ?? 0) > Date.now() ? row.email_pending : null,
+    alerts: parsePrefs(row.alerts ?? null),
   };
 }
 
@@ -189,4 +205,48 @@ export function verifySecondFactor(id: number, code: string, now = Date.now()): 
     .prepare("UPDATE recovery_codes SET used_at = ? WHERE user_id = ? AND code_hash = ? AND used_at IS NULL")
     .run(now, id, sha256(normalized));
   return Number(spent.changes) > 0 ? "recovery" : null;
+}
+
+// --- Alert email ---
+
+const EMAIL_CODE_TTL_MS = 15 * 60_000;
+const EMAIL_CODE_TRIES = 5;
+
+export const EmailAddress = z.email("Enter a valid email address").max(254).toLowerCase();
+
+/** Stores the new address as pending and returns the 6-digit code to email to it. */
+export function startEmailChange(id: number, email: string): string {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  db()
+    .prepare("UPDATE users SET email_pending = ?, email_code_hash = ?, email_code_expires = ?, email_code_tries = 0 WHERE id = ?")
+    .run(email, sha256(`${id}:${code}`), Date.now() + EMAIL_CODE_TTL_MS, id);
+  return code;
+}
+
+/** Makes the pending address the alert address if `code` matches. Returns it, or an error. */
+export function confirmEmail(id: number, code: string): { email: string } | { error: string } {
+  const row = rowById(id);
+  if (!row?.email_pending || !row.email_code_hash) return { error: "Ask for a new code first" };
+  if ((row.email_code_expires ?? 0) < Date.now()) return { error: "That code has expired. Ask for a new one." };
+  if ((row.email_code_tries ?? 0) >= EMAIL_CODE_TRIES) return { error: "Too many wrong codes. Ask for a new one." };
+  if (sha256(`${id}:${code.trim()}`) !== row.email_code_hash) {
+    db().prepare("UPDATE users SET email_code_tries = email_code_tries + 1 WHERE id = ?").run(id);
+    return { error: "Wrong code" };
+  }
+  db()
+    .prepare(
+      "UPDATE users SET email = email_pending, email_pending = NULL, email_code_hash = NULL, email_code_expires = NULL, email_code_tries = 0 WHERE id = ?",
+    )
+    .run(id);
+  return { email: row.email_pending };
+}
+
+export function removeEmail(id: number): void {
+  db()
+    .prepare("UPDATE users SET email = NULL, email_pending = NULL, email_code_hash = NULL, email_code_expires = NULL WHERE id = ?")
+    .run(id);
+}
+
+export function setAlertPrefs(id: number, prefs: AlertPrefs): void {
+  db().prepare("UPDATE users SET alerts = ? WHERE id = ?").run(JSON.stringify(prefs), id);
 }

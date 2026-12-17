@@ -48,7 +48,15 @@ function LimitFields({ memoryMb = 512, cpus = 1 }: { memoryMb?: number; cpus?: n
   );
 }
 
-export function CreateServiceForm({ frameworks, databases }: { frameworks: string[]; databases: DbOption[] }) {
+export function CreateServiceForm({
+  frameworks,
+  databases,
+  mailReady = false,
+}: {
+  frameworks: string[];
+  databases: DbOption[];
+  mailReady?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState<"git" | "image">("git");
@@ -79,7 +87,7 @@ export function CreateServiceForm({ frameworks, databases }: { frameworks: strin
     setBase(v);
   }
 
-  async function onDeploy(extra: { envText: string; database: string; framework: string | null }) {
+  async function onDeploy(extra: { envText: string; database: string; framework: string | null; mail: boolean }) {
     if (!base) return;
     const data = await create.run(() =>
       sendJson<{ name: string }>("/api/apps", "POST", {
@@ -88,6 +96,7 @@ export function CreateServiceForm({ frameworks, databases }: { frameworks: strin
         envText: extra.envText,
         database: extra.database,
         framework: extra.framework ?? "",
+        mail: extra.mail,
       }),
     );
     if (data) router.push(`/services/${data.name}`);
@@ -105,6 +114,7 @@ export function CreateServiceForm({ frameworks, databases }: { frameworks: strin
           error={create.error}
           onBack={() => setBase(null)}
           onDeploy={onDeploy}
+          mailReady={mailReady}
         />
       </div>
     );
@@ -330,12 +340,6 @@ export function ServiceSettings({
           <input name="image" defaultValue={d("image")} className={inputClass} />
         </Field>
       )}
-      <Field
-        label="Domain"
-        hint="Your own domain works too: point its DNS A record at this server, then save. HTTPS is set up automatically."
-      >
-        <input name="domain" defaultValue={d("domain")} placeholder="shop.example.com" className={inputClass} />
-      </Field>
       <CommandFields defaults={values} />
       <LimitFields memoryMb={Number(values.memoryMb)} cpus={Number(values.cpus)} />
       <FormError message={error} />

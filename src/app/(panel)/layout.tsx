@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import { can } from "@/lib/permissions";
+import { smtpSettings } from "@/lib/mail";
 import { securityPosture } from "@/lib/posture";
 import { requireSession } from "@/lib/session";
 import os from "node:os";
@@ -31,6 +32,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
             <Sidebar
               canManageUsers={can(session.user.role, "users:manage")}
               canReadAudit={can(session.user.role, "audit:read")}
+              canManageMail={can(session.user.role, "mail:manage")}
+              mailDot={smtpSettings() ? undefined : "warn"}
               securityDot={securityPosture(session.user).tone}
             />
           </aside>

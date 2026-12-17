@@ -115,6 +115,29 @@ const MIGRATIONS: string[] = [
    UPDATE deployments SET number =
      (SELECT COUNT(*) FROM deployments d WHERE d.app_id = deployments.app_id AND d.id <= deployments.id);
    CREATE UNIQUE INDEX deployments_app_number ON deployments(app_id, number);`,
+  // 6: email. Apps that send through the server's SMTP (re-synced when it changes), and each
+  // user's alert address, proven by a code before anything is sent there, plus what they want.
+  `ALTER TABLE apps ADD COLUMN mail_linked INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE users ADD COLUMN email TEXT;
+   ALTER TABLE users ADD COLUMN email_pending TEXT;
+   ALTER TABLE users ADD COLUMN email_code_hash TEXT;
+   ALTER TABLE users ADD COLUMN email_code_expires INTEGER;
+   ALTER TABLE users ADD COLUMN email_code_tries INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE users ADD COLUMN alerts TEXT;`,
+  `CREATE TABLE domains (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     app_id INTEGER NOT NULL,
+     hostname TEXT NOT NULL UNIQUE,
+     redirect_to TEXT,
+     status TEXT NOT NULL DEFAULT 'pending',
+     message TEXT,
+     https INTEGER NOT NULL DEFAULT 0,
+     checked_at INTEGER,
+     verified_at INTEGER,
+     created_at INTEGER NOT NULL,
+     created_by TEXT NOT NULL
+   );
+   CREATE INDEX domains_app ON domains (app_id);`,
 ];
 
 const globalForDb = globalThis as unknown as { bastionDb?: DatabaseSync };

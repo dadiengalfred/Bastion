@@ -1,6 +1,6 @@
 "use client";
 
-import { Boxes, Database, LayoutGrid, Rocket, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { Boxes, Database, LayoutGrid, Mail, Rocket, ScrollText, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -36,10 +36,14 @@ function NavLink({ item, nested = false, section = false }: { item: Item; nested
 export function Sidebar({
   canManageUsers,
   canReadAudit,
+  canManageMail,
+  mailDot,
   securityDot,
 }: {
   canManageUsers: boolean;
   canReadAudit: boolean;
+  canManageMail: boolean;
+  mailDot?: "good" | "warn" | "bad";
   securityDot: "good" | "warn" | "bad";
 }) {
   return (
@@ -57,6 +61,12 @@ export function Sidebar({
         <p className="px-4 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted uppercase">Databases</p>
         <NavLink section item={{ href: "/databases", label: "Databases", icon: <Database size={17} /> }} />
       </div>
+      {canManageMail && (
+        <div className="space-y-1">
+          <p className="px-4 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted uppercase">Email</p>
+          <NavLink item={{ href: "/email", label: "Email", icon: <Mail size={17} />, dot: mailDot }} />
+        </div>
+      )}
       <div className="space-y-1">
         <p className="px-4 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted uppercase">Security</p>
         <NavLink item={{ href: "/security", label: "Security center", icon: <ShieldCheck size={17} />, dot: securityDot }} />

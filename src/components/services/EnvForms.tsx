@@ -1,11 +1,12 @@
 "use client";
 
-import { Database, Plus, RefreshCw, Rocket, X } from "lucide-react";
+import { Database, Mail, Plus, RefreshCw, Rocket, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Field, FormError, formValues, inputClass, sendJson, StepUpFields, useFormAction } from "@/components/forms";
 import type { Engine } from "@/lib/engines";
 import { databaseKeys } from "@/lib/envtemplate";
+import { mailKeys, wantsMail } from "@/lib/mailcore";
 
 export type DbOption = { name: string; label: string; engine: Engine };
 
@@ -95,6 +96,7 @@ export function EnvStep({
   error,
   onBack,
   onDeploy,
+  mailReady = false,
 }: {
   appName: string;
   inspection: Inspection | null;
@@ -102,12 +104,16 @@ export function EnvStep({
   busy: boolean;
   error: string | null;
   onBack: () => void;
-  onDeploy: (extra: { envText: string; database: string; framework: string | null }) => void;
+  onDeploy: (extra: { envText: string; database: string; framework: string | null; mail: boolean }) => void;
+  /** The server has email set up, so the app can be connected to it right away. */
+  mailReady?: boolean;
 }) {
   const framework = inspection?.framework ?? null;
   const isLaravel = framework === "laravel";
   const [text, setText] = useState(() => toText(inspection?.entries ?? []));
   const [database, setDatabase] = useState(isLaravel ? "new:postgres" : "");
+  const templateKeys = (inspection?.entries ?? []).map(([k]) => k);
+  const [mail, setMail] = useState(mailReady && wantsMail(framework, templateKeys));
   const empty = emptyKeys(text);
 
   return (
@@ -117,7 +123,7 @@ export function EnvStep({
           <p className="text-[15px] font-medium">{inspection ? `Detected ${inspection.label}` : "Environment variables"}</p>
           <p className="text-[13px] text-muted">
             {inspection?.templateFile
-              ? `Filled in from your repository's ${inspection.templateFile}, set up for production${isLaravel ? " (debug off, APP_URL set, a fresh APP_KEY made on deploy)" : ""}. Change anything you need.`
+              ? `Filled in from your repository's ${inspection.templateFile}, set up for production${isLaravel ? " (debug off, APP_URL set, a fresh APP_KEY made on deploy)" : framework === "codeigniter" ? " (CI_ENVIRONMENT=production, app_baseURL set)" : ""}. Change anything you need.`
               : "Add any keys your app needs, or paste a whole .env file. You can also skip this and add them later."}
           </p>
         </div>
@@ -143,6 +149,21 @@ export function EnvStep({
         />
       </div>
 
+      {mailReady && (
+        <label className="flex items-start gap-3 rounded-xl border border-line px-3 py-2.5">
+          <input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} className="mt-1 size-4 accent-[#111]" />
+          <span>
+            <span className="flex items-center gap-1.5 text-[13.5px] font-medium">
+              <Mail size={14} /> Send email through the server
+            </span>
+            <span className="block text-[12.5px] text-muted">
+              Fills in <span className="font-mono">{mailKeys(framework, templateKeys).slice(0, 4).join(", ")}…</span> from
+              the Email settings, so password resets and receipts work from the first deploy.
+            </span>
+          </span>
+        </label>
+      )}
+
       <Field label="Variables" hint="KEY=value, one per line. Pasting a whole .env file works. Values are encrypted on save.">
         <textarea
           value={text}
@@ -162,10 +183,10 @@ export function EnvStep({
 
       <FormError message={error} />
       <div className="flex flex-wrap gap-2">
-        <Button busy={busy} onClick={() => onDeploy({ envText: text, database, framework })}>
+        <Button busy={busy} onClick={() => onDeploy({ envText: text, database, framework, mail })}>
           <Rocket size={14} /> {busy ? "Starting…" : "Deploy"}
         </Button>
-        <Button tone="light" disabled={busy} onClick={() => onDeploy({ envText: "", database: "", framework })}>
+        <Button tone="light" disabled={busy} onClick={() => onDeploy({ envText: "", database: "", framework, mail: false })}>
           Skip and deploy without variables
         </Button>
         <Button tone="light" disabled={busy} onClick={onBack}>
@@ -241,6 +262,7 @@ export function EnvEditor({
   framework,
   missing,
   canRedeploy,
+  mail,
 }: {
   name: string;
   keys: string[];
@@ -249,6 +271,8 @@ export function EnvEditor({
   framework: string | null;
   missing: { key: string; example: string }[];
   canRedeploy: boolean;
+  /** The server's email: whether it's set up, whether this app uses it, and the keys it sets. */
+  mail?: { ready: boolean; linked: boolean; suggested: boolean; keys: string[] };
 }) {
   const router = useRouter();
   const [adding, setAdding] = useState("");
@@ -263,6 +287,7 @@ export function EnvEditor({
   const save = useFormAction();
   const remove = useFormAction();
   const link = useFormAction();
+  const mailAction = useFormAction();
 
   const changed = () => {
     router.refresh();
@@ -451,6 +476,57 @@ export function EnvEditor({
           </div>
           <FormError message={link.error} />
         </form>
+      )}
+
+      {mail && (
+        <div className="space-y-2 border-t border-line pt-4">
+          <p className="flex items-center gap-1.5 text-[13px] font-medium">
+            <Mail size={14} /> Email
+          </p>
+          {!mail.ready ? (
+            <p className="text-[13px] text-muted">
+              {mail.suggested ? "This app looks like it sends email. " : ""}Set up the server's email under{" "}
+              <a href="/email" className="text-ink underline">
+                Email
+              </a>{" "}
+              first, then connect it here in one click.
+            </p>
+          ) : mail.linked ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="flex-1 text-[13px] text-muted">
+                Sends through the server's email provider. These keys follow the Email settings when they change:{" "}
+                <span className="font-mono text-[12px]">{mail.keys.join(", ")}</span>
+              </p>
+              <Button
+                tone="light"
+                busy={mailAction.busy}
+                onClick={async () => {
+                  if (await mailAction.run(() => sendJson(`/api/apps/${name}/env/mail`, "DELETE"))) changed();
+                }}
+              >
+                Disconnect
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="flex-1 text-[13px] text-muted">
+                {mail.suggested ? "This app looks like it sends email. " : ""}Sets{" "}
+                <span className="font-mono text-[12px]">{mail.keys.join(", ")}</span> from the server's email settings. The
+                password never passes through your browser.
+              </p>
+              <Button
+                tone="light"
+                busy={mailAction.busy}
+                onClick={async () => {
+                  if (await mailAction.run(() => sendJson(`/api/apps/${name}/env/mail`, "POST"))) changed();
+                }}
+              >
+                Connect email
+              </Button>
+            </div>
+          )}
+          <FormError message={mailAction.error} />
+        </div>
       )}
     </div>
   );

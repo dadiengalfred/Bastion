@@ -1,3 +1,4 @@
+import { smtpSettings } from "@/lib/mail";
 import { GitBranch, Package } from "lucide-react";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -30,6 +31,7 @@ export default async function ServicesPage() {
           <CreateServiceForm
             frameworks={frameworkNames}
             databases={listDatabases().map((d) => ({ name: d.name, engine: d.engine, label: `${d.name} (${ENGINE_SPECS[d.engine].label})` }))}
+            mailReady={smtpSettings() !== null}
           />
         </div>
       )}

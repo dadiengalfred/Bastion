@@ -25,6 +25,9 @@ const schema = z.object({
   BASTION_APPS_DOMAIN: z.string().optional().default(""),
   // Folder of per-app Caddy site files that the main Caddyfile imports. Empty disables routing.
   BASTION_PROXY_DIR: z.string().optional().default(""),
+  // This server's public IPv4 (comma-separated if several), for checking custom domains' DNS.
+  // Empty means "whatever the panel's own hostname resolves to".
+  BASTION_PUBLIC_IP: z.string().optional().default(""),
   CADDY_CONFIG: z.string().default("/etc/caddy/Caddyfile"),
   // Where Caddy reaches the panel itself, for forward_auth in front of database studios.
   BASTION_PANEL_UPSTREAM: z.string().default("127.0.0.1:3000"),

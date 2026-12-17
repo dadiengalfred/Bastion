@@ -25,6 +25,7 @@ export const ACTIONS = {
   "users:manage": "admin",
   "sessions:manage": "admin",
   "audit:read": "admin",
+  "mail:manage": "admin",
   "protection:manage": "owner",
 } as const satisfies Record<string, Role>;
 

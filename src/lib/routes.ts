@@ -2,13 +2,14 @@ import "server-only";
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "./cli";
+import { caddySite, type Redirect } from "./caddy";
+import { HOSTNAME_RULE } from "./domaincore";
 import { env } from "./env";
 
 /** Names that belong to the panel or the existing sites and can never be given to an app. */
 export const RESERVED_NAMES = new Set(["panel", "studio", "api", "admin", "keel", "stratum", "www", "mail"]);
 
-// Plain DNS names only, so nothing typed here can inject Caddyfile syntax.
-export const HOSTNAME_RULE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+export { HOSTNAME_RULE };
 
 export function defaultDomain(name: string): string | null {
   const base = env().BASTION_APPS_DOMAIN;
@@ -31,29 +32,10 @@ export type RouteResult = { routed: boolean; url: string | null };
 
 const siteFile = (key: string) => join(env().BASTION_PROXY_DIR, `${key}.caddy`);
 
-function siteConfig(domain: string, hostPort: number, panelAuth: boolean): string {
-  return [
-    "# Managed by Bastion. Changes here are overwritten on the next deploy.",
-    `${domain} {`,
-    "\tencode zstd gzip",
-    '\theader Strict-Transport-Security "max-age=31536000"',
-    "\theader -Server",
-    // Database studios: every request must carry a live panel session with studio access.
-    ...(panelAuth
-      ? [
-          `\tforward_auth ${env().BASTION_PANEL_UPSTREAM} {`,
-          "\t\turi /api/auth/verify",
-          "\t}",
-          // The studio never needs the panel's own session cookie, so it never sees it.
-          `\treverse_proxy 127.0.0.1:${hostPort} {`,
-          '\t\theader_up Cookie "bastion_(session|mfa)=[^;]*;?\\s*" ""',
-          "\t}",
-        ]
-      : [`\treverse_proxy 127.0.0.1:${hostPort}`]),
-    "}",
-    "",
-  ].join("\n");
-}
+export type { Redirect };
+
+const siteConfig = (hosts: string[], hostPort: number, panelAuth: boolean, redirects: Redirect[] = []) =>
+  caddySite(hosts, hostPort, { panelUpstream: panelAuth ? env().BASTION_PANEL_UPSTREAM : null, redirects });
 
 async function reloadCaddy(): Promise<{ ok: boolean; error: string }> {
   const r = await run("caddy", ["reload", "--config", env().CADDY_CONFIG, "--adapter", "caddyfile"], { timeoutMs: 60_000 });
@@ -65,12 +47,22 @@ async function reloadCaddy(): Promise<{ ok: boolean; error: string }> {
  * Reloads are graceful, and a rejected config leaves the running one untouched, so a bad file is
  * put back the way it was and no other site notices.
  */
-export async function routeSite(key: string, domain: string, hostPort: number, opts: { panelAuth: boolean }): Promise<void> {
-  if (!HOSTNAME_RULE.test(domain)) throw new Error(`Refusing to route ${domain}`);
+export async function routeSite(
+  key: string,
+  domain: string | string[],
+  hostPort: number,
+  opts: { panelAuth: boolean; redirects?: Redirect[] },
+): Promise<void> {
+  const hosts = Array.isArray(domain) ? domain : [domain];
+  const redirects = opts.redirects ?? [];
+  for (const h of [...hosts, ...redirects.flatMap((r) => [r.from, r.to])]) {
+    if (!HOSTNAME_RULE.test(h)) throw new Error(`Refusing to route ${h}`);
+  }
+  if (hosts.length === 0) throw new Error("Nothing to route");
   const file = siteFile(key);
   const previous = existsSync(file) ? readFileSync(file, "utf8") : null;
   const tmp = `${file}.tmp`;
-  writeFileSync(tmp, siteConfig(domain, hostPort, opts.panelAuth), { mode: 0o640 });
+  writeFileSync(tmp, siteConfig(hosts, hostPort, opts.panelAuth, redirects), { mode: 0o640 });
   renameSync(tmp, file);
   const reload = await reloadCaddy();
   if (!reload.ok) {
@@ -88,11 +80,17 @@ export async function unrouteSite(key: string): Promise<void> {
   await reloadCaddy();
 }
 
-export async function routeApp(app: { name: string; domain: string | null }, hostPort: number): Promise<RouteResult> {
-  if (!env().BASTION_PROXY_DIR || !app.domain) return { routed: false, url: `http://127.0.0.1:${hostPort}` };
-  if (isReservedHost(app.domain)) throw new Error(`Refusing to route ${app.domain}`);
-  await routeSite(app.name, app.domain, hostPort, { panelAuth: false });
-  return { routed: true, url: `https://${app.domain}` };
+/** Hosts an app answers on (the built-in address first), plus redirects into them. */
+export type AppRoutes = { name: string; hosts: string[]; redirects: Redirect[] };
+
+export async function routeApp(routes: AppRoutes, hostPort: number): Promise<RouteResult> {
+  const primary = routes.hosts[0] ?? null;
+  if (!env().BASTION_PROXY_DIR || !primary) return { routed: false, url: `http://127.0.0.1:${hostPort}` };
+  for (const h of [...routes.hosts, ...routes.redirects.map((r) => r.from)]) {
+    if (isReservedHost(h)) throw new Error(`Refusing to route ${h}`);
+  }
+  await routeSite(routes.name, routes.hosts, hostPort, { panelAuth: false, redirects: routes.redirects });
+  return { routed: true, url: `https://${primary}` };
 }
 
 export const unrouteApp = (name: string) => unrouteSite(name);

@@ -1,7 +1,10 @@
+import { AlertEmailCard, AlertPrefsForm } from "@/components/mail/MailForms";
 import { ChangePasswordForm, TwoFactorCard } from "@/components/security/AccountForms";
 import { SessionList } from "@/components/security/SessionList";
 import { Badge, Card, CardTitle, PageHeader } from "@/components/ui";
 import { formatAgo } from "@/lib/format";
+import { ALERT_KEYS, ALERT_TYPES } from "@/lib/alertcore";
+import { smtpSettings } from "@/lib/mail";
 import { ROLE_INFO } from "@/lib/permissions";
 import { listActiveSessions, requireSession } from "@/lib/session";
 import { toSessionViews } from "@/lib/session-view";
@@ -32,6 +35,18 @@ export default async function AccountPage() {
         <Card>
           <CardTitle title="Two-factor authentication" subtitle="A code from your phone at every sign-in." />
           <TwoFactorCard enabled={user.totpEnabled} recoveryLeft={user.totpEnabled ? unusedRecoveryCodes(user.id) : 0} />
+        </Card>
+        <Card>
+          <CardTitle title="Alert email" subtitle="Where Bastion warns you about sign-ins, failed deploys and anything that stops." />
+          <AlertEmailCard email={user.email} pending={user.emailPending} totp={user.totpEnabled} mailReady={smtpSettings() !== null} />
+        </Card>
+        <Card>
+          <CardTitle title="What to email you about" />
+          <AlertPrefsForm
+            types={ALERT_KEYS.filter((t) => ALERT_TYPES[t].allowed(user.role))}
+            prefs={user.alerts}
+            disabled={!user.email}
+          />
         </Card>
         <Card>
           <CardTitle title="Change password" subtitle="Signs out every other device." />

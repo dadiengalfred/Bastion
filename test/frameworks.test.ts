@@ -58,6 +58,23 @@ test("custom commands replace the defaults", () => {
   assert.match(plan.dockerfile ?? "", /node dist\/server\.js/);
 });
 
+test("CodeIgniter 4 is served from public/ and CodeIgniter 3 from the root", () => {
+  const ci4 = detect(
+    tree({ spark: "", "composer.json": pkg({ require: { "codeigniter4/framework": "^4.6" } }), "public/index.php": "" }),
+  );
+  assert.equal(ci4.framework, "codeigniter");
+  assert.equal(ci4.port, 80);
+  assert.match(ci4.dockerfile ?? "", /APACHE_DOCUMENT_ROOT=\/var\/www\/html\/public/);
+  assert.match(ci4.dockerfile ?? "", /php spark migrate/);
+  assert.match(ci4.dockerfile ?? "", /variables_order/);
+  const ci3 = detect(tree({ "index.php": "", "system/core/CodeIgniter.php": "", "application/config/config.php": "" }));
+  assert.equal(ci3.framework, "codeigniter3");
+  assert.match(ci3.dockerfile ?? "", /php:8\.2-apache/);
+  assert.doesNotMatch(ci3.dockerfile ?? "", /APACHE_DOCUMENT_ROOT/);
+  // A plain PHP site with composer is still plain PHP.
+  assert.equal(detect(tree({ "composer.json": "{}", "index.php": "" })).framework, "php");
+});
+
 test("an unknown project gets a clear error", () => {
   assert.throws(() => detect(tree({ "README.md": "hi" })), /Couldn't tell what kind of project/);
 });

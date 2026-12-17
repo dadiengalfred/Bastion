@@ -1,6 +1,14 @@
+import { smtpSettings } from "@/lib/mail";
+import { mailKeys, wantsMail } from "@/lib/mailcore";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { DomainsCard, type DomainView } from "@/components/services/DomainsCard";
+import { recommendedRecords } from "@/lib/domaincore";
+import { serverAddresses } from "@/lib/domains";
+import { listDomains } from "@/lib/domainstore";
+import { env } from "@/lib/env";
+import { defaultDomain } from "@/lib/routes";
 import {
   DeleteService,
   DeploymentLog,
@@ -46,9 +54,22 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
   const shown =
     deployments.find((d) => String(d.number) === picked) ?? active ?? deployments[0] ?? null;
   const canDeploy = can(role, "services:deploy");
+  const server = await serverAddresses();
+  const routingOn = !!env().BASTION_PROXY_DIR;
+  const domainViews: DomainView[] = listDomains(app.id).map((d) => ({
+    hostname: d.hostname,
+    redirectTo: d.redirectTo,
+    status: d.status,
+    message: d.message,
+    https: d.https,
+    verified: d.verifiedAt !== null,
+    checked: d.checkedAt ? formatAgo(d.checkedAt) : null,
+    records: recommendedRecords(d.hostname, server),
+  }));
   const canOperate = can(role, "services:operate");
   const keys = envKeys(app);
   const examples = new Map(app.envTemplate?.entries ?? []);
+  const templateKeys = app.envTemplate?.entries.map(([k]) => k) ?? [];
   const missing = missingKeys(app.envTemplate?.entries ?? null, keys, app.framework).map((key) => ({
     key,
     example: examples.get(key) ?? "",
@@ -145,6 +166,12 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
               framework={app.framework}
               missing={missing}
               canRedeploy={!active && deployments.length > 0}
+              mail={{
+                ready: smtpSettings() !== null,
+                linked: app.mailLinked,
+                suggested: wantsMail(app.framework, templateKeys),
+                keys: mailKeys(app.framework, templateKeys),
+              }}
               databases={listDatabases().map((d) => ({
                 name: d.name,
                 engine: d.engine,
@@ -187,6 +214,20 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
         )}
         {canDeploy && (
           <Card className="xl:col-span-3">
+            <CardTitle title="Domains" subtitle="Your own domains, with HTTPS set up automatically once DNS points here." />
+            <DomainsCard
+              name={app.name}
+              builtIn={defaultDomain(app.name)}
+              primary={app.domain}
+              domains={domainViews}
+              serverIp={server.ipv4[0] ?? null}
+              routing={routingOn}
+              live={!!live?.hostPort}
+            />
+          </Card>
+        )}
+        {canDeploy && (
+          <Card className="xl:col-span-3">
             <CardTitle title="Settings" subtitle="Saved now, used from the next deploy." />
             <ServiceSettings
               name={app.name}
@@ -201,7 +242,6 @@ export default async function ServicePage({ params, searchParams }: PageProps<"/
                 startCommand: app.startCommand,
                 memoryMb: app.memoryMb,
                 cpus: app.cpus,
-                domain: app.domain,
               }}
             />
           </Card>

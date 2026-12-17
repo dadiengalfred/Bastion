@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { guard, jsonError, parseBody, stepUp } from "@/lib/api";
-import { deleteApp, findApp, rerouteApp, UpdateApp, updateApp } from "@/lib/apps";
+import { deleteApp, findApp, UpdateApp, updateApp } from "@/lib/apps";
 import { audit } from "@/lib/audit";
 
 export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/apps/[name]">) {
@@ -13,20 +13,10 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/apps/[
   if ("error" in body) return body.error;
   try {
     updateApp(app, body.data);
-    const updated = findApp(app.name);
-    if (updated && updated.domain !== app.domain) {
-      try {
-        await rerouteApp(updated);
-      } catch (error) {
-        // Keep the address that was working rather than leave the app unreachable.
-        updateApp(updated, { ...body.data, domain: app.domain });
-        throw error;
-      }
-    }
   } catch (error) {
     return jsonError(error instanceof Error ? error.message : "Could not save", 400);
   }
-  audit({ actor: g.session.user, ip: g.ip, action: "app.updated", target: app.name, detail: { domain: body.data.domain ?? null } });
+  audit({ actor: g.session.user, ip: g.ip, action: "app.updated", target: app.name, });
   return NextResponse.json({ ok: true });
 }
 

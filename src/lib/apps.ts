@@ -10,7 +10,10 @@ import { db } from "./db";
 import { env } from "./env";
 import { credentialsOf, databaseState, listDatabases, type ManagedDatabase } from "./databases";
 import { ENGINE_SPECS } from "./engines";
+import { smtpConfig } from "./mail";
+import { mailKeys, mailVars } from "./mailcore";
 import {
+  ciBaseUrl,
   databaseVars,
   type EnvTemplate,
   expandRefs,
@@ -19,7 +22,8 @@ import {
   readEnvTemplate,
 } from "./envtemplate";
 import { DOCKERIGNORE, detect, FRAMEWORKS, type Tree } from "./frameworks";
-import { defaultDomain, HOSTNAME_RULE, isReservedHost, RESERVED_NAMES, routeApp, unrouteApp } from "./routes";
+import { appRoutes } from "./domainstore";
+import { defaultDomain, RESERVED_NAMES, routeApp, unrouteApp } from "./routes";
 
 const ENV_PURPOSE = "app-env";
 export const APP_PORT_RANGE = [16000, 16999] as const;
@@ -46,6 +50,7 @@ const AppRow = z.object({
   env: z.string().nullable(),
   env_template: z.string().nullable().optional(),
   env_changed_at: z.number().nullable().optional(),
+  mail_linked: z.number().optional(),
   current_deployment: z.number().nullable(),
   created_at: z.number(),
   created_by: z.string(),
@@ -69,6 +74,8 @@ export type App = {
   cpus: number;
   envTemplate: EnvTemplate | null;
   envChangedAt: number | null;
+  /** Sends mail through the server's SMTP settings; its MAIL_* keys follow them when they change. */
+  mailLinked: boolean;
   currentDeployment: number | null;
   createdAt: number;
   createdBy: string;
@@ -93,6 +100,7 @@ function toApp(r: z.infer<typeof AppRow>): App {
     cpus: r.cpus,
     envTemplate: parseStoredTemplate(r.env_template ?? null),
     envChangedAt: r.env_changed_at ?? null,
+    mailLinked: r.mail_linked === 1,
     currentDeployment: r.current_deployment,
     createdAt: r.created_at,
     createdBy: r.created_by,
@@ -200,14 +208,6 @@ const Settings = z.object({
   startCommand: optional(Command),
   memoryMb: z.coerce.number().int().min(128).max(8192),
   cpus: z.coerce.number().min(0.25).max(8),
-  domain: optional(
-    z
-      .string()
-      .trim()
-      .toLowerCase()
-      .regex(HOSTNAME_RULE, "Enter a domain like shop.example.com")
-      .refine((h) => !isReservedHost(h), "That address belongs to the panel or another site"),
-  ),
 });
 export const UpdateApp = Settings;
 
@@ -225,6 +225,8 @@ export const CreateApp = Settings.extend({
   envText: optional(z.string().max(100_000)),
   // An existing database's name, or "new:<engine>" to create one for this app.
   database: optional(z.string().trim().max(48)),
+  // Send mail through the server's SMTP settings from the first deploy.
+  mail: z.boolean().optional(),
 }).superRefine((v, ctx) => {
   if (v.source === "git" && !v.repoUrl) ctx.addIssue({ code: "custom", message: "Enter the repository URL" });
   if (v.source === "image" && !v.image) ctx.addIssue({ code: "custom", message: "Enter the image name" });
@@ -302,6 +304,38 @@ export function linkDatabase(app: App, database: ManagedDatabase, key?: string |
   return mergeEnv(app, add);
 }
 
+const templateKeys = (app: App) => app.envTemplate?.entries.map(([k]) => k) ?? [];
+
+/** Gives the app the server's SMTP settings, in the names its framework reads. */
+export function linkMail(app: App, hintKeys: string[] = []): string[] {
+  const smtp = smtpConfig();
+  if (!smtp) throw new Error("Set up email first (Email in the sidebar)");
+  const keys = mergeEnv(app, mailVars(app.framework, smtp, [...templateKeys(app), ...hintKeys]));
+  db().prepare("UPDATE apps SET mail_linked = 1 WHERE id = ?").run(app.id);
+  return keys;
+}
+
+/** Removes exactly the keys a link sets, leaving anything else the user added alone. */
+export function unlinkMail(app: App): string[] {
+  const vars = getEnv(app);
+  for (const key of mailKeys(app.framework, templateKeys(app))) delete vars[key];
+  setEnv(app, vars);
+  db().prepare("UPDATE apps SET mail_linked = 0 WHERE id = ?").run(app.id);
+  return Object.keys(vars);
+}
+
+/** After the SMTP settings change, rewrites them into every linked app. Returns those apps' names. */
+export function resyncMailApps(): string[] {
+  const smtp = smtpConfig();
+  const changed: string[] = [];
+  for (const app of listApps().filter((a) => a.mailLinked)) {
+    if (smtp) mergeEnv(app, mailVars(app.framework, smtp, templateKeys(app)));
+    else unlinkMail(app);
+    changed.push(app.name);
+  }
+  return changed;
+}
+
 /** The variables changed after the newest deploy started, so what's running doesn't have them. */
 export function envNeedsRedeploy(app: App): boolean {
   if (!app.envChangedAt) return false;
@@ -326,6 +360,11 @@ export function listApps(): App[] {
 export function findApp(name: string): App | null {
   recoverInterrupted();
   const r = db().prepare("SELECT * FROM apps WHERE name = ?").get(name);
+  return r ? toApp(AppRow.parse(r)) : null;
+}
+
+export function findAppById(id: number): App | null {
+  const r = db().prepare("SELECT * FROM apps WHERE id = ?").get(id);
   return r ? toApp(AppRow.parse(r)) : null;
 }
 
@@ -383,7 +422,7 @@ export function createApp(input: z.infer<typeof CreateApp>, actor: { username: s
       input.installCommand ?? null,
       input.buildCommand ?? null,
       input.startCommand ?? null,
-      input.domain ?? defaultDomain(input.name),
+      defaultDomain(input.name),
       input.memoryMb,
       input.cpus,
       Date.now(),
@@ -395,13 +434,8 @@ export function createApp(input: z.infer<typeof CreateApp>, actor: { username: s
   return app;
 }
 
+// Domains are managed on their own (see domains.ts): settings never touch them.
 export function updateApp(app: App, input: z.infer<typeof UpdateApp>): void {
-  const domain = input.domain ?? defaultDomain(app.name);
-  if (domain && domain !== app.domain) {
-    const owner = db().prepare("SELECT name FROM apps WHERE domain = ? AND id != ?").get(domain, app.id) as { name: string } | undefined;
-    if (owner) throw new Error(`${domain} is already used by ${owner.name}`);
-  }
-  db().prepare("UPDATE apps SET domain = ? WHERE id = ?").run(domain, app.id);
   db()
     .prepare(
       `UPDATE apps SET branch = ?, root_dir = ?, image = ?, port = ?, install_command = ?, build_command = ?,
@@ -435,6 +469,7 @@ export async function deleteApp(app: App): Promise<void> {
     }
   }
   await unrouteApp(app.name);
+  db().prepare("DELETE FROM domains WHERE app_id = ?").run(app.id);
   for (const d of deployments) rmSync(logPath(d.id), { force: true });
   db().prepare("DELETE FROM apps WHERE id = ?").run(app.id);
 }
@@ -740,6 +775,22 @@ async function runDeploy(
         say("No database connected: Laravel will use SQLite inside the container, which is wiped on every deploy. Connect a database under Environment variables to keep data.");
       }
     }
+    // Linked before the framework was known: rewrite the mail keys in the names it actually reads.
+    if (app.mailLinked && framework !== app.framework) {
+      const smtp = smtpConfig();
+      if (smtp) {
+        Object.assign(vars, mailVars(framework, smtp, app.envTemplate?.entries.map(([k]) => k) ?? []));
+        setEnv(app, vars, { touch: false });
+      }
+    }
+    if (framework === "codeigniter") {
+      const url = appUrl(app, null);
+      if (!vars.app_baseURL && url?.startsWith("https://")) {
+        vars.app_baseURL = ciBaseUrl(url);
+        setEnv(app, vars, { touch: false });
+        say(`Set app_baseURL to ${vars.app_baseURL}.`);
+      }
+    }
     await waitForLinkedDatabases(vars, say);
 
     setStatus(id, "starting", { image_tag: imageTag, framework, commit_sha: commit });
@@ -797,7 +848,7 @@ async function runDeploy(
     started = true;
     await waitAnswering(container, hostPort, say);
 
-    const route = await routeApp(app, hostPort);
+    const route = await routeApp(appRoutes(app), hostPort);
     const old = currentDeployment(toApp(AppRow.parse(db().prepare("SELECT * FROM apps WHERE id = ?").get(appId))));
     db().prepare("UPDATE apps SET current_deployment = ? WHERE id = ?").run(id, app.id);
     setStatus(id, "live");
@@ -851,5 +902,5 @@ async function pruneImages(app: App): Promise<void> {
 export async function rerouteApp(app: App): Promise<void> {
   const live = currentDeployment(app);
   if (!live?.hostPort) return;
-  await routeApp(app, live.hostPort);
+  await routeApp(appRoutes(app), live.hostPort);
 }

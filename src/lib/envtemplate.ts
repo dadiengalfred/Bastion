@@ -47,6 +47,9 @@ export function readEnvTemplate(tree: Tree): EnvTemplate | null {
 export const PUBLIC_PREFIXES = ["NEXT_PUBLIC_", "VITE_", "NUXT_PUBLIC_", "PUBLIC_", "REACT_APP_", "EXPO_PUBLIC_"];
 export const isPublicKey = (key: string) => PUBLIC_PREFIXES.some((p) => key.startsWith(p));
 
+/** CodeIgniter 4 builds every link from baseURL and expects it to end in a slash. */
+export const ciBaseUrl = (url: string) => (url.endsWith("/") ? url : `${url}/`);
+
 /** Keys the platform fills in itself, so they never count as missing. */
 export function providedKeys(framework: string | null): Set<string> {
   const keys = new Set(["PORT"]);
@@ -66,6 +69,10 @@ export function productionEnv(framework: string | null, entries: [string, string
     out.set("APP_DEBUG", "false");
     if (url) out.set("APP_URL", url);
     if (out.get("LOG_LEVEL") === "debug") out.set("LOG_LEVEL", "error");
+  }
+  if (framework === "codeigniter") {
+    out.set("CI_ENVIRONMENT", "production");
+    if (url) out.set("app_baseURL", ciBaseUrl(url));
   }
   if (out.get("NODE_ENV") === "development") out.set("NODE_ENV", "production");
   return [...out];
@@ -116,6 +123,17 @@ export function databaseVars(
       };
     }
     if (engine === "redis") return { REDIS_HOST: host, REDIS_PORT: String(port), REDIS_PASSWORD: c.password };
+  }
+  // CodeIgniter 4 overrides Config\Database from database_default_* variables.
+  if (framework === "codeigniter" && (engine === "postgres" || engine === "mysql" || engine === "mariadb")) {
+    return {
+      database_default_DBDriver: engine === "postgres" ? "Postgre" : "MySQLi",
+      database_default_hostname: host,
+      database_default_port: String(port),
+      database_default_database: c.dbName,
+      database_default_username: c.username,
+      database_default_password: c.password,
+    };
   }
   return { [key || defaultUrlKey(engine)]: url };
 }

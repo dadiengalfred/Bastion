@@ -31,6 +31,8 @@ export function audit(entry: AuditInput): void {
   } catch (error) {
     console.error("audit write failed", error);
   }
+  // Loaded lazily: alerts pull in mail and apps, which themselves write to the audit log.
+  void import("./alerts").then((m) => m.onAudit(entry)).catch((error: unknown) => console.error("alert hook failed", error));
 }
 
 const AuditRow = z.object({

@@ -63,6 +63,27 @@ HttpOnly, Secure and SameSite, and every state-changing request must come from t
 origin. `PANEL_USERNAME` and `PANEL_PASSWORD_HASH` only seed the first owner; after that, accounts
 live in the panel database.
 
+## Custom domains
+
+Each service has a built-in address (`<name>.<BASTION_APPS_DOMAIN>`) and can take any number of
+your own domains from its page, much like Vercel:
+
+- Add `shop.com` and the panel shows the record to set: an `A` record to the server for a root
+  domain, a `CNAME` to `BASTION_APPS_DOMAIN` for a subdomain. Ticking the box also adds
+  `www.shop.com`, redirecting to `shop.com`.
+- DNS is checked through 1.1.1.1 and 8.8.8.8 every minute until it's right. The panel says what's
+  wrong in plain words: no record yet, pointing at another IP, a stray AAAA record, or Cloudflare's
+  orange-cloud proxy.
+- Only once DNS points here is the domain added to Caddy, which then fetches the Let's Encrypt
+  certificate. The panel checks for a trusted certificate and shows "HTTPS ready".
+- Any domain can redirect (308) to another of the same service, and any working one can be the
+  primary address.
+- A domain that once verified stays routed even if a later check fails, so a DNS blip never takes
+  a live site down. Hosts already served by other sites in the Caddy config are refused.
+
+`BASTION_PUBLIC_IP` overrides the server IP used for the check (by default it's whatever the
+panel's own hostname resolves to).
+
 ## Develop
 
 ```bash
