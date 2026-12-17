@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createEngine, EngineError, fromEngineDomains, parseDeployLog, settingsToEngine, statusWord, toEngineDomains } from "../src/lib/enginecore.ts";
+
+const TOKEN = "secret-token-0123456789abcdef";
+
+function fake(status: number, body: unknown, seen: { url?: string; init?: RequestInit } = {}) {
+  return async (url: string, init: RequestInit) => {
+    seen.url = url;
+    seen.init = init;
+    return new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
+  };
+}
+
+test("sends the token, validates the reply and keeps extra fields", async () => {
+  const seen: { url?: string; init?: RequestInit } = {};
+  const e = createEngine({ baseUrl: "http://127.0.0.1:8100/api/v1/", token: TOKEN }, fake(200, [{ uuid: "a1", name: "shop", status: "running:healthy", extra: 1 }], seen));
+  const apps = await e.applications();
+  assert.equal(seen.url, "http://127.0.0.1:8100/api/v1/applications");
+  assert.equal((seen.init?.headers as Record<string, string>).Authorization, `Bearer ${TOKEN}`);
+  assert.equal(apps[0]?.name, "shop");
+  assert.equal((apps[0] as Record<string, unknown>).extra, 1);
+});
+
+test("engine errors carry its message but never the token", async () => {
+  const e = createEngine({ baseUrl: "http://x/api/v1", token: TOKEN }, fake(422, { message: "Bad branch" }));
+  await assert.rejects(e.deploy("a1"), (err: unknown) => {
+    assert.ok(err instanceof EngineError);
+    assert.equal(err.status, 422);
+    assert.match(err.message, /Bad branch/);
+    assert.doesNotMatch(err.message, /secret-token/);
+    return true;
+  });
+});
+
+test("unexpected shapes and non-JSON are refused", async () => {
+  await assert.rejects(createEngine({ baseUrl: "http://x", token: TOKEN }, fake(200, [{ name: "no uuid" }])).applications(), /unexpected shape/);
+  await assert.rejects(createEngine({ baseUrl: "http://x", token: TOKEN }, fake(502, "<html>")).servers(), /isn't JSON/);
+});
+
+test("network failure says unreachable without leaking the request", async () => {
+  const e = createEngine({ baseUrl: "http://x", token: TOKEN }, async () => {
+    throw new Error(`connect ECONNREFUSED with Bearer ${TOKEN}`);
+  });
+  await assert.rejects(e.version(), (err: unknown) => err instanceof EngineError && /not reachable/.test(err.message) && !err.message.includes(TOKEN));
+});
+
+test("uuids are escaped into paths", async () => {
+  const seen: { url?: string } = {};
+  await createEngine({ baseUrl: "http://x", token: TOKEN }, fake(200, {}, seen)).restart("applications", "a/../b");
+  assert.equal(seen.url, "http://x/applications/a%2F..%2Fb/restart");
+});
+
+test("status words", () => {
+  assert.equal(statusWord("running:healthy"), "running");
+  assert.equal(statusWord("running:unhealthy"), "unhealthy");
+  assert.equal(statusWord("exited:unhealthy"), "stopped");
+  assert.equal(statusWord("restarting"), "starting");
+  assert.equal(statusWord(undefined), "unknown");
+});
+
+test("deploys are POSTed", async () => {
+  const seen: { url?: string; init?: RequestInit } = {};
+  await createEngine({ baseUrl: "http://x", token: TOKEN }, fake(200, { deployments: [{ deployment_uuid: "d1" }] }, seen)).deploy("a1", true);
+  assert.equal(seen.init?.method, "POST");
+  assert.equal(seen.url, "http://x/deploy?uuid=a1&force=true");
+});
+
+test("validation errors from the engine surface their first message", async () => {
+  const e = createEngine({ baseUrl: "http://x", token: TOKEN }, fake(422, { message: "Validation failed.", errors: { git_branch: ["The branch is required."] } }));
+  await assert.rejects(e.updateApp("a1", {}), /branch is required/);
+});
+
+test("deploy logs drop hidden plumbing and keep stderr marked", () => {
+  const raw = JSON.stringify([
+    { output: "Cloning", type: "stdout", timestamp: "t1", hidden: false },
+    { output: "secret plumbing", type: "stdout", hidden: true },
+    { output: "fatal: no branch\n", type: "stderr", timestamp: "t2", hidden: false, command: "git clone" },
+    { output: "   ", type: "stdout", hidden: false },
+  ]);
+  assert.deepEqual(parseDeployLog(raw), [
+    { at: "t1", text: "Cloning", stream: "out", command: false },
+    { at: "t2", text: "fatal: no branch", stream: "err", command: true },
+  ]);
+  assert.deepEqual(parseDeployLog("not json"), []);
+  assert.deepEqual(parseDeployLog(null), []);
+});
+
+test("addresses go to the engine as http and come back as bare hosts", () => {
+  assert.equal(toEngineDomains(["shop.com", "www.shop.com"]), "http://shop.com,http://www.shop.com");
+  assert.deepEqual(fromEngineDomains("http://Shop.com, https://www.shop.com:443/path"), ["shop.com", "www.shop.com"]);
+  assert.deepEqual(fromEngineDomains(null), []);
+});
+
+test("an empty health check path switches the check off without sending the path", () => {
+  assert.deepEqual(settingsToEngine({ healthCheckPath: "" }), { health_check_enabled: false });
+  assert.deepEqual(settingsToEngine({ healthCheckPath: "/up" }), { health_check_path: "/up", health_check_enabled: true });
+});

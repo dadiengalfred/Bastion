@@ -1,0 +1,13 @@
+# Apps deployed through Bastion. The engine's private router (127.0.0.1:8081) knows each app's
+# hosts; Caddy terminates HTTPS. Named sites elsewhere always win over these catch-alls.
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8081
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}

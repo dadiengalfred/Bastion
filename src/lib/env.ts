@@ -29,6 +29,9 @@ const schema = z.object({
   // Empty means "whatever the panel's own hostname resolves to".
   BASTION_PUBLIC_IP: z.string().optional().default(""),
   CADDY_CONFIG: z.string().default("/etc/caddy/Caddyfile"),
+  // Deployment engine (Coolify) on 127.0.0.1, driven only from the server. Both empty = not connected.
+  COOLIFY_API_URL: z.url().optional(),
+  COOLIFY_API_TOKEN: z.string().min(20).optional(),
   // Where Caddy reaches the panel itself, for forward_auth in front of database studios.
   BASTION_PANEL_UPSTREAM: z.string().default("127.0.0.1:3000"),
   // Compose projects protected until an owner changes the list in the panel (comma-separated).

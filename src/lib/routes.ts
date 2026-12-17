@@ -7,7 +7,7 @@ import { HOSTNAME_RULE } from "./domaincore";
 import { env } from "./env";
 
 /** Names that belong to the panel or the existing sites and can never be given to an app. */
-export const RESERVED_NAMES = new Set(["panel", "studio", "api", "admin", "keel", "stratum", "www", "mail"]);
+export const RESERVED_NAMES = new Set(["panel", "bastion", "studio", "api", "admin", "keel", "stratum", "www", "mail"]);
 
 export { HOSTNAME_RULE };
 

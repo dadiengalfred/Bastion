@@ -58,6 +58,8 @@ sed -e "s|__HOST__|$HOST|g" -e "s|__STUDIO_BASIC__|$STUDIO_BASIC|g" \
   /opt/bastion/deploy/Caddyfile.template > /etc/caddy/Caddyfile
 chown root:caddy /etc/caddy/Caddyfile
 chmod 640 /etc/caddy/Caddyfile
+install -d -m 755 /etc/caddy/sites
+install -o root -g caddy -m 644 /opt/bastion/deploy/engine-apps.caddy /etc/caddy/sites/engine-apps.caddy
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl reload caddy || systemctl restart caddy
 

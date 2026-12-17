@@ -27,3 +27,34 @@ export function serviceBadge(state: ContainerState | null, hasLive: boolean, dep
   if (!state.running) return { tone: "neutral", label: "Stopped" };
   return { tone: "good", label: deploying ? "Live · deploying" : "Live" };
 }
+
+/** Deploy states as the engine names them. */
+export function engineDeployBadge(status: string): { tone: Tone; label: string } {
+  switch (status) {
+    case "queued":
+      return { tone: "warn", label: "Queued" };
+    case "in_progress":
+      return { tone: "warn", label: "Building" };
+    case "finished":
+      return { tone: "good", label: "Finished" };
+    case "failed":
+      return { tone: "bad", label: "Failed" };
+    case "cancelled-by-user":
+      return { tone: "neutral", label: "Cancelled" };
+    default:
+      return { tone: "neutral", label: status.replace(/[-_]/g, " ") };
+  }
+}
+
+export function engineServiceBadge(
+  word: "running" | "stopped" | "starting" | "unhealthy" | "unknown",
+  deploying: boolean,
+  everDeployed: boolean,
+): { tone: Tone; label: string } {
+  if (word === "running") return { tone: "good", label: deploying ? "Live · deploying" : "Live" };
+  if (word === "unhealthy") return { tone: "warn", label: "Live · failing health check" };
+  if (deploying) return { tone: "warn", label: everDeployed ? "Deploying" : "First deploy" };
+  if (word === "starting") return { tone: "warn", label: "Starting" };
+  if (!everDeployed) return { tone: "bad", label: "Not deployed" };
+  return { tone: "neutral", label: "Stopped" };
+}

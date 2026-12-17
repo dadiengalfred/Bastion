@@ -1,6 +1,13 @@
 # Rendered by setup-server.sh into /etc/caddy/Caddyfile. Every backend listens
 # on 127.0.0.1 only; this file is the single public entry point.
 
+{
+	# Engine apps get certificates on first visit, only for names Bastion confirms it serves.
+	on_demand_tls {
+		ask http://127.0.0.1:3000/api/engine/tls-ask
+	}
+}
+
 panel.__HOST__ {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:3000

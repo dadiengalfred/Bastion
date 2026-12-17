@@ -16,5 +16,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|api/auth/|_next/|favicon.ico|logo.svg).*)"],
+  // api/engine/tls-ask is Caddy's certificate check on loopback; the route refuses proxied requests.
+  matcher: ["/((?!login|api/auth/|api/engine/tls-ask|_next/|favicon.ico|logo.svg).*)"],
 };
