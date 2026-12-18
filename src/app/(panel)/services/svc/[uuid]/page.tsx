@@ -8,6 +8,7 @@ import {
   ComponentLogs,
   DeleteCatalogueApp,
 } from "@/components/engine/CatalogueForms";
+import { TasksCard } from "@/components/engine/TaskForms";
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
 import { catalogueEntry } from "@/lib/catalogue";
 import { serverAddresses } from "@/lib/domains";
@@ -135,6 +136,12 @@ export default async function CatalogueAppPage({ params, searchParams }: PagePro
           <Card className="xl:col-span-2">
             <CardTitle title="Logs" subtitle="The latest output from each part of the app." />
             <ComponentLogs uuid={uuid} components={components.map((c) => ({ uuid: c.uuid, label: label(c) }))} />
+          </Card>
+        )}
+        {can(role, "services:operate") && (
+          <Card className="xl:col-span-2">
+            <CardTitle title="Scheduled tasks" subtitle="Commands that run inside one part of the app on a timer. Times are UTC." />
+            <TasksCard kind="svc" uuid={uuid} containers={components.map((c) => c.name)} canEdit={canDeploy} />
           </Card>
         )}
         {canDeploy && (

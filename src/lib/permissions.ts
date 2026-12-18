@@ -21,6 +21,7 @@ export const ACTIONS = {
   "services:deploy": "admin",
   "databases:manage": "admin",
   "servers:manage": "admin",
+  "notifications:manage": "admin",
   "databases:query": "admin",
   "studio:open": "admin",
   "users:manage": "admin",

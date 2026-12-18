@@ -268,3 +268,59 @@ test("addresses use http here and https on other servers", async () => {
   assert.equal(serverOf({ destination: null }), null);
   assert.equal(serverOf("nonsense"), null);
 });
+
+test("schedules accept presets and valid cron lines, and read as plain words", async () => {
+  const { normaliseSchedule, describeSchedule } = await import("../src/lib/enginecore.ts");
+  assert.equal(normaliseSchedule("daily"), "0 0 * * *");
+  assert.equal(normaliseSchedule("@Hourly"), "0 * * * *");
+  assert.equal(normaliseSchedule(" 0  3 * * * "), "0 3 * * *");
+  assert.equal(normaliseSchedule("*/15 * * * *"), "*/15 * * * *");
+  assert.equal(normaliseSchedule("0 9-17 * * 1-5"), "0 9-17 * * 1-5");
+  for (const bad of ["", "0 3 * *", "61 * * * *", "0 24 * * *", "*/0 * * * *", "0 3 * * * *", "rm -rf /", "0 3 * * mon"]) {
+    assert.equal(normaliseSchedule(bad), null, bad);
+  }
+  assert.equal(describeSchedule("daily"), "Every day at 00:00 UTC");
+  assert.equal(describeSchedule("30 3 * * *"), "Every day at 03:30 UTC");
+  assert.equal(describeSchedule("*/5 * * * *"), "Every 5 minutes");
+  assert.equal(describeSchedule("0 * * * *"), "Every hour");
+  assert.equal(describeSchedule("0 4 * * 1"), "Every Monday at 04:00 UTC");
+  assert.equal(describeSchedule("0 0 1 * *"), "Monthly on day 1 at 00:00 UTC");
+  assert.equal(describeSchedule("0 9-17 * * 1-5"), "0 9-17 * * 1-5");
+});
+
+test("notification settings never expose secrets and save only what was given", async () => {
+  const { summarise, channelBody, missingSecret, emailFields, parseRecipients } = await import("../src/lib/notifycore.ts");
+  const s = summarise("telegram", { telegram_enabled: true, telegram_token: "123:abc", telegram_chat_id: "", other: "x" });
+  assert.deepEqual(s, { channel: "telegram", enabled: true, saved: { telegram_token: true, telegram_chat_id: false }, recipients: "" });
+  assert.equal(JSON.stringify(s).includes("123:abc"), false);
+  assert.equal(missingSecret("telegram", s.saved, {}), "Chat ID");
+  assert.equal(missingSecret("telegram", s.saved, { telegram_chat_id: "-100" }), null);
+
+  const body = channelBody("discord", { enabled: true, secrets: { discord_webhook_url: "  ", stray: "x" }, events: ["backup_failure"] });
+  assert.equal(body.discord_enabled, true);
+  assert.equal("discord_webhook_url" in body, false, "a blank secret keeps the saved one");
+  assert.equal("stray" in body, false);
+  assert.equal(body.backup_failure_discord_notifications, true);
+  assert.equal(body.deployment_success_discord_notifications, false);
+  assert.equal(body.traefik_outdated_discord_notifications, false);
+
+  const mail = { host: "smtp.example.com", port: 465, security: "ssl" as const, username: "u", password: "p", fromEmail: "a@example.com", fromName: "" };
+  const fields = emailFields(mail, ["x@example.com", "y@example.com"]);
+  assert.equal(fields.smtp_encryption, "tls");
+  assert.equal(fields.smtp_recipients, "x@example.com,y@example.com");
+  assert.equal(fields.smtp_from_name, "Bastion");
+
+  assert.deepEqual(parseRecipients("a@example.com, b@example.com;a@example.com"), ["a@example.com", "b@example.com"]);
+  assert.equal(parseRecipients("not-an-address"), null);
+  assert.equal(parseRecipients(""), null);
+});
+
+test("engine refusals on notification settings read plainly", async () => {
+  const { readableRefusal } = await import("../src/lib/notifycore.ts");
+  const engine =
+    "The webhook_url points to a local or private address that is not allowed. Configure allowed internal targets: http://127.0.0.1:8100/settings/advanced#endpoint-section";
+  assert.equal(readableRefusal("webhook", engine), "That address points at a private network. Use a public address.");
+  assert.match(readableRefusal("email", "The SMTP host points to a local or private address that is not allowed."), /^The mail server on the Email page/);
+  assert.equal(readableRefusal("discord", "The discord_webhook_url must be a valid URL."), "The Webhook URL must be a valid URL.");
+  assert.equal(readableRefusal("slack", "Bad thing. Configure allowed internal targets: http://x"), "Bad thing.");
+});

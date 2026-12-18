@@ -13,6 +13,7 @@ import {
   RuntimeLogs,
 } from "@/components/engine/EngineServiceForms";
 import { ConnectDatabase } from "@/components/engine/EngineDatabaseForms";
+import { TasksCard } from "@/components/engine/TaskForms";
 import { engineDeployBadge, engineServiceBadge } from "@/components/services/status";
 import { Badge, Card, CardTitle, ErrorNote, PageHeader } from "@/components/ui";
 import { recommendedRecords } from "@/lib/domaincore";
@@ -175,6 +176,12 @@ export default async function EngineServicePage({ params, searchParams }: PagePr
           <Card className="xl:col-span-3">
             <CardTitle title="Runtime logs" subtitle="The latest output from the running service." />
             <RuntimeLogs uuid={uuid} />
+          </Card>
+        )}
+        {canOperate && (
+          <Card className="xl:col-span-3">
+            <CardTitle title="Scheduled tasks" subtitle="Commands that run inside the service on a timer. Times are UTC." />
+            <TasksCard kind="app" uuid={uuid} containers={null} canEdit={canDeploy} />
           </Card>
         )}
         {canDeploy && (

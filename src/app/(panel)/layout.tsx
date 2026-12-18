@@ -35,6 +35,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
               canReadAudit={can(session.user.role, "audit:read")}
               canManageMail={can(session.user.role, "mail:manage")}
               showServers={engine() !== null && can(session.user.role, "servers:manage")}
+              showNotifications={engine() !== null && can(session.user.role, "notifications:manage")}
               mailDot={smtpSettings() ? undefined : "warn"}
               securityDot={securityPosture(session.user).tone}
             />

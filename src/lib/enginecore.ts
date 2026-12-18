@@ -263,6 +263,33 @@ export function fromEngineDomains(fqdn: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+export type TaskOwner = "applications" | "services";
+
+export const ScheduledTask = z.looseObject({
+  uuid: z.string(),
+  name: z.string(),
+  command: z.string(),
+  frequency: z.string(),
+  container: z.string().nullable().optional(),
+  timeout: z.number().nullable().optional(),
+  enabled: z.boolean().optional(),
+});
+export type ScheduledTask = z.infer<typeof ScheduledTask>;
+
+export const TaskRun = z.looseObject({
+  uuid: z.string().optional(),
+  status: z.string(),
+  message: z.string().nullable().optional(),
+  started_at: z.string().nullable().optional(),
+  finished_at: z.string().nullable().optional(),
+  created_at: z.string().nullable().optional(),
+  duration: z.number().nullable().optional(),
+});
+export type TaskRun = z.infer<typeof TaskRun>;
+
+export const CHANNELS = ["email", "discord", "slack", "telegram", "pushover", "webhook"] as const;
+export type Channel = (typeof CHANNELS)[number];
+
 export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
   const base = config.baseUrl.replace(/\/+$/, "");
   const timeoutMs = config.timeoutMs ?? 20_000;
@@ -388,6 +415,20 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
       }),
     importStatus: (uuid: string, activity: number) => call(`/databases/${id(uuid)}/imports/${activity}`, ImportStatus),
     services: () => call("/services", z.array(Service)),
+    tasks: (kind: TaskOwner, uuid: string) => call(`/${kind}/${id(uuid)}/scheduled-tasks`, z.array(ScheduledTask)),
+    createTask: (kind: TaskOwner, uuid: string, body: Record<string, unknown>) =>
+      call(`/${kind}/${id(uuid)}/scheduled-tasks`, Created, { method: "POST", body }),
+    updateTask: (kind: TaskOwner, uuid: string, task: string, body: Record<string, unknown>) =>
+      call(`/${kind}/${id(uuid)}/scheduled-tasks/${id(task)}`, z.unknown(), { method: "PATCH", body }),
+    deleteTask: (kind: TaskOwner, uuid: string, task: string) =>
+      call(`/${kind}/${id(uuid)}/scheduled-tasks/${id(task)}`, z.unknown(), { method: "DELETE" }),
+    taskRuns: (kind: TaskOwner, uuid: string, task: string) =>
+      call(`/${kind}/${id(uuid)}/scheduled-tasks/${id(task)}/executions`, z.array(TaskRun)),
+    runTask: (kind: TaskOwner, uuid: string, task: string) =>
+      call(`/${kind}/${id(uuid)}/scheduled-tasks/${id(task)}/execute`, z.unknown(), { method: "POST" }),
+    channel: (channel: Channel) => call(`/notifications/${channel}`, z.record(z.string(), z.unknown())),
+    updateChannel: (channel: Channel, body: Record<string, unknown>) =>
+      call(`/notifications/${channel}`, z.unknown(), { method: "PATCH", body }),
     server: (uuid: string) => call(`/servers/${id(uuid)}`, Server),
     createServer: (body: Record<string, unknown>) => call("/servers", Created, { method: "POST", body }),
     updateServer: (uuid: string, body: Record<string, unknown>) => call(`/servers/${id(uuid)}`, z.unknown(), { method: "PATCH", body }),
@@ -766,3 +807,80 @@ export function serverOf(resource: unknown): string | null {
 
 /** The engine doesn't say which key a server uses, so Bastion names each key after its server. */
 export const serverKeyName = (serverUuid: string) => `bastion-server-${serverUuid}`;
+
+const PRESETS: Record<string, string> = {
+  hourly: "0 * * * *",
+  daily: "0 0 * * *",
+  weekly: "0 0 * * 0",
+  monthly: "0 0 1 * *",
+};
+
+const FIELD = /^(\*|\d{1,2}(-\d{1,2})?(,\d{1,2}(-\d{1,2})?)*)(\/\d{1,2})?$/;
+const RANGES: [number, number][] = [
+  [0, 59],
+  [0, 23],
+  [1, 31],
+  [1, 12],
+  [0, 7],
+];
+
+/** A preset word or a five-field cron line, as a cron line; null when it isn't one. */
+export function normaliseSchedule(input: string): string | null {
+  const text = input.trim().toLowerCase().replace(/^@/, "");
+  if (PRESETS[text]) return PRESETS[text];
+  const parts = text.split(/\s+/);
+  if (parts.length !== 5) return null;
+  for (const [i, part] of parts.entries()) {
+    if (!FIELD.test(part)) return null;
+    const [lo, hi] = RANGES[i] ?? [0, 0];
+    const nums = part.replace(/\/\d+$/, "").split(/[-,]/).filter((n) => n !== "*").map(Number);
+    if (nums.some((n) => n < lo || n > hi)) return null;
+    const step = /\/(\d+)$/.exec(part);
+    if (step && Number(step[1]) === 0) return null;
+  }
+  return parts.join(" ");
+}
+
+/** Plain words for the common schedules; anything else is shown as its cron line. */
+export function describeSchedule(cron: string): string {
+  const c = (PRESETS[cron.replace(/^@/, "")] ?? cron).trim();
+  if (c === "* * * * *") return "Every minute";
+  let m = /^\*\/(\d+) \* \* \* \*$/.exec(c);
+  if (m) return `Every ${m[1]} minutes`;
+  m = /^(\d+) \* \* \* \*$/.exec(c);
+  if (m) return m[1] === "0" ? "Every hour" : `Every hour at :${m[1].padStart(2, "0")}`;
+  m = /^0 \*\/(\d+) \* \* \*$/.exec(c);
+  if (m) return `Every ${m[1]} hours`;
+  const at = (h: string, mi: string) => `${h.padStart(2, "0")}:${mi.padStart(2, "0")} UTC`;
+  m = /^(\d+) (\d+) \* \* \*$/.exec(c);
+  if (m) return `Every day at ${at(m[2], m[1])}`;
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  m = /^(\d+) (\d+) \* \* (\d)$/.exec(c);
+  if (m) return `Every ${DAYS[Number(m[3])]} at ${at(m[2], m[1])}`;
+  m = /^(\d+) (\d+) (\d+) \* \*$/.exec(c);
+  if (m) return `Monthly on day ${m[3]} at ${at(m[2], m[1])}`;
+  return c;
+}
+
+/** What can trigger an alert, as one list for every channel. */
+export const NOTIFY_EVENTS = [
+  { id: "deployment_failure", label: "A deploy fails", on: true },
+  { id: "deployment_success", label: "A deploy succeeds", on: false },
+  { id: "status_change", label: "A service or database stops or comes back", on: true },
+  { id: "restart_limit_reached", label: "A service keeps crashing and stops restarting", on: true },
+  { id: "backup_failure", label: "A database backup fails", on: true },
+  { id: "backup_success", label: "A database backup succeeds", on: false },
+  { id: "scheduled_task_failure", label: "A scheduled task fails", on: true },
+  { id: "scheduled_task_success", label: "A scheduled task succeeds", on: false },
+  { id: "server_disk_usage", label: "A server's disk is filling up", on: true },
+  { id: "server_unreachable", label: "A server can't be reached", on: true },
+  { id: "server_reachable", label: "A server is reachable again", on: true },
+  { id: "docker_cleanup_failure", label: "An image cleanup fails", on: false },
+] as const;
+
+export const eventKey = (event: string, channel: Channel) => `${event}_${channel}_notifications`;
+
+/** The events turned on for a channel, read from its settings. */
+export function enabledEvents(settings: Record<string, unknown>, channel: Channel): string[] {
+  return NOTIFY_EVENTS.filter((e) => settings[eventKey(e.id, channel)] === true).map((e) => e.id);
+}
