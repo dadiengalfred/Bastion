@@ -5,10 +5,11 @@ import { listApps, parseEnvText } from "@/lib/apps";
 import { audit } from "@/lib/audit";
 import { ENVIRONMENT, engineTarget, forgetServedHosts, hostTaken, requireEngine } from "@/lib/engine";
 import { CreateService, engineFailure } from "@/lib/engineapi";
-import { toEngineDomains } from "@/lib/enginecore";
+import { isRealGithubApp, toEngineDomains } from "@/lib/enginecore";
 import { smtpConfig } from "@/lib/mail";
 import { mailVars } from "@/lib/mailcore";
 import { RESERVED_NAMES } from "@/lib/routes";
+import { deployKeys } from "@/lib/sources";
 
 export async function POST(request: NextRequest) {
   const g = guard(request, "services:deploy");
@@ -51,28 +52,46 @@ export async function POST(request: NextRequest) {
       is_force_https_enabled: !target.local,
       instant_deploy: false,
     };
-    const created =
-      input.source === "git"
-        ? await e.createGitApp({
-            ...common,
-            git_repository: input.repo,
-            git_branch: input.branch,
-            build_pack: input.buildPack,
-            base_directory: input.baseDirectory ?? "/",
-            ...(input.gitToken ? { git_https_username: input.gitUsername || "x-access-token", git_https_password: input.gitToken } : {}),
-          })
-        : await e.createImageApp({
-            ...common,
-            docker_registry_image_name: input.image.split(":")[0],
-            docker_registry_image_tag: input.image.includes(":") ? input.image.split(":").slice(1).join(":") : "latest",
-          });
+    let created: { uuid: string };
+    if (input.source === "git") {
+      const git = {
+        ...common,
+        git_repository: input.repo,
+        git_branch: input.branch,
+        build_pack: input.buildPack,
+        base_directory: input.baseDirectory ?? "/",
+      };
+      if (input.access === "github") {
+        const app = (await e.githubApps()).find((a) => a.id === input.githubApp && isRealGithubApp(a) && a.installation_id);
+        if (!app) return jsonError("That GitHub app isn't connected any more. Check the Git sources page.", 400);
+        created = await e.createGithubService({ ...git, github_app_uuid: app.uuid });
+      } else if (input.access === "key") {
+        if (!(await deployKeys()).some((k) => k.uuid === input.deployKey)) {
+          return jsonError("That deploy key doesn't exist any more. Check the Git sources page.", 400);
+        }
+        created = await e.createDeployKeyService({ ...git, private_key_uuid: input.deployKey });
+      } else {
+        created = await e.createGitApp({
+          ...git,
+          ...(input.access === "token" && input.gitToken
+            ? { git_https_username: input.gitUsername || "x-access-token", git_https_password: input.gitToken }
+            : {}),
+        });
+      }
+    } else {
+      created = await e.createImageApp({
+        ...common,
+        docker_registry_image_name: input.image.split(":")[0],
+        docker_registry_image_tag: input.image.includes(":") ? input.image.split(":").slice(1).join(":") : "latest",
+      });
+    }
     forgetServedHosts();
     audit({
       actor: g.session.user,
       ip: g.ip,
       action: "app.created",
       target: input.name,
-      detail: { engine: true, source: input.source, envKeys: Object.keys(vars), mail: input.mail },
+      detail: { engine: true, source: input.source, access: input.source === "git" ? input.access : null, envKeys: Object.keys(vars), mail: input.mail },
     });
     // The service exists from here on: a later failure must not look like nothing happened, or a
     // retry would only hit "already exists". The page shows what's missing and can deploy again.

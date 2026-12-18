@@ -263,6 +263,29 @@ export function fromEngineDomains(fqdn: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+export const GithubApp = z.looseObject({
+  id: z.number(),
+  uuid: z.string(),
+  name: z.string(),
+  organization: z.string().nullable().optional(),
+  html_url: z.string().optional(),
+  app_id: z.number().nullable().optional(),
+  installation_id: z.number().nullable().optional(),
+  is_system_wide: z.boolean().optional(),
+});
+export type GithubApp = z.infer<typeof GithubApp>;
+
+/** The engine ships a placeholder "Public GitHub" source with no app behind it; skip it. */
+export const isRealGithubApp = (a: GithubApp) => !a.is_system_wide && typeof a.app_id === "number" && a.app_id > 0;
+
+export const GithubRepo = z.looseObject({
+  id: z.number(),
+  name: z.string(),
+  full_name: z.string(),
+  private: z.boolean().optional(),
+  default_branch: z.string().optional(),
+});
+
 export type TaskOwner = "applications" | "services";
 
 export const ScheduledTask = z.looseObject({
@@ -348,6 +371,23 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
     applications: () => call("/applications", z.array(Application)),
     application: (uuid: string) => call(`/applications/${id(uuid)}`, Application),
     createGitApp: (body: Record<string, unknown>) => call("/applications/public", Created, { method: "POST", body, timeoutMs: 90_000 }),
+    createGithubService: (body: Record<string, unknown>) =>
+      call("/applications/private-github-app", Created, { method: "POST", body, timeoutMs: 90_000 }),
+    createDeployKeyService: (body: Record<string, unknown>) =>
+      call("/applications/private-deploy-key", Created, { method: "POST", body, timeoutMs: 90_000 }),
+    githubApps: () => call("/github-apps", z.array(GithubApp)),
+    createGithubApp: (body: Record<string, unknown>) => call("/github-apps", z.looseObject({ id: z.number(), uuid: z.string() }), { method: "POST", body }),
+    updateGithubApp: (appId: number, body: Record<string, unknown>) =>
+      call(`/github-apps/${appId}`, z.unknown(), { method: "PATCH", body }),
+    deleteGithubApp: (appId: number) => call(`/github-apps/${appId}`, z.unknown(), { method: "DELETE" }),
+    githubRepos: (appId: number) =>
+      call(`/github-apps/${appId}/repositories`, z.looseObject({ repositories: z.array(GithubRepo) }), { timeoutMs: 60_000 }),
+    githubBranches: (appId: number, owner: string, repo: string) =>
+      call(
+        `/github-apps/${appId}/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`,
+        z.looseObject({ branches: z.array(z.looseObject({ name: z.string() })) }),
+        { timeoutMs: 30_000 },
+      ),
     createImageApp: (body: Record<string, unknown>) => call("/applications/dockerimage", Created, { method: "POST", body, timeoutMs: 90_000 }),
     updateApp: (uuid: string, body: Record<string, unknown>) => call(`/applications/${id(uuid)}`, z.unknown(), { method: "PATCH", body }),
     deleteApp: (uuid: string) =>
@@ -806,6 +846,7 @@ export function serverOf(resource: unknown): string | null {
 }
 
 /** The engine doesn't say which key a server uses, so Bastion names each key after its server. */
+export const githubKeyName = (appId: number) => `bastion-github-${appId}`;
 export const serverKeyName = (serverUuid: string) => `bastion-server-${serverUuid}`;
 
 const PRESETS: Record<string, string> = {

@@ -1,4 +1,5 @@
 import "server-only";
+import { repoProblem } from "./sourcescore";
 import { z } from "zod";
 import { jsonError } from "./api";
 import { Hostname } from "./domaincore";
@@ -44,15 +45,14 @@ export const EnvKey = z
 
 export const EnvPair = z.object({ key: EnvKey, value: z.string().max(32_768) });
 
-export const CreateService = z.discriminatedUnion("source", [
-  z.object({
+const GitService = z
+  .object({
     source: z.literal("git"),
     name: ServiceName,
-    repo: z
-      .string()
-      .trim()
-      .url("Paste the repository's https:// link")
-      .refine((u) => u.startsWith("https://"), "Use the https:// link of the repository"),
+    repo: z.string().trim().min(1, "Enter the repository").max(300),
+    access: z.enum(["public", "token", "github", "key"]).default("public"),
+    githubApp: z.number().int().positive().optional(),
+    deployKey: z.string().regex(/^[a-z0-9]{8,40}$/).optional(),
     branch: z.string().trim().min(1).max(200).regex(/^[A-Za-z0-9._/-]+$/, "That doesn't look like a branch name"),
     buildPack: z.enum(BUILD_PACKS),
     port: Port,
@@ -63,7 +63,17 @@ export const CreateService = z.discriminatedUnion("source", [
     framework: z.string().max(40).nullable().default(null),
     mail: z.boolean().default(false),
     server: z.string().regex(/^[a-z0-9]{8,40}$/).nullable().optional(),
-  }),
+  })
+  .superRefine((v, ctx) => {
+    const problem = repoProblem(v.access, v.repo);
+    if (problem) ctx.addIssue({ code: "custom", path: ["repo"], message: problem });
+    if (v.access === "token" && !v.gitToken) ctx.addIssue({ code: "custom", path: ["gitToken"], message: "Enter the access token" });
+    if (v.access === "github" && !v.githubApp) ctx.addIssue({ code: "custom", path: ["githubApp"], message: "Choose a connected GitHub app" });
+    if (v.access === "key" && !v.deployKey) ctx.addIssue({ code: "custom", path: ["deployKey"], message: "Choose a deploy key" });
+  });
+
+export const CreateService = z.discriminatedUnion("source", [
+  GitService,
   z.object({
     source: z.literal("image"),
     name: ServiceName,

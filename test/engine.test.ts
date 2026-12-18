@@ -324,3 +324,32 @@ test("engine refusals on notification settings read plainly", async () => {
   assert.equal(readableRefusal("discord", "The discord_webhook_url must be a valid URL."), "The Webhook URL must be a valid URL.");
   assert.equal(readableRefusal("slack", "Bad thing. Configure allowed internal targets: http://x"), "Bad thing.");
 });
+
+test("the GitHub app asks for read-only code access and sends pushes to the panel", async () => {
+  const { githubManifest, githubAppName } = await import("../src/lib/sourcescore.ts");
+  const m = githubManifest("https://panel.example.com/", "bastion-panel-abc123");
+  assert.deepEqual(m.default_permissions, { contents: "read", metadata: "read" });
+  assert.deepEqual(m.default_events, ["push"]);
+  assert.equal(m.public, false);
+  assert.equal(m.hook_attributes.url, "https://panel.example.com/api/engine/hooks/github");
+  assert.equal(m.redirect_url, "https://panel.example.com/api/engine/sources/github/created");
+  assert.equal(m.setup_url, "https://panel.example.com/api/engine/sources/github/installed");
+  const name = githubAppName("panel.213-199-32-40.sslip.io", "a1b2c3");
+  assert.match(name, /^bastion-[a-z0-9-]+-a1b2c3$/);
+  assert.ok(name.length <= 34, "GitHub app names are limited to 34 characters");
+});
+
+test("each kind of access accepts only its own repository address", async () => {
+  const { repoProblem, sshHost } = await import("../src/lib/sourcescore.ts");
+  assert.equal(repoProblem("public", "https://github.com/you/shop"), null);
+  assert.ok(repoProblem("public", "http://github.com/you/shop"));
+  assert.ok(repoProblem("token", "git@github.com:you/shop.git"));
+  assert.equal(repoProblem("github", "you/shop"), null);
+  assert.ok(repoProblem("github", "https://github.com/you/shop"));
+  assert.ok(repoProblem("github", "you/shop; rm -rf /"));
+  assert.equal(repoProblem("key", "git@gitlab.com:you/shop.git"), null);
+  assert.equal(repoProblem("key", "ssh://git@git.example.com:2222/you/shop.git"), null);
+  assert.ok(repoProblem("key", "https://gitlab.com/you/shop"));
+  assert.ok(repoProblem("key", "git@gitlab.com:you/shop.git && curl evil"));
+  assert.equal(sshHost("git@gitlab.com:you/shop.git"), "gitlab.com");
+});

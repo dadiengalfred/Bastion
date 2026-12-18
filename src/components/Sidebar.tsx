@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Boxes, Database, LayoutGrid, Mail, Rocket, ScrollText, Server, ShieldCheck, Users } from "lucide-react";
+import { Bell, Boxes, Database, GitBranch, LayoutGrid, Mail, Rocket, ScrollText, Server, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -39,6 +39,7 @@ export function Sidebar({
   canManageMail,
   showServers,
   showNotifications,
+  showSources,
   mailDot,
   securityDot,
 }: {
@@ -47,6 +48,7 @@ export function Sidebar({
   canManageMail: boolean;
   showServers?: boolean;
   showNotifications?: boolean;
+  showSources?: boolean;
   mailDot?: "good" | "warn" | "bad";
   securityDot: "good" | "warn" | "bad";
 }) {
@@ -62,6 +64,7 @@ export function Sidebar({
       <div className="space-y-1">
         <p className="px-4 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted uppercase">Apps</p>
         <NavLink section item={{ href: "/services", label: "Services", icon: <Rocket size={17} /> }} />
+        {showSources && <NavLink item={{ href: "/sources", label: "Git sources", icon: <GitBranch size={17} /> }} />}
       </div>
       <div className="space-y-1">
         <p className="px-4 pt-2 pb-1 text-[11px] font-medium tracking-wider text-muted uppercase">Databases</p>

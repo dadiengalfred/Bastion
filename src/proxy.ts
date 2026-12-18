@@ -17,7 +17,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // api/engine/tls-ask is Caddy's certificate check on loopback; the route refuses proxied requests.
+  // api/engine/hooks/ takes signed webhooks from GitHub; the engine checks the signature.
   // api/engine/uploads streams large backup files: passing the proxy would buffer them in memory
   // (and cut them at 10 MB). It checks the session itself, as every route does.
-  matcher: ["/((?!login|api/auth/|api/engine/tls-ask|api/engine/uploads|_next/|favicon.ico|logo.svg).*)"],
+  matcher: ["/((?!login|api/auth/|api/engine/tls-ask|api/engine/uploads|api/engine/hooks/|_next/|favicon.ico|logo.svg).*)"],
 };

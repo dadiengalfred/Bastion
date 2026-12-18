@@ -17,6 +17,7 @@ import { env } from "@/lib/env";
 import { FRAMEWORKS } from "@/lib/frameworks";
 import { can } from "@/lib/permissions";
 import { requireSession } from "@/lib/session";
+import { gitSources } from "@/lib/sources";
 
 const BUILD_LABELS: Record<string, string> = {
   nixpacks: "Auto-detected",
@@ -52,7 +53,7 @@ async function catalogueApps(): Promise<EngineService[]> {
 export default async function ServicesPage() {
   const session = await requireSession();
   const connected = engine() !== null;
-  const [{ apps: modern, error }, installed, entries, targets, legacy] = await Promise.all([
+  const [{ apps: modern, error }, installed, entries, targets, legacy, sources] = await Promise.all([
     engineApps(),
     catalogueApps(),
     connected ? catalogue().catch(() => []) : Promise.resolve([]),
@@ -63,6 +64,7 @@ export default async function ServicesPage() {
         return { app, live, active: activeDeployment(app), state: await appState(app) };
       }),
     ),
+    engine() ? gitSources() : Promise.resolve({ github: [], keys: [] }),
   ]);
   const frameworkNames = Object.values(FRAMEWORKS).filter((f) => f !== "Dockerfile");
   const canDeploy = can(session.user.role, "services:deploy");
@@ -80,7 +82,7 @@ export default async function ServicesPage() {
         <div className="mb-5">
           {connected ? (
             <div className="flex flex-wrap items-start gap-2">
-              <CreateEngineService mailReady={smtpSettings() !== null} appsDomain={env().BASTION_APPS_DOMAIN} servers={targets} />
+              <CreateEngineService mailReady={smtpSettings() !== null} appsDomain={env().BASTION_APPS_DOMAIN} servers={targets} sources={sources} />
               <Link
                 href="/services/catalogue"
                 className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-4 text-[14px] font-medium transition hover:bg-frame"
