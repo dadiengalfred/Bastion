@@ -32,3 +32,30 @@ body {
 .track {
   background-image: repeating-linear-gradient(-45deg, #e4e4e4 0 3px, #f1f1f1 3px 6px);
 }
+
+/* Browser terminal */
+.terminal-host .xterm {
+  height: 100%;
+}
+/* xterm paints the space under the last row black; match the theme instead. */
+.terminal-host .xterm .xterm-viewport {
+  background-color: #0c0c0e;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a40 transparent;
+}
+.terminal-host .xterm:focus-visible,
+.terminal-host .xterm-helper-textarea:focus-visible {
+  outline: none;
+}
+.terminal-dark-fields label > span {
+  color: #9a9aa1;
+}
+.terminal-dark-fields input {
+  border-color: rgb(255 255 255 / 0.12);
+  background: #0c0c0e;
+  color: #fff;
+}
+.terminal-dark-fields input:focus {
+  border-color: #f05a28;
+  background: #0c0c0e;
+}

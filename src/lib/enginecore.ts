@@ -489,6 +489,9 @@ export function createEngine(config: EngineConfig, fetchImpl: Fetch) {
       call(`/security/keys/${id(uuid)}`, z.looseObject({ public_key: z.string().nullable().optional() })).then((k) => k.public_key ?? null),
     deleteKey: (uuid: string) => call(`/security/keys/${id(uuid)}`, z.unknown(), { method: "DELETE" }),
     renameKey: (uuid: string, name: string) => call(`/security/keys/${id(uuid)}`, z.unknown(), { method: "PATCH", body: { name } }),
+    /** A key's private half, for the terminal's SSH login only. Never send it to the browser. */
+    privateKey: (uuid: string) =>
+      call(`/security/keys/${id(uuid)}`, z.looseObject({ private_key: z.string().nullable().optional() })).then((k) => k.private_key ?? null),
     /** Names and public halves only; the private keys the engine also returns are dropped here. */
     keys: () =>
       call("/security/keys", z.array(z.looseObject({ uuid: z.string(), name: z.string(), public_key: z.string().nullable().optional() }))).then(

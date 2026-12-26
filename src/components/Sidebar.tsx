@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Boxes, Database, GitBranch, LayoutGrid, Mail, Rocket, ScrollText, Server, ShieldCheck, Users } from "lucide-react";
+import { Bell, Boxes, Database, GitBranch, LayoutGrid, Mail, Rocket, ScrollText, Server, ShieldCheck, SquareTerminal, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -40,6 +40,7 @@ export function Sidebar({
   showServers,
   showNotifications,
   showSources,
+  showTerminal,
   mailDot,
   securityDot,
 }: {
@@ -49,6 +50,7 @@ export function Sidebar({
   showServers?: boolean;
   showNotifications?: boolean;
   showSources?: boolean;
+  showTerminal?: boolean;
   mailDot?: "good" | "warn" | "bad";
   securityDot: "good" | "warn" | "bad";
 }) {
@@ -59,6 +61,7 @@ export function Sidebar({
         <NavLink item={{ href: "/", label: "Overview", icon: <LayoutGrid size={17} /> }} />
         <NavLink item={{ href: "/containers", label: "Containers", icon: <Boxes size={17} /> }} />
         {showServers && <NavLink section item={{ href: "/servers", label: "Servers", icon: <Server size={17} /> }} />}
+        {showTerminal && <NavLink item={{ href: "/terminal", label: "Terminal", icon: <SquareTerminal size={17} /> }} />}
         {showNotifications && <NavLink item={{ href: "/notifications", label: "Notifications", icon: <Bell size={17} /> }} />}
       </div>
       <div className="space-y-1">

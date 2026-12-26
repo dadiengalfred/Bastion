@@ -30,6 +30,7 @@ export const ACTIONS = {
   "audit:read": "admin",
   "mail:manage": "admin",
   "protection:manage": "owner",
+  "terminal:open": "owner",
 } as const satisfies Record<string, Role>;
 
 export type Action = keyof typeof ACTIONS;
