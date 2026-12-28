@@ -92,7 +92,7 @@ class DevNode extends Command
         }
 
         $this->components->info("{$container} is running: a fresh Ubuntu 24.04 server with systemd and Docker.");
-        $this->line('  1. In ServerOS, open Machines and click Connect Server.');
+        $this->line('  1. In Bastion, open Machines and click Connect Server.');
         $this->line("  2. Run `php artisan dev:node shell {$name}` and paste the install command there.");
         if ($publish) {
             $this->line("  To open its services from this Mac, run `php artisan dev:node proxy {$name}`; they then load at http://<port>.localhost:{$proxyPort}.");

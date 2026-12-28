@@ -425,7 +425,7 @@ const fieldClass =
                 <p class="text-[12.5px]/[18px] text-fg-muted">
                     {{
                         $t(
-                            'Set up backups and ServerOS makes a private bucket, a key that can only reach it and the backup destination, then sends the machines you pick there.',
+                            'Set up backups and Bastion makes a private bucket, a key that can only reach it and the backup destination, then sends the machines you pick there.',
                         )
                     }}
                 </p>

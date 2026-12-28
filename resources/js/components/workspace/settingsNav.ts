@@ -299,7 +299,7 @@ function ownGroups(
                             anchor: 'requests',
                         },
                     ],
-                    trans('Use ServerOS from your own scripts and tools.'),
+                    trans('Use Bastion from your own scripts and tools.'),
                 ),
                 item(
                     trans('AI and MCP'),

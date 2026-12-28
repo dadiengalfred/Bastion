@@ -408,7 +408,7 @@ test('the account page lists the projects apps are deployed from, with their web
         $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$account->id))
             ->assertInertia(function (Assert $page) use (&$deferred) {
                 $page->where('usage.0', '1 app is deployed from a project here.')
-                    ->where('dependents.1', '1 app stops deploying each push, and ServerOS takes its webhook off GitLab.')
+                    ->where('dependents.1', '1 app stops deploying each push, and Bastion takes its webhook off GitLab.')
                     ->loadDeferredProps(function (Assert $reload) use (&$deferred) {
                         $deferred = $reload->toArray()['props'];
                     });
@@ -426,7 +426,7 @@ test('the account page lists the projects apps are deployed from, with their web
     expect($projects()[0]['hook']['state'])->toBe('disabled');
 
     $this->actingAs($workspace->owner)->delete($workspace->url('/integrations/'.$account->id), ['confirm' => 'liam'])
-        ->assertRedirect()->assertInertiaFlash('toast.message', 'Disconnected liam and took ServerOS’s webhook off 1 project.');
+        ->assertRedirect()->assertInertiaFlash('toast.message', 'Disconnected liam and took Bastion’s webhook off 1 project.');
     expect($gitlab->hooks)->toBe([])
         ->and(Integration::query()->count())->toBe(0)
         ->and(GitLabProjectHook::query()->count())->toBe(0);

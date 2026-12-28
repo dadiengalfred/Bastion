@@ -93,7 +93,7 @@ test('admins can export the activity log as CSV, viewers cannot', function () {
 
     $response = $this->actingAs($workspace->owner)->get(onHost($workspace, '/activity/export'))->assertOk();
     expect($response->streamedContent())
-        ->toContain('"Time (UTC)",Who,Email,"By ServerOS Support",Source,"MCP client",Action,"What happened",Machine,Details,"IP address","User agent","Request ID"')
+        ->toContain('"Time (UTC)",Who,Email,"By Bastion Support",Source,"MCP client",Action,"What happened",Machine,Details,"IP address","User agent","Request ID"')
         ->toContain('member.invite')
         ->toContain(",'=SUM(1),")->toContain(",'+cmd|calc,")
         ->not->toContain(',=SUM(1),')->not->toContain(',+cmd|calc,');

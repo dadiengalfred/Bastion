@@ -32,7 +32,7 @@ final class NetbirdProvider extends Provider
             new ConnectField(
                 key: 'token',
                 label: self::t('Personal access token'),
-                help: self::t('In NetBird, open User settings › Personal access tokens and make one. ServerOS uses it to read peers.'),
+                help: self::t('In NetBird, open User settings › Personal access tokens and make one. Bastion uses it to read peers.'),
                 link: 'https://app.netbird.io/',
                 linkLabel: self::t('Open NetBird'),
                 placeholder: self::t('Paste the token'),
@@ -43,7 +43,7 @@ final class NetbirdProvider extends Provider
                 label: self::t('Management URL'),
                 secret: false,
                 help: Edition::selfHosted()
-                    ? self::t('NetBird Cloud uses https://api.netbird.io. A self-hosted server uses the address you open it at. A private address needs MONITORS_ALLOW_PRIVATE=true on this ServerOS.')
+                    ? self::t('NetBird Cloud uses https://api.netbird.io. A self-hosted server uses the address you open it at. A private address needs MONITORS_ALLOW_PRIVATE=true on this Bastion.')
                     : self::t('NetBird Cloud uses https://api.netbird.io. A self-hosted server uses the address you open it at.'),
                 placeholder: NetbirdClient::URL,
                 rules: ['nullable', 'string', 'max:200'],
@@ -93,7 +93,7 @@ final class NetbirdProvider extends Provider
 
     public function dependents(Integration $integration): array
     {
-        return [self::t('NetBird keeps the peers on the network. ServerOS just stops showing them.')];
+        return [self::t('NetBird keeps the peers on the network. Bastion just stops showing them.')];
     }
 
     public function client(Integration $integration): NetbirdClient

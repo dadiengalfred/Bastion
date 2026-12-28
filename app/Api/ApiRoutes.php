@@ -6,10 +6,10 @@ final class ApiRoutes
 {
     public const TAGS = [
         'Workspace' => 'The workspace itself, search, issues, activity and your own notification and appearance settings.',
-        'Machines' => 'Servers running the ServerOS daemon: details, maintenance, updates, known vulnerabilities, reboots and the firewall.',
+        'Machines' => 'Servers running the Bastion daemon: details, maintenance, updates, known vulnerabilities, reboots and the firewall.',
         'Cloud servers' => 'Making servers in your connected cloud accounts, which join as machines, and deleting them.',
         'Tags' => 'Words you put on machines and projects to sort and filter them. Policies and the fleet status page can follow them.',
-        'Imports' => 'Reading another platform, for now Dokploy, to see what would move into ServerOS.',
+        'Imports' => 'Reading another platform, for now Dokploy, to see what would move into Bastion.',
         'Machine groups' => 'Deprecated: machine groups are tags now. These work on tags and go away in a later release.',
         'Services' => 'What runs on a machine: containers and systemd units, their lifecycle, logs and commands.',
         'Service groups' => 'Groups of services on one machine.',
@@ -20,7 +20,7 @@ final class ApiRoutes
         'Alerts' => 'Where alerts go.',
         'Status pages' => 'Each machine’s public status page, and the workspace’s fleet page.',
         'Workflows' => 'Automations: a trigger and the steps that follow it, and their runs.',
-        'Backups' => 'Backups of the services ServerOS manages, and restoring them.',
+        'Backups' => 'Backups of the services Bastion manages, and restoring them.',
         'Logs' => 'Search the logs your machines ship.',
         'Team' => 'Members, roles and invitations.',
     ];

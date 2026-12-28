@@ -114,7 +114,7 @@ test('a token DigitalOcean turns down is never saved', function () {
     expect(Integration::query()->count())->toBe(0);
 });
 
-test('making a droplet sends a cloud-init that installs ServerOS, follows its create action, and links it when it joins', function () {
+test('making a droplet sends a cloud-init that installs Bastion, follows its create action, and links it when it joins', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([AdvanceIntegrationOperation::class]);
     $do = FakeDigitalOcean::install();
@@ -221,7 +221,7 @@ test('when DigitalOcean can’t resize, the droplet is started again and the rea
 
     $operation = IntegrationOperation::query()->sole();
     expect($operation->state)->toBe('failed')
-        ->and($operation->error)->toBe('The type wasn’t changed: DigitalOcean couldn’t finish it. ServerOS turned it back on.')
+        ->and($operation->error)->toBe('The type wasn’t changed: DigitalOcean couldn’t finish it. Bastion turned it back on.')
         ->and(array_slice($do->actionsAsked(), -2))->toBe(['resize', 'power_on'])
         ->and($do->droplets[101]['size_slug'])->toBe('s-1vcpu-2gb');
 });

@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses UDP ports 2001 and 17777, open to the internet. Needs an x86 (amd64) machine with about 4 GB of RAM, and the first start downloads the game, so give it a while. Configs live in the configs volume; mods can be set with GAME_MODS_IDS_LIST in the environment.',
     'env' => [
-        ['key' => 'GAME_NAME', 'label' => 'Server name', 'default' => 'ServerOS Arma Reforger'],
+        ['key' => 'GAME_NAME', 'label' => 'Server name', 'default' => 'Bastion Arma Reforger'],
         ['key' => 'SERVER_PUBLIC_ADDRESS', 'label' => 'Public IP', 'hint' => 'This machine’s public IP, so the server shows up in the server browser.'],
         ['key' => 'GAME_PASSWORD', 'label' => 'Join password', 'hint' => 'Leave empty for an open server.'],
         ['key' => 'GAME_PASSWORD_ADMIN', 'label' => 'Admin password', 'default' => '{random:24}', 'secret' => true],

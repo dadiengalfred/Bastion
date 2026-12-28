@@ -22,7 +22,7 @@ test('the account emails are the designed ones', function () {
         ->toContain('The link works for an hour.');
 
     $reset = (new ResetPassword('tok123'))->toMail(brandUser());
-    expect($reset->subject)->toBe('Reset your ServerOS password')
+    expect($reset->subject)->toBe('Reset your Bastion password')
         ->and((string) $reset->render())->toContain('Reset your password')->toContain('reset-password/tok123');
 });
 
@@ -53,7 +53,7 @@ test('status page emails carry the page’s name, not ours, and say where things
     $confirm = (new StatusSubscribeConfirm($subscriber, 'Acme status'))->render();
     $update = (new StatusPageUpdate($subscriber, 'Acme status', 'Checkout errors', 'Checkout errors', 'Resolved', 'All fixed.'))->render();
 
-    expect($confirm)->toContain('Confirm updates')->toContain('Sent by ServerOS for Acme status.')->not->toContain('images/email/logo-ink.png')
+    expect($confirm)->toContain('Confirm updates')->toContain('Sent by Bastion for Acme status.')->not->toContain('images/email/logo-ink.png')
         ->not->toContain('One panel for the servers you already rent')
         ->and($update)->toContain('Resolved')->toContain('#30A46C')->toContain('All fixed.')->toContain('Unsubscribe');
 });

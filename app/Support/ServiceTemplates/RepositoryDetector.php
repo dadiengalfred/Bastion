@@ -104,14 +104,14 @@ class RepositoryDetector
         if ($match === null && $autoBuild) {
             $label = $railpack['framework'] ?? $railpack['language'] ?? null;
             $match = $this->found('auto-build', $label ?? 'Your own code', self::TYPE_APP, $label === null
-                ? 'ServerOS doesn’t recognise it by name, so Railpack works out how to build and start it from its files.'
+                ? 'Bastion doesn’t recognise it by name, so Railpack works out how to build and start it from its files.'
                 : "It’s {$label}, and Railpack builds it without a Dockerfile.");
         }
         if (($match['template'] ?? null) === 'auto-build' && ! $autoBuild) {
             $match = null;
-            $needsUpdate = 'Update the ServerOS daemon on this machine to build apps without a Dockerfile.';
+            $needsUpdate = 'Update the Bastion daemon on this machine to build apps without a Dockerfile.';
         } elseif ($match === null) {
-            $needsUpdate = 'Update the ServerOS daemon on this machine to build apps without a Dockerfile.';
+            $needsUpdate = 'Update the Bastion daemon on this machine to build apps without a Dockerfile.';
         }
         if (($match['template'] ?? null) === 'auto-build' && is_string($railpack['startCommand'] ?? null)) {
             $match['reasons'][] = "Its Procfile starts it with {$railpack['startCommand']}.";
@@ -491,7 +491,7 @@ class RepositoryDetector
                 str_contains($python, 'django') => $this->found('django', 'Django', self::TYPE_WEB, 'Python dependencies include Django.'),
                 str_contains($python, 'fastapi') => $this->found('fastapi', 'FastAPI', self::TYPE_API, 'Python dependencies include FastAPI.'),
                 str_contains($python, 'flask') => $this->found('flask', 'Flask', self::TYPE_WEB, 'Python dependencies include Flask.'),
-                default => $this->found('auto-build', 'Python', self::TYPE_APP, 'Has Python dependencies but no web framework ServerOS knows by name, so Railpack builds it.'),
+                default => $this->found('auto-build', 'Python', self::TYPE_APP, 'Has Python dependencies but no web framework Bastion knows by name, so Railpack builds it.'),
             };
         }
         if ($has('Pipfile')) {
@@ -672,7 +672,7 @@ class RepositoryDetector
             }
             $folder = implode('/', array_slice($parts, $i));
             if ($folder !== '' && preg_match(self::BASE_DIR_PATTERN, $folder) !== 1) {
-                throw ValidationException::withMessages(['repository' => "{$folder} isn’t a folder ServerOS can build from."]);
+                throw ValidationException::withMessages(['repository' => "{$folder} isn’t a folder Bastion can build from."]);
             }
 
             return [$branch, $folder === '' ? null : $folder, $commit];
@@ -740,7 +740,7 @@ class RepositoryDetector
     {
         return match (true) {
             ! GitHubApp::enabled() || $workspace === null => 'That repository doesn’t exist, or it’s private. Only public GitHub repositories work for now.',
-            GitHubApp::connected($workspace, $owner) => "That repository doesn’t exist, or isn’t one {$owner} shared with ServerOS. Add it to the ServerOS app’s repositories on GitHub, then try again.",
+            GitHubApp::connected($workspace, $owner) => "That repository doesn’t exist, or isn’t one {$owner} shared with Bastion. Add it to the Bastion app’s repositories on GitHub, then try again.",
             default => 'That repository doesn’t exist, or it’s private. To deploy private repositories, connect GitHub in Settings → General.',
         };
     }
@@ -756,7 +756,7 @@ class RepositoryDetector
         $token = $this->token ?? config('services.github.token');
 
         return Http::timeout(8)
-            ->withHeaders(['Accept' => 'application/vnd.github+json', 'User-Agent' => 'ServerOS'])
+            ->withHeaders(['Accept' => 'application/vnd.github+json', 'User-Agent' => 'Bastion'])
             ->when(is_string($token) && $token !== '', fn (PendingRequest $http) => $http->withToken((string) $token));
     }
 

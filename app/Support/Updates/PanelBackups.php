@@ -12,7 +12,7 @@ use RuntimeException;
 
 /**
  * When the server backs the install up, and how many backups it keeps. The
- * panel only keeps the choice: serveros-panel on the server reads it with
+ * panel only keeps the choice: bastion on the server reads it with
  * panel:backup-schedule and writes its cron from it.
  *
  * Each backup can also be encrypted to a recovery key before it leaves the
@@ -53,7 +53,7 @@ final class PanelBackups
         ]);
     }
 
-    /** What serveros-panel reads: "minute hour weekday keep", the weekday a cron field. */
+    /** What bastion reads: "minute hour weekday keep", the weekday a cron field. */
     public static function forServer(): string
     {
         $settings = self::settings();

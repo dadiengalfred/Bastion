@@ -197,7 +197,7 @@ test('a machine on a private network follows its new address after the network c
     expect($machine->fresh()->ip_address)->toBe('10.0.0.20');
 });
 
-test('a machine joining with a command staff left reads as ServerOS Support, with no IP on either row', function () {
+test('a machine joining with a command staff left reads as Bastion Support, with no IP on either row', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([SendNtfy::class]);
     $workspace = Workspace::factory()->onPlan(Plan::Pro)->create();
@@ -225,7 +225,7 @@ test('a machine joining with a command staff left reads as ServerOS Support, wit
         $joined = Activity::query()->where('action', 'machine.connect')->sole();
         expect($joined->user_id)->toBeNull()
             ->and($joined->impersonation_session_id)->toBe($session->id)
-            ->and(ActivityLine::sentence($joined))->toBe('ServerOS Support connected box-1')
+            ->and(ActivityLine::sentence($joined))->toBe('Bastion Support connected box-1')
             ->and($joined->ip)->toBeNull()
             ->and($joined->user_agent)->toBeNull();
         $copy = AdminAction::query()->where('action', 'viewas.write')->get()->firstWhere('meta.action', 'machine.connect');

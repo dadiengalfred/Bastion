@@ -72,7 +72,7 @@ const restarts = computed(() => {
 const managedLabel = computed(() =>
     props.service.managed
         ? props.service.origin === 'created'
-            ? trans('By ServerOS')
+            ? trans('By Bastion')
             : trans('Adopted')
         : trans('Not yet'),
 );

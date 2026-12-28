@@ -569,7 +569,7 @@ function pick(id: number, on: boolean): void {
                                     'Every container runs the newest image, with no known vulnerabilities.',
                                 )
                               : $t(
-                                    'No containers checked yet. Machines need ServerOS daemon 0.1.1-pre.49 or newer.',
+                                    'No containers checked yet. Machines need Bastion daemon 0.1.1-pre.49 or newer.',
                                 )
                     }}
                 </td>

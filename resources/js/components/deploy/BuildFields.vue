@@ -82,7 +82,7 @@ const startPlaceholder = computed(() => {
         <p v-if="!canDeployBuild" :class="hint">
             {{
                 $t(
-                    'Update the ServerOS daemon on :machine for Railpack, volumes, release commands and finer health checks. It updates itself, or run “sudo serverosd update” on it.',
+                    'Update the Bastion daemon on :machine for Railpack, volumes, release commands and finer health checks. It updates itself, or run “sudo serverosd update” on it.',
                     { machine: machineName },
                 )
             }}

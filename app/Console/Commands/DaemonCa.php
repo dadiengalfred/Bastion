@@ -42,7 +42,7 @@ class DaemonCa extends Command
 
         try {
             $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'secp384r1', 'private_key_bits' => 384]);
-            $csr = openssl_csr_new(['commonName' => 'ServerOS daemon CA'], $key, ['digest_alg' => 'sha256']);
+            $csr = openssl_csr_new(['commonName' => 'Bastion daemon CA'], $key, ['digest_alg' => 'sha256']);
             if ($key === false || ! $csr instanceof \OpenSSLCertificateSigningRequest) {
                 throw new RuntimeException('Could not generate the daemon CA key or request.');
             }

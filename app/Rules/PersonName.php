@@ -7,7 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * A person's name without a web address or email address in it. Names turn
- * up in emails ServerOS sends to other people, like invitations, where mail
+ * up in emails Bastion sends to other people, like invitations, where mail
  * apps would make one into a link.
  */
 final class PersonName implements ValidationRule

@@ -129,8 +129,8 @@ test('connecting OVHcloud signs every call on OVHcloud’s clock, picks the only
             ])
             ->where('usage', [
                 'db-1, metal-1, web-1 are linked to their servers here.',
-                'On those machines you can resize, restart, power cycle, take snapshots and delete the server from ServerOS.',
-                '1 dedicated server is listed here. ServerOS only reads it.',
+                'On those machines you can resize, restart, power cycle, take snapshots and delete the server from Bastion.',
+                '1 dedicated server is listed here. Bastion only reads it.',
                 'metal-1 is on a dedicated server, so it has no server actions here.',
             ])
             ->where('provider.fields.0.key', 'endpoint')
@@ -199,7 +199,7 @@ test('keys OVHcloud turns down are never saved, and each refusal lands on the fi
 
     $ovh->denied = ['GET cloud/project'];
     ovhConnect($workspace)
-        ->assertSessionHasErrors(['credentials.application_key' => 'These keys aren’t allowed to do that. Make new keys from the link in the connect form, which asks for what ServerOS needs.']);
+        ->assertSessionHasErrors(['credentials.application_key' => 'These keys aren’t allowed to do that. Make new keys from the link in the connect form, which asks for what Bastion needs.']);
     $ovh->denied = [];
 
     $ovh->projects['b2c3d4e5f60718293a4b5c6d7e8f9001'] = ['description' => 'Staging', 'status' => 'ok'];
@@ -243,7 +243,7 @@ test('a clock OVHcloud says is off is read again on the next call', function () 
     expect($ovh->clockReads)->toBe($reads + 1);
 });
 
-test('making an instance looks up the flavor and image in its region, sends cloud-init that installs ServerOS, and links it when it joins', function () {
+test('making an instance looks up the flavor and image in its region, sends cloud-init that installs Bastion, and links it when it joins', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([AdvanceIntegrationOperation::class]);
     $ovh = FakeOVHcloud::install();

@@ -35,7 +35,7 @@ class DaemonJobController extends Controller
         $this->authorizeJob($workspace, $machine, $job);
 
         if (! $job->isRetryable()) {
-            return response()->json(['error' => 'This deploy was sent before ServerOS kept deploy settings, so it can’t be retried. Deploy it again from the library.'], 422);
+            return response()->json(['error' => 'This deploy was sent before Bastion kept deploy settings, so it can’t be retried. Deploy it again from the library.'], 422);
         }
         if ($job->isActive() && ! $job->isStale()) {
             return response()->json(['error' => 'This deploy is still running.'], 409);

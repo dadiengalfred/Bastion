@@ -143,7 +143,7 @@ final class GitLabDetector
                 continue;
             }
             if ($folder !== '' && preg_match(RepositoryDetector::BASE_DIR_PATTERN, $folder) !== 1) {
-                throw ValidationException::withMessages(['repository' => self::t(':folder isn’t a folder ServerOS can build from.', ['folder' => $folder])]);
+                throw ValidationException::withMessages(['repository' => self::t(':folder isn’t a folder Bastion can build from.', ['folder' => $folder])]);
             }
 
             return [$branch, $folder === '' ? null : $folder, $sha];

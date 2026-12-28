@@ -8,7 +8,7 @@ import { SolarBellRing as BellRing } from '@/lib/solarIcons';
 import { inNativeApp, testNotification } from '@/native/bridge';
 import type { PhoneNotification } from '@/native/bridge';
 
-// Settings › Profile, in the ServerOS app only: send yourself a sample alert, worded and linked the
+// Settings › Profile, in the Bastion app only: send yourself a sample alert, worded and linked the
 // way the real ones will be, and see how it arrives on the lock screen and where a tap takes you.
 
 defineProps<{

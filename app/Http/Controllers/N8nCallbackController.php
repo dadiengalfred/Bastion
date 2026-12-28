@@ -24,7 +24,7 @@ class N8nCallbackController extends Controller
             return response()->json(['error' => 'Unknown callback.'], 404);
         }
         if (strlen($request->getContent()) > N8nStep::MAX_RESPONSE_BYTES * 4) {
-            return response()->json(['error' => 'That’s more than ServerOS keeps. Send a smaller JSON object.'], 413);
+            return response()->json(['error' => 'That’s more than Bastion keeps. Send a smaller JSON object.'], 413);
         }
 
         $body = $request->isJson() ? $request->json()->all() : ($request->getContent() === '' ? $request->except([]) : $request->getContent());

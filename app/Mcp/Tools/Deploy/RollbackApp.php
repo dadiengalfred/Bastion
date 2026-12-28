@@ -27,8 +27,8 @@ final class RollbackApp extends Tool
 
     public function description(): string
     {
-        return 'Rolls an app ServerOS built from code back to an earlier version the machine still keeps (the last '.AppVersions::KEPT.'; get_app lists them under rollback): that version’s container starts again, takes over the domain once it’s healthy, and the newer one stops. Quicker than redeploy_app, which builds the version again. '
-            .'with_data also puts the app’s data back as it was just before the next deploy, from the snapshot ServerOS takes before each deploy (only when get_app says withData is possible). Anything written since is replaced; a snapshot is taken first, so it can be undone with restore_backup. '
+        return 'Rolls an app Bastion built from code back to an earlier version the machine still keeps (the last '.AppVersions::KEPT.'; get_app lists them under rollback): that version’s container starts again, takes over the domain once it’s healthy, and the newer one stops. Quicker than redeploy_app, which builds the version again. '
+            .'with_data also puts the app’s data back as it was just before the next deploy, from the snapshot Bastion takes before each deploy (only when get_app says withData is possible). Anything written since is replaced; a snapshot is taken first, so it can be undone with restore_backup. '
             .'Tell the person which version (its commit and when it was deployed) and whether data goes back too, get their go-ahead, then pass confirm set to the app’s name exactly. Runs as a job: pass wait (up to 25 seconds), then follow it with get_job.';
     }
 

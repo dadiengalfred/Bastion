@@ -9,7 +9,7 @@ class CheckPanelUpdates extends Command
 {
     protected $signature = 'panel:check-updates';
 
-    protected $description = 'Check for a newer ServerOS release';
+    protected $description = 'Check for a newer Bastion release';
 
     public function handle(): int
     {
@@ -20,7 +20,7 @@ class CheckPanelUpdates extends Command
             return self::FAILURE;
         }
         $available = PanelUpdates::available();
-        $this->line($available === null ? 'ServerOS '.PanelUpdates::current().' is the newest.' : "ServerOS {$available['version']} is out.");
+        $this->line($available === null ? 'Bastion '.PanelUpdates::current().' is the newest.' : "Bastion {$available['version']} is out.");
 
         return self::SUCCESS;
     }

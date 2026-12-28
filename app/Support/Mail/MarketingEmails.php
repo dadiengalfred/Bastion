@@ -7,13 +7,13 @@ use App\Models\User;
 use App\Support\Edition;
 
 /**
- * Whether someone said yes to ServerOS's own emails about updates, new
+ * Whether someone said yes to Bastion's own emails about updates, new
  * features, community events and offers. Off until they tick it at sign-up
  * or turn it on in their profile; `marketing_emails_at` is when they did.
  */
 class MarketingEmails
 {
-    /** Only ServerOS's hosted panel asks: a self-hosted panel isn't run by ServerOS. */
+    /** Only Bastion's hosted panel asks: a self-hosted panel isn't run by Bastion. */
     public static function offered(): bool
     {
         return ! Edition::selfHosted();

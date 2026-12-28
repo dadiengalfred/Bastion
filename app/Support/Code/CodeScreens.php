@@ -236,7 +236,7 @@ final class CodeScreens
     /**
      * Where the project's app comes from, as its last deploy recorded it: the
      * GitHub repository, the branch pushes deploy from (or the repository's
-     * default branch), the commit and the stack ServerOS recognised.
+     * default branch), the commit and the stack Bastion recognised.
      *
      * @return array{app: string|null, repo: string|null, url: string|null, branch: string|null, commit: string|null, upload: bool, deployed: bool, stack: array{slug: string, name: string}|null}
      */

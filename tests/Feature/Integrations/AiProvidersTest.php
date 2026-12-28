@@ -34,7 +34,7 @@ use Tests\Support\FakeAiProviders;
 beforeEach(function () {
     Sleep::fake();
     config()->set('app.url', 'https://panel.example.com');
-    config()->set('app.name', 'ServerOS');
+    config()->set('app.name', 'Bastion');
     config()->set('services.groq.key', 'fake-groq-key-for-tests');
     config()->set('services.groq.model', 'openai/gpt-oss-120b');
     $this->withoutDefer();
@@ -137,12 +137,12 @@ test('OpenRouter is checked with its key and models endpoints and always sends i
     aipConnect($workspace, 'openrouter', ['key' => FakeAiProviders::OPENROUTER])->assertSessionHasNoErrors();
 
     $integration = Integration::query()->sole();
-    expect($integration->meta)->toMatchArray(['key_label' => 'ServerOS panel', 'limit' => 25, 'limit_remaining' => 18.5, 'usage_monthly' => 6.5, 'free_tier' => false, 'models' => 3])
+    expect($integration->meta)->toMatchArray(['key_label' => 'Bastion panel', 'limit' => 25, 'limit_remaining' => 18.5, 'usage_monthly' => 6.5, 'free_tier' => false, 'models' => 3])
         ->and(WorkspaceAiKey::query()->sole()->only(['provider', 'base_url']))->toBe(['provider' => 'openrouter', 'base_url' => null]);
     foreach ($fake->callsTo('openrouter') as $call) {
         expect($call['headers']['HTTP-Referer'])->toBe(['https://panel.example.com'])
-            ->and($call['headers']['X-OpenRouter-Title'])->toBe(['ServerOS'])
-            ->and($call['headers']['X-Title'])->toBe(['ServerOS']);
+            ->and($call['headers']['X-OpenRouter-Title'])->toBe(['Bastion'])
+            ->and($call['headers']['X-Title'])->toBe(['Bastion']);
     }
     expect(array_column($fake->callsTo('openrouter'), 'path'))->toBe(['/api/v1/key', '/api/v1/models']);
 
@@ -153,7 +153,7 @@ test('OpenRouter is checked with its key and models endpoints and always sends i
     expect($chat['body']['model'])->toBe('qwen/qwen3-coder')
         ->and($chat['headers']['Authorization'])->toBe(['Bearer '.FakeAiProviders::OPENROUTER])
         ->and($chat['headers']['HTTP-Referer'])->toBe(['https://panel.example.com'])
-        ->and($chat['headers']['X-OpenRouter-Title'])->toBe(['ServerOS'])
+        ->and($chat['headers']['X-OpenRouter-Title'])->toBe(['Bastion'])
         ->and(WorkspaceAiUsage::query()->sole()->only(['provider', 'model', 'feature', 'requests', 'input_tokens', 'output_tokens']))
         ->toBe(['provider' => 'openrouter', 'model' => 'qwen/qwen3-coder', 'feature' => 'assistant', 'requests' => 1, 'input_tokens' => 80, 'output_tokens' => 20]);
 
@@ -197,7 +197,7 @@ test('an Ollama without a token sends no Authorization header', function () {
         ->and(collect($fake->callsTo('ollama'))->pluck('headers.Authorization')->filter()->all())->toBe([]);
 });
 
-test('Ollama on ServerOS cloud must be https and public, like GitLab and Proxmox', function (string $url, string $error) {
+test('Ollama on Bastion cloud must be https and public, like GitLab and Proxmox', function (string $url, string $error) {
     $fake = FakeAiProviders::install();
     $workspace = Workspace::factory()->onPlan(Plan::Pro)->create();
 
@@ -372,7 +372,7 @@ test('Test it sends a tiny prompt, shows the reply and how long it took, and cou
 
     $this->actingAs($workspace->owner)->postJson($workspace->url('/settings/ai/anthropic/test'), ['model' => 'claude-haiku-5-5'])
         ->assertOk()
-        ->assertJson(['reply' => 'Hello ServerOS, this is the model.', 'model' => 'claude-haiku-5-5', 'input' => 150, 'output' => 40])
+        ->assertJson(['reply' => 'Hello Bastion, this is the model.', 'model' => 'claude-haiku-5-5', 'input' => 150, 'output' => 40])
         ->assertJsonStructure(['ms']);
 
     expect($fake->callsTo('anthropic', '/v1/messages')[0]['body'])->toMatchArray(['model' => 'claude-haiku-5-5', 'max_tokens' => 120])
@@ -419,12 +419,12 @@ test('disconnecting warns which features fall back, then forgets the key and eve
 
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$integration->id))
         ->assertInertia(fn (Assert $page) => $page->where('dependents', [
-            'Ask AI moves to ServerOS’s own model.',
-            'Server fixes moves to ServerOS’s own model.',
-            'Machine readmes moves to ServerOS’s own model.',
+            'Ask AI moves to Bastion’s own model.',
+            'Server fixes moves to Bastion’s own model.',
+            'Machine readmes moves to Bastion’s own model.',
         ]));
     $this->actingAs($workspace->owner)->get($workspace->url('/settings/mcp'))
-        ->assertInertia(fn (Assert $page) => $page->where('ai.providers.0.fallbacks.0', 'Ask AI moves to ServerOS’s own model.'));
+        ->assertInertia(fn (Assert $page) => $page->where('ai.providers.0.fallbacks.0', 'Ask AI moves to Bastion’s own model.'));
 
     $this->actingAs($workspace->owner)->delete($workspace->url('/integrations/'.$integration->id))
         ->assertSessionHasErrors(['confirm' => 'Type Anthropic to disconnect it.']);

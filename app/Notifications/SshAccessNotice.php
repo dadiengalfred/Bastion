@@ -44,7 +44,7 @@ class SshAccessNotice extends Notification
                 [
                     "{$person} wants to sign in to {$machine} in {$workspace} as {$login}, with the key {$this->access->fingerprint}.",
                     ...($this->access->note !== null ? ["Their note: {$this->access->note}"] : []),
-                    'Approve it and ServerOS adds their key. Turn it down and nothing changes on the machine.',
+                    'Approve it and Bastion adds their key. Turn it down and nothing changes on the machine.',
                 ],
                 ['label' => 'Review the request', 'url' => SshAccess::reviewUrl($this->access)],
             ],
@@ -52,7 +52,7 @@ class SshAccessNotice extends Notification
                 "You have SSH access to {$machine}",
                 'Your access was approved',
                 [
-                    "{$by} approved your SSH access to {$machine}. ServerOS is adding your key to the {$login} login.",
+                    "{$by} approved your SSH access to {$machine}. Bastion is adding your key to the {$login} login.",
                     ...($command !== null ? ["Once it’s added, sign in with: {$command}"] : []),
                 ],
                 ['label' => 'See access', 'url' => SshAccess::tabUrl($this->access->machine)],
@@ -66,7 +66,7 @@ class SshAccessNotice extends Notification
             'waiting_key' => [
                 "{$by} gave you SSH access to {$machine}",
                 'Add your key to finish',
-                ["{$by} gave you SSH access to {$machine} in {$workspace}, as {$login}. Add the public key from your computer and ServerOS puts it on the machine."],
+                ["{$by} gave you SSH access to {$machine} in {$workspace}, as {$login}. Add the public key from your computer and Bastion puts it on the machine."],
                 ['label' => 'Add your key', 'url' => SshAccess::tabUrl($this->access->machine)],
             ],
             default => [

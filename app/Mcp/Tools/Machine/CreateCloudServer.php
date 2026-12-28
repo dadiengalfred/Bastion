@@ -40,7 +40,7 @@ final class CreateCloudServer extends Tool
     public function description(): string
     {
         return 'Makes a server in a connected cloud account and connects it to this workspace as a machine. The provider bills the account’s owner for it until it’s deleted (delete_cloud_server), so say what it costs and get the person’s go-ahead first. Pick account from list_cloud_accounts, and location, type, image and sshKeys (ids) from get_cloud_account_options. '
-            .'It starts with Docker and ServerOS installed. Tags (names that aren’t tags yet are made) and policy (from list_machine_policies) apply as it joins. setup runs one of list_setup_profiles as root after the ServerOS install, with its values: they’re sent to the server and never kept here. '
+            .'It starts with Docker and Bastion installed. Tags (names that aren’t tags yet are made) and policy (from list_machine_policies) apply as it joins. setup runs one of list_setup_profiles as root after the Bastion install, with its values: they’re sent to the server and never kept here. '
             .'Refused when the workspace has reached its machine limit. Returns the operation: follow it with get_cloud_server_operation until its state is done or failed. Done means the machine has joined; a setup profile may still be running on it.';
     }
 
@@ -60,7 +60,7 @@ final class CreateCloudServer extends Tool
                     'profile' => Schema::string('The profile’s key.', maxLength: 40),
                     'values' => ['type' => 'object', 'description' => 'The profile’s fields, by name. Kept out of logs.', 'additionalProperties' => ['type' => 'string']],
                 ], ['profile']),
-                'description' => 'A setup profile from list_setup_profiles to run after the ServerOS install.',
+                'description' => 'A setup profile from list_setup_profiles to run after the Bastion install.',
             ],
         ], ['account', 'name', 'location', 'type', 'image']);
     }

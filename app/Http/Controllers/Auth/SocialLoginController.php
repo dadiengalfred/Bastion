@@ -212,7 +212,7 @@ class SocialLoginController extends Controller
         $existing = SocialAccount::query()->where('provider', $provider)->where('provider_id', (string) $account->getId())->first();
 
         if ($existing !== null && $existing->user_id !== $user->id) {
-            return $this->toSettings($connecting, 'error', "That {$label} account is connected to another ServerOS account.");
+            return $this->toSettings($connecting, 'error', "That {$label} account is connected to another Bastion account.");
         }
         if ($existing === null && $user->socialAccounts()->where('provider', $provider)->exists()) {
             return $this->toSettings($connecting, 'error', "You already have a {$label} account connected. Disconnect it first.");

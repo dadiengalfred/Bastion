@@ -109,10 +109,10 @@ async function copyPrompt(): Promise<void> {
                     {{
                         variant.account
                             ? $t(
-                                  'Create a custom token with these permissions, for the zones ServerOS may change and the account they are in.',
+                                  'Create a custom token with these permissions, for the zones Bastion may change and the account they are in.',
                               )
                             : $t(
-                                  'Create a custom token with these permissions, for the zones ServerOS may change.',
+                                  'Create a custom token with these permissions, for the zones Bastion may change.',
                               )
                     }}
                 </p>

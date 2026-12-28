@@ -1,4 +1,4 @@
-// ServerOS: uploads a build to S3 with the upload form the panel made for
+// Bastion: uploads a build to S3 with the upload form the panel made for
 // this deploy (SERVEROS_S3_POST). The form only lets files go under this
 // deploy's own folder; the build never holds the account's keys.
 //   node upload.mjs site <dir> <prefix>   every file, with pretty-URL copies

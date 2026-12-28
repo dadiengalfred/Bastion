@@ -78,11 +78,11 @@ function submit(): void {
                     <span class="pt-[3px]">
                         <DashCheckbox
                             v-model="form.keep"
-                            :label="$t('Keep it in ServerOS')"
+                            :label="$t('Keep it in Bastion')"
                         />
                     </span>
                     <span class="flex flex-col">
-                        <span>{{ $t('Keep it in ServerOS') }}</span>
+                        <span>{{ $t('Keep it in Bastion') }}</span>
                         <span class="text-[12px]/4 text-muted-foreground">{{
                             $t(
                                 'Its history, deploys and status page stay, shown as offline. Otherwise it’s removed too.',

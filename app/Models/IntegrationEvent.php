@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Something ServerOS sent, or is sending, to a connected account: a page, an
+ * Something Bastion sent, or is sending, to a connected account: a page, an
  * issue, a comment, a release. Kept so the account page can show what went
  * out and what didn't, and so failures are tried again.
  *

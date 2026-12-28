@@ -87,7 +87,7 @@ export type DnsRecord = {
     purpose: string;
 };
 
-/** What ServerOS did about one of a domain's records in a connected Cloudflare zone. */
+/** What Bastion did about one of a domain's records in a connected Cloudflare zone. */
 export type DomainDns = {
     type: string;
     name: string;

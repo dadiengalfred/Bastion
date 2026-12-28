@@ -237,7 +237,7 @@ function eventTitle(event: AccessEvent): string {
 }
 
 function eventDetail(event: AccessEvent): string {
-    const by = event.by ?? 'ServerOS';
+    const by = event.by ?? 'Bastion';
     const key = event.fingerprint
         ? ` · ${shortFingerprint(event.fingerprint)}`
         : '';
@@ -370,12 +370,12 @@ onBeforeUnmount(() => clearInterval(poll));
                                 {
                                     title: $t('An owner or admin approves it'),
                                     detail: $t(
-                                        'Here, or from the email ServerOS sends them.',
+                                        'Here, or from the email Bastion sends them.',
                                     ),
                                 },
                                 {
                                     title: $t(
-                                        'ServerOS adds the key to :name',
+                                        'Bastion adds the key to :name',
                                         {
                                             name: machineName,
                                         },
@@ -417,7 +417,7 @@ onBeforeUnmount(() => clearInterval(poll));
                         </p>
                         <p class="truncate text-fg-muted">
                             <span class="text-fg-faint"># </span
-                            >{{ $t('paste that line into ServerOS') }}
+                            >{{ $t('paste that line into Bastion') }}
                         </p>
                         <p class="truncate text-fg-muted">
                             <span class="text-fg-faint"># </span
@@ -732,7 +732,7 @@ onBeforeUnmount(() => clearInterval(poll));
                         >
                             <span class="text-[13px]/5 text-fg-secondary">{{
                                 $t(
-                                    'Nobody has SSH access through ServerOS yet.',
+                                    'Nobody has SSH access through Bastion yet.',
                                 )
                             }}</span>
                             <span class="text-[12px]/4 text-fg-muted">{{
@@ -1026,14 +1026,14 @@ onBeforeUnmount(() => clearInterval(poll));
                         >
                         <span
                             class="text-[12px]/4 tracking-[-0.005em] text-fg-muted"
-                            >{{ $t('ServerOS can’t see them') }}</span
+                            >{{ $t('Bastion can’t see them') }}</span
                         >
                     </span>
                 </div>
                 <p class="text-[12px]/4 tracking-[-0.005em] text-fg-muted">
                     {{
                         $t(
-                            'People shows only keys ServerOS added. Keys that were already in authorized_keys on :name, or added there by hand, still work.',
+                            'People shows only keys Bastion added. Keys that were already in authorized_keys on :name, or added there by hand, still work.',
                             { name: machineName },
                         )
                     }}
@@ -1053,7 +1053,7 @@ onBeforeUnmount(() => clearInterval(poll));
                 </button>
                 <p class="text-[12px]/4 tracking-[-0.005em] text-fg-muted">
                     {{
-                        $t('Takes every key ServerOS added off :name.', {
+                        $t('Takes every key Bastion added off :name.', {
                             name: machineName,
                         })
                     }}
@@ -1097,7 +1097,7 @@ onBeforeUnmount(() => clearInterval(poll));
                     <DialogDescription class="text-[13px]/5 text-fg-tertiary">
                         {{
                             $t(
-                                'ServerOS takes off every key it added and drops requests that are waiting. Keys added by hand stay.',
+                                'Bastion takes off every key it added and drops requests that are waiting. Keys added by hand stay.',
                             )
                         }}
                     </DialogDescription>

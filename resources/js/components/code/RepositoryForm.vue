@@ -66,7 +66,7 @@ const placeholder = computed(() => {
 
     return options.value.length
         ? trans('Pick a repository')
-        : trans('No repositories shared with ServerOS');
+        : trans('No repositories shared with Bastion');
 });
 const dirty = computed(
     () =>

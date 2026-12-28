@@ -145,7 +145,7 @@ const focusRing =
                         {{
                             ' ' +
                             $t(
-                                'Checked from ServerOS, outside your machines, so it sees what your visitors see.',
+                                'Checked from Bastion, outside your machines, so it sees what your visitors see.',
                             ) +
                             ' '
                         }}

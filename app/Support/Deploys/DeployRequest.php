@@ -226,6 +226,12 @@ final class DeployRequest
     public static function freeAddressBase(Machine $machine): ?string
     {
         $ip = (string) $machine->ip_address;
+        foreach (explode(',', (string) config('serveros.apps_domains')) as $pair) {
+            [$address, $domain] = array_pad(explode('=', $pair, 2), 2, '');
+            if ($ip !== '' && trim($address) === $ip && trim($domain) !== '') {
+                return strtolower(trim($domain));
+            }
+        }
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false
             || IpUtils::checkIp($ip, ['100.64.0.0/10', '192.0.0.0/24', '198.18.0.0/15'])) {
             return null;
@@ -322,7 +328,7 @@ final class DeployRequest
             ? 'Choose None as the reverse proxy and point your tunnel or proxy at the app’s port, or free ports 80 and 443.'
             : 'Free ports 80 and 443, or update this machine’s daemon and choose None. It updates itself, or run “sudo serverosd update” on the server.';
 
-        throw ValidationException::withMessages(['proxy' => $who.'. ServerOS will not stop it. '.$next]);
+        throw ValidationException::withMessages(['proxy' => $who.'. Bastion will not stop it. '.$next]);
     }
 
     /**
@@ -459,12 +465,12 @@ final class DeployRequest
         // A newer daemon installs Docker itself, from the dashboard.
         if (DaemonJobQueue::canDeployBuild($machine)) {
             throw ValidationException::withMessages(['docker' => $rescanning
-                ? 'Docker isn’t showing on '.$machine->name.' yet, so ServerOS is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, install it here first.'
+                ? 'Docker isn’t showing on '.$machine->name.' yet, so Bastion is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, install it here first.'
                 : 'Docker isn’t installed on '.$machine->name.'. Install it here first (it takes a few minutes), then deploy again.']);
         }
 
         throw ValidationException::withMessages(['form' => $rescanning
-            ? 'Docker isn’t showing on '.$machine->name.' yet, so ServerOS is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, run `curl -fsSL https://get.docker.com | sh` on it as root first.'
+            ? 'Docker isn’t showing on '.$machine->name.' yet, so Bastion is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, run `curl -fsSL https://get.docker.com | sh` on it as root first.'
             : 'Docker isn’t installed on '.$machine->name.'. Run `curl -fsSL https://get.docker.com | sh` on it as root, then deploy again.']);
     }
 

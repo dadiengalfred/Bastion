@@ -105,13 +105,13 @@ function optionsFor(row: Row): FieldOption<Choice>[] {
             {
                 value: 'keep',
                 label: trans('Keep'),
-                hint: trans('Lines it already sent stay in ServerOS'),
+                hint: trans('Lines it already sent stay in Bastion'),
             },
             {
                 value: 'delete',
                 label: trans('Delete'),
                 hint: trans(
-                    'Lines matching a pattern can’t be picked out of what ServerOS has. Clear the machine’s logs to remove them.',
+                    'Lines matching a pattern can’t be picked out of what Bastion has. Clear the machine’s logs to remove them.',
                 ),
                 disabled: true,
             },
@@ -133,12 +133,12 @@ function optionsFor(row: Row): FieldOption<Choice>[] {
             label: trans('Keep'),
             hint:
                 stored === null
-                    ? trans('Lines it already sent stay in ServerOS')
+                    ? trans('Lines it already sent stay in Bastion')
                     : stored.lines
                       ? trans('Keep the :count lines it already sent', {
                             count: String(count),
                         })
-                      : trans('ServerOS has none of its lines'),
+                      : trans('Bastion has none of its lines'),
         },
         {
             value: 'delete',
@@ -297,7 +297,7 @@ const editable = computed(() => props.canManage && props.logSkip.available);
             :label="$t('Nothing stays yet')"
             :hint="
                 $t(
-                    'Lines and services you add here never leave the machine, so ServerOS doesn’t store, show or tail them.',
+                    'Lines and services you add here never leave the machine, so Bastion doesn’t store, show or tail them.',
                 )
             "
         />
@@ -420,7 +420,7 @@ const editable = computed(() => props.canManage && props.logSkip.available);
                 <DialogDescription>
                     {{
                         $t(
-                            'They’re gone from ServerOS for good. New lines from it already stay on :machine.',
+                            'They’re gone from Bastion for good. New lines from it already stay on :machine.',
                             { machine: machineName },
                         )
                     }}

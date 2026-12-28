@@ -14,7 +14,7 @@ use App\Support\Deploys\ServiceLabels;
 use App\Support\ScheduledTasks;
 
 /**
- * Everything ServerOS set up on a machine, as one portable file: the apps it
+ * Everything Bastion set up on a machine, as one portable file: the apps it
  * deployed (from their last deploy), what it can't set up again elsewhere and
  * why, and the machine's own settings. Setting values, file contents and
  * scheduled commands are never in it, since they can hold secrets.
@@ -53,7 +53,7 @@ final class MachineFile
     }
 
     /**
-     * Ports ServerOS opened on the machine's firewall and hasn't closed since,
+     * Ports Bastion opened on the machine's firewall and hasn't closed since,
      * like "8080/tcp", from the firewall changes it made.
      *
      * @return list<string>
@@ -77,7 +77,7 @@ final class MachineFile
     }
 
     /**
-     * Apps ServerOS deployed and still finds on the machine, by name, each
+     * Apps Bastion deployed and still finds on the machine, by name, each
      * with the inventory keys of its containers. Copies of another
      * machine's app aren't among them.
      *
@@ -258,9 +258,9 @@ final class MachineFile
                 'name' => ServiceLabels::display($machine, $service),
                 'kind' => (string) ($service['kind'] ?? 'other'),
                 'reason' => match (true) {
-                    ! $managed => 'ServerOS only watches it, so it doesn’t know how it was set up.',
-                    ($service['origin'] ?? null) !== 'created' => 'It was adopted: ServerOS didn’t set it up, so it can’t set it up again elsewhere.',
-                    default => 'ServerOS has no deploy of it to repeat.',
+                    ! $managed => 'Bastion only watches it, so it doesn’t know how it was set up.',
+                    ($service['origin'] ?? null) !== 'created' => 'It was adopted: Bastion didn’t set it up, so it can’t set it up again elsewhere.',
+                    default => 'Bastion has no deploy of it to repeat.',
                 },
             ];
         }
@@ -269,7 +269,7 @@ final class MachineFile
     }
 
     /**
-     * Scheduled tasks someone set up on the machine. ServerOS's own are left
+     * Scheduled tasks someone set up on the machine. Bastion's own are left
      * out, and so are the ones the OS or its packages put there: the
      * destination has its own of those.
      *

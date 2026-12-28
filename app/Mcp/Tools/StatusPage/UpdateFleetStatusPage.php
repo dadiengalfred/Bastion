@@ -188,7 +188,7 @@ final class UpdateFleetStatusPage extends Tool
         $data = $validator->validated();
 
         if ($data['enabled'] && ! $workspace->hasFleetStatusPage()) {
-            throw new ToolError((Edition::selfHosted() ? 'One status page for every machine needs a ServerOS license (Settings › License).' : 'One status page for every machine comes with Scale.').($page->enabled ? ' (This page is still switched on from before: set enabled to false to switch it off.)' : ''));
+            throw new ToolError((Edition::selfHosted() ? 'One status page for every machine needs the paid edition (Settings › License).' : 'One status page for every machine comes with Scale.').($page->enabled ? ' (This page is still switched on from before: set enabled to false to switch it off.)' : ''));
         }
 
         $before = $this->snapshot($page);
@@ -239,7 +239,7 @@ final class UpdateFleetStatusPage extends Tool
         if (! $page->enabled) {
             $notes[] = 'The page is switched off: visitors get “not found”. Set enabled to true to publish it.';
         } elseif (! $page->live()) {
-            $notes[] = Edition::selfHosted() ? 'The page is switched on but isn’t served: the fleet page needs a ServerOS license.' : 'The page is switched on but isn’t served: the fleet page needs Scale.';
+            $notes[] = Edition::selfHosted() ? 'The page is switched on but isn’t served: the fleet page needs the paid edition.' : 'The page is switched on but isn’t served: the fleet page needs Scale.';
         }
 
         return [

@@ -157,7 +157,7 @@ test('clearing services forgets what discovery found but keeps what people set u
         ->and(Activity::query()->where('action', 'machine.data_clear')->sole()->meta)->toBe(['services' => 2]);
 });
 
-test('a version of an app ServerOS deployed counts as set up, even without the managed label', function () {
+test('a version of an app Bastion deployed counts as set up, even without the managed label', function () {
     $workspace = Workspace::factory()->create();
     $machine = clearDataMachine($workspace);
     DaemonJob::query()->forceCreate([

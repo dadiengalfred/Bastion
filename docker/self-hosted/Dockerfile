@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# The ServerOS panel, for running on your own server (self-hosted). One
+# The Bastion panel, for running on your own server (self-hosted). One
 # image runs every part: the web server (FrankenPHP, which is Caddy with
 # PHP built in, so HTTPS certificates come on their own), the queue
 # worker, the scheduler and the gateway the daemons connect to. Which one

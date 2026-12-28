@@ -11,7 +11,7 @@ use Throwable;
  * Opens a backup sent to a destination: the recovery key on the first line
  * of stdin, then the .tar.enc file; the tar comes out on stdout. It needs no
  * database, so it works on a new install before anything is restored.
- * serveros-panel decrypt runs it.
+ * bastion decrypt runs it.
  */
 class PanelBackupDecrypt extends Command
 {

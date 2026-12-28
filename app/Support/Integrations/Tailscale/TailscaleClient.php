@@ -62,9 +62,9 @@ final class TailscaleClient extends ProviderClient
         $said = strtolower((string) $this->providerMessage($response));
 
         return match (true) {
-            $response->status() === 400 && str_contains($said, 'tag') => new IntegrationFailed($this->t('Tailscale won’t make a key with those tags. Add each tag to tagOwners in your tailnet’s access controls, or change the tags ServerOS uses.'), IntegrationFailed::PERMISSION, 400),
+            $response->status() === 400 && str_contains($said, 'tag') => new IntegrationFailed($this->t('Tailscale won’t make a key with those tags. Add each tag to tagOwners in your tailnet’s access controls, or change the tags Bastion uses.'), IntegrationFailed::PERMISSION, 400),
             $response->status() === 403 => new IntegrationFailed($this->oauth()
-                ? $this->t('Tailscale says this OAuth client isn’t allowed to do that. Give it the devices:core and auth_keys scopes, with the tags ServerOS uses.')
+                ? $this->t('Tailscale says this OAuth client isn’t allowed to do that. Give it the devices:core and auth_keys scopes, with the tags Bastion uses.')
                 : $this->t('Tailscale says this token isn’t allowed to do that. Make a new access token as an admin of the tailnet.'), IntegrationFailed::PERMISSION, 403),
             $response->status() === 404 && str_contains($said, 'tailnet') => new IntegrationFailed($this->t('Tailscale can’t find that tailnet. Use - for the token’s own tailnet, or the name in Settings › General.'), IntegrationFailed::NOT_FOUND, 404),
             default => null,
@@ -149,7 +149,7 @@ final class TailscaleClient extends ProviderClient
     {
         $text = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^A-Za-z0-9 -]+/', '-', $text)));
 
-        return mb_substr($text === '' ? 'ServerOS' : $text, 0, 50);
+        return mb_substr($text === '' ? 'Bastion' : $text, 0, 50);
     }
 
     /** @throws IntegrationFailed */

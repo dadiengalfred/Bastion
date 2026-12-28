@@ -34,7 +34,7 @@ final class DetectServices extends Tool
 
     public function description(): string
     {
-        return 'Looks at a public GitHub repository (a link like https://github.com/owner/app, a /tree/<branch> link, or owner/app) and says what it is and which ServerOS template deploys it, like pasting a link in the deploy dialog: detected, template (its slug, with its name, description and port), framework (Laravel, Next.js, Django…), type (Web app, API, Static site or App), the repo URL, branch and commit looked at (the latest on the default branch, or the branch in the link), and reasons. '
+        return 'Looks at a public GitHub repository (a link like https://github.com/owner/app, a /tree/<branch> link, or owner/app) and says what it is and which Bastion template deploys it, like pasting a link in the deploy dialog: detected, template (its slug, with its name, description and port), framework (Laravel, Next.js, Django…), type (Web app, API, Static site or App), the repo URL, branch and commit looked at (the latest on the default branch, or the branch in the link), and reasons. '
             .'It only reads the repository on GitHub; nothing is deployed. Private repositories aren’t supported. When nothing is detected, a template can still be picked by hand.';
     }
 

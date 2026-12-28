@@ -68,7 +68,7 @@ interface Target
     public function removeDomain(ServerlessApp $app, ServerlessDomain $domain): void;
 
     /**
-     * Takes away everything ServerOS made for the app. False when some of it
+     * Takes away everything Bastion made for the app. False when some of it
      * can only go later (a CloudFront distribution has to finish turning off
      * first): ask again then.
      *

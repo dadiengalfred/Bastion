@@ -9,7 +9,7 @@ use App\Support\Monitors\TelegramAlerts;
 use Illuminate\Support\Str;
 
 /**
- * Makes the workspace's bot answer: when its token is saved, ServerOS sets
+ * Makes the workspace's bot answer: when its token is saved, Bastion sets
  * the bot's webhook to this panel (setWebhook with a secret_token Telegram
  * sends back on every update) and lists its commands (setMyCommands). When
  * the token goes or changes, the old webhook is taken off.
@@ -21,7 +21,7 @@ final class TelegramWebhooks
         ['command' => 'machine', 'description' => 'How one machine is doing: /machine web-1'],
         ['command' => 'checknow', 'description' => 'Check a monitor now: /checknow api'],
         ['command' => 'mute', 'description' => 'Mute a monitor: /mute api 1h'],
-        ['command' => 'link', 'description' => 'Link your ServerOS account: /link CODE'],
+        ['command' => 'link', 'description' => 'Link your Bastion account: /link CODE'],
         ['command' => 'help', 'description' => 'What the bot can do'],
     ];
 

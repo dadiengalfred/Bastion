@@ -41,12 +41,12 @@ final class ChatCommands
     public static function help(): string
     {
         return implode("\n", [
-            'ServerOS answers here:',
+            'Bastion answers here:',
             '/status: machines, services and monitors that are down',
             '/machine <name>: how one machine is doing',
             '/checknow <monitor>: check a monitor now',
             '/mute <monitor> 1h: mute a monitor’s alerts (30m, 1h, 2h, 4h, 8h or 24h)',
-            '/link <code>: link your chat account to your ServerOS account (the code is in your profile in ServerOS)',
+            '/link <code>: link your chat account to your Bastion account (the code is in your profile in Bastion)',
             'The buttons on alerts and the commands that change something need a linked account whose role can manage machines.',
         ]);
     }
@@ -59,7 +59,7 @@ final class ChatCommands
     public static function refusal(Workspace $workspace, ?User $user): string
     {
         return $user === null
-            ? "Link your account first: open your profile in ServerOS ({$workspace->name}), make a code under Chat accounts, then send /link with it."
+            ? "Link your account first: open your profile in Bastion ({$workspace->name}), make a code under Chat accounts, then send /link with it."
             : "Your role in {$workspace->name} can’t do that. Ask an owner or admin.";
     }
 
@@ -153,7 +153,7 @@ final class ChatCommands
             return self::refusal($workspace, $user);
         }
         if ($monitor->paused) {
-            return "{$monitor->name} is paused, so it isn’t checked. Resume it in ServerOS first.";
+            return "{$monitor->name} is paused, so it isn’t checked. Resume it in Bastion first.";
         }
         if (! RateLimiter::attempt("chat-check:{$workspace->id}", 20, fn () => true)) {
             return 'That’s a lot of checks in a minute. Try again shortly.';
@@ -242,7 +242,7 @@ final class ChatCommands
         }
         $name = ServiceLabels::display($machine, $service) ?: $key;
         if (($service['details']['managed'] ?? null) !== 'true') {
-            return "ServerOS doesn’t control {$name} yet. Adopt it on its page in ServerOS first.";
+            return "Bastion doesn’t control {$name} yet. Adopt it on its page in Bastion first.";
         }
         if (($reason = $this->queue->unavailable($machine)) !== null) {
             return $reason;

@@ -88,7 +88,7 @@ final class ActivityLine
             'machine.traffic' => $set(($meta['enabled'] ?? null) === true ? 'started counting site traffic on' : 'stopped counting site traffic on'),
             'machine.traffic_timing' => $set($t('added response times to :site’s access log on', ['site' => (string) ($meta['site'] ?? '')]), null, 'warn'),
             'machine.traffic_logging' => ($meta['action'] ?? null) === 'remove'
-                ? $set($t('took ServerOS’s log out of :site’s config on', ['site' => (string) ($meta['site'] ?? '')]), null, 'warn')
+                ? $set($t('took Bastion’s log out of :site’s config on', ['site' => (string) ($meta['site'] ?? '')]), null, 'warn')
                 : $set($t('started logging :site on', ['site' => (string) ($meta['site'] ?? '')]), null, 'warn'),
             'machine.traffic_file' => ($meta['action'] ?? null) === 'remove'
                 ? $set($t('stopped counting the log file :name on', ['name' => (string) ($meta['name'] ?? '')]))
@@ -121,7 +121,7 @@ final class ActivityLine
             'machine.move_finish' => $set(($meta['mode'] ?? null) === 'machine' ? 'finished moving' : 'finished moving the apps of', isset($meta['to']) ? $t('to :name', ['name' => $meta['to']]) : null, 'good'),
             'machine.move_cancel' => $set('cancelled the move of', isset($meta['to']) ? $t('to :name', ['name' => $meta['to']]) : null),
             'machine.move_retry' => $set('tried the move of', isset($meta['to']) ? $t('to :name again', ['name' => $meta['to']]) : null),
-            'machine.readme_write' => $set('asked ServerOS to write the readme again for'),
+            'machine.readme_write' => $set('asked Bastion to write the readme again for'),
             'machine.server_create' => $set('made the server', trim(implode(' ', array_filter([
                 isset($meta['provider']) ? $t('at :provider', ['provider' => (string) $meta['provider']]) : null,
                 isset($meta['type'], $meta['location']) ? $t('(:type in :location)', ['type' => (string) $meta['type'], 'location' => (string) $meta['location']]) : null,
@@ -230,13 +230,13 @@ final class ActivityLine
             'workspace.theme_import' => $set('added the shared theme'),
             'workspace.log_storage_update' => $set(($meta['added'] ?? false) ? 'added a log database at' : 'changed the log database at', isset($meta['prune']) ? ($meta['prune'] ? 'to delete lines after the plan’s retention' : 'to keep lines until you delete them') : null),
             'workspace.log_storage_enable' => $set('started keeping logs in the database at', null, 'good'),
-            'workspace.log_storage_disable' => $set('stopped keeping logs in the database at', 'so new lines go to ServerOS again', 'warn'),
+            'workspace.log_storage_disable' => $set('stopped keeping logs in the database at', 'so new lines go to Bastion again', 'warn'),
             'workspace.log_storage_remove' => $set('removed the log database at', null, 'warn'),
-            'workspace.license_add' => $set('added the ServerOS Business license for', null, 'good'),
-            'workspace.license_remove' => $set('removed the ServerOS Business license for', null, 'warn'),
+            'workspace.license_add' => $set('added the paid-edition license for', null, 'good'),
+            'workspace.license_remove' => $set('removed the paid-edition license for', null, 'warn'),
             'workspace.delete' => $set('deleted the workspace', null, 'bad'),
-            'panel.update' => $set(isset($meta['run_at']) ? 'scheduled an update to ServerOS' : 'started updating ServerOS to', null),
-            'panel.update_cancelled' => $set('cancelled the update to ServerOS', null),
+            'panel.update' => $set(isset($meta['run_at']) ? 'scheduled an update to Bastion' : 'started updating Bastion to', null),
+            'panel.update_cancelled' => $set('cancelled the update to Bastion', null),
             'panel.backups' => $set('changed the backup schedule of'),
             'panel.backup_key_made' => $set('made a recovery key for the backups of', '(not used until it’s confirmed)'),
             'panel.backup_key' => $set($meta['replaced'] ?? false ? 'switched to a new recovery key for the backups of' : 'confirmed a recovery key for the backups of', null, $meta['replaced'] ?? false ? 'warn' : 'neutral'),
@@ -371,7 +371,7 @@ final class ActivityLine
             'sso.encryption_rotation_finish' => $set('retired the old encryption certificate of', null, 'warn'),
             'sso.identity_unlink' => $set('unlinked the SSO sign-in of', isset($meta['connection']) ? $t('from :name', ['name' => $meta['connection']]) : null, 'warn'),
             'sso.identities_reset' => $set('changed the identity provider or certificate behind', $t('so :count people with accounts of their own link again at their next sign-in', ['count' => (string) ($meta['count'] ?? 0)]), 'warn'),
-            'sso.identity_link' => $set('linked their ServerOS account to', 'after signing in to it', 'good'),
+            'sso.identity_link' => $set('linked their Bastion account to', 'after signing in to it', 'good'),
             'sso.account_reclaimed' => $set('took over an account that had never confirmed their email, by signing in to', null, 'warn'),
             'sso.logout_by_idp' => $set('was signed out by', 'after logging out there'),
             'sso.metadata_certificates_changed' => $set('has new signing certificates', 'from its metadata'),
@@ -458,7 +458,7 @@ final class ActivityLine
             'secret.token_mismatch' => $set('stopped a deploy of', $t(match (true) {
                 ($meta['reason'] ?? null) === 'wrap_route' => '(:settings from OpenBao at :host): its one-time token was made with sys/wrapping/wrap, which wraps whatever it is given, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.',
                 ($meta['reason'] ?? null) === 'other_path' && isset($meta['path']) => '(:settings from OpenBao at :host): its one-time token wasn’t made for :path, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.',
-                default => '(:settings from OpenBao at :host): its one-time token wasn’t made for the path ServerOS read, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.',
+                default => '(:settings from OpenBao at :host): its one-time token wasn’t made for the path Bastion read, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.',
             }, [...self::tokenWords($meta, $t), 'path' => (string) ($meta['path'] ?? '')]), 'bad'),
             'secret.read' => $set('sent one-time tokens for secrets to', implode(', ', array_filter([
                 trim($t(':settings from :secrets', [
@@ -495,7 +495,7 @@ final class ActivityLine
             'integration.check' => ($meta['ok'] ?? false) ? $set('checked', 'and it works again', 'good') : $set('checked', 'and it was turned down', 'bad'),
             'integration.disconnect' => $set('disconnected', isset($meta['provider']) ? $t('(:provider)', ['provider' => (string) $meta['provider']]) : null, 'warn'),
             'integration.routing' => $set('changed what goes to', isset($meta['provider']) ? $t('(:provider)', ['provider' => (string) $meta['provider']]) : null),
-            'integration.regions' => $set('changed the regions ServerOS looks in for', isset($meta['regions']) ? $t('to :regions', ['regions' => (string) $meta['regions']]) : null),
+            'integration.regions' => $set('changed the regions Bastion looks in for', isset($meta['regions']) ? $t('to :regions', ['regions' => (string) $meta['regions']]) : null),
             'integration.test' => ($meta['ok'] ?? false) ? $set('sent a test event to', null, 'good') : $set('sent a test event to', 'and it didn’t go through', 'bad'),
             'integration.retry' => $set('sent again what failed to go to'),
             'integration.storage_setup' => ($meta['ok'] ?? true)
@@ -865,7 +865,7 @@ final class ActivityLine
 
         $words = $line['leads']
             ? [$line['subject'], $line['verb']]
-            : [self::actor($a)['name'] ?? 'ServerOS', $line['verb'], $line['subject']];
+            : [self::actor($a)['name'] ?? 'Bastion', $line['verb'], $line['subject']];
         $words[] = $line['after'];
         $machine = $a->machine->name ?? $a->machine_name;
         if ($machine !== null && $line['subject'] !== $machine) {

@@ -96,20 +96,20 @@ final class SsoHttp
     public static function client(string $url): PendingRequest
     {
         $target = self::target($url);
-        $request = Http::timeout(10)->connectTimeout(5)->withoutRedirecting()->withUserAgent('ServerOS SSO')
+        $request = Http::timeout(10)->connectTimeout(5)->withoutRedirecting()->withUserAgent('Bastion SSO')
             ->withOptions([
                 // No proxy: it would skip the pinned, checked address.
                 'proxy' => ['no' => ['*']],
                 'progress' => function (int|float $expected, int|float $received): void {
                     if ($expected > self::MAX_BYTES || $received > self::MAX_BYTES) {
-                        throw new SsoException('The identity provider sent back more than ServerOS reads.', 'More than '.self::MAX_BYTES.' bytes.');
+                        throw new SsoException('The identity provider sent back more than Bastion reads.', 'More than '.self::MAX_BYTES.' bytes.');
                     }
                 },
             ])
             ->withResponseMiddleware(function (ResponseInterface $response): ResponseInterface {
                 $size = $response->getBody()->getSize();
                 if ($size !== null && $size > self::MAX_BYTES) {
-                    throw new SsoException('The identity provider sent back more than ServerOS reads.', 'More than '.self::MAX_BYTES.' bytes.');
+                    throw new SsoException('The identity provider sent back more than Bastion reads.', 'More than '.self::MAX_BYTES.' bytes.');
                 }
 
                 return $response;

@@ -80,7 +80,7 @@ test('without a Discord app on this panel the row keeps webhook alerts and says 
     $items = collect(app(WorkspaceIntegrations::class)->props($workspace, $workspace->owner)['integrations'])->keyBy('key');
     expect($items['discord']['connected'])->toBeTrue()
         ->and($items['discord']['action'])->toBe(['label' => 'Manage', 'alerts' => true])
-        ->and($items['discord']['note'])->toBe('Alerts go through a Discord webhook here. Buttons and commands need a Discord app set up on this ServerOS install.');
+        ->and($items['discord']['note'])->toBe('Alerts go through a Discord webhook here. Buttons and commands need a Discord app set up on this Bastion install.');
 
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/discord/install'))->assertNotFound();
     $this->postJson('/api/discord/interactions', ['type' => 1])->assertNotFound();
@@ -216,7 +216,7 @@ test('slash commands read for the alerts channel and linked members, and /link t
     // Another server's interactions don't reach this workspace.
     $stranger = dcCommand('status');
     $stranger['guild_id'] = '1299999999999999999';
-    expect(dcInteract($discord, $stranger)->json('data.content'))->toContain('isn’t connected to ServerOS');
+    expect(dcInteract($discord, $stranger)->json('data.content'))->toContain('isn’t connected to Bastion');
 });
 
 test('alerts post to the picked channel with buttons, the buttons check permissions, and the recovery edits the alert', function () {

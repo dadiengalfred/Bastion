@@ -25,7 +25,7 @@ final class RemoveBackupDestination extends Tool
 
     public function description(): string
     {
-        return 'Removes a backup destination, as the Backups page’s Remove does. Machines that sent their backups there stop backing up until they get another destination (update_backup_settings). Backups already in the bucket or on the machine are left there; for a machine, the key ServerOS used to send to it stops working. '
+        return 'Removes a backup destination, as the Backups page’s Remove does. Machines that sent their backups there stop backing up until they get another destination (update_backup_settings). Backups already in the bucket or on the machine are left there; for a machine, the key Bastion used to send to it stops working. '
             .'Can’t be undone: ask the person first, then pass confirm set to the destination’s name exactly.';
     }
 

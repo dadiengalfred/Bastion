@@ -7,7 +7,7 @@ use App\Support\Integrations\Chat\ChatAlert;
 
 /**
  * Adaptive Cards (adaptivecards.io, schema 1.4) wrapped the way a Teams
- * workflow webhook takes them. Their only action opens the page in ServerOS:
+ * workflow webhook takes them. Their only action opens the page in Bastion:
  * buttons that do something need a Bot Framework bot, which this isn't.
  */
 final class TeamsCards
@@ -43,14 +43,14 @@ final class TeamsCards
             array_map('strval', $alert->lines),
             $facts,
             $good ? 'Good' : 'Attention',
-            [[$alert->isDeployNotice() ? 'Open the deploy' : 'Open in ServerOS', $alert->url]],
+            [[$alert->isDeployNotice() ? 'Open the deploy' : 'Open in Bastion', $alert->url]],
         );
     }
 
     /** @return array<string, mixed> */
     public static function test(string $workspace, string $url): array
     {
-        return self::card('Test from ServerOS', ["Alerts and deploys for {$workspace} will arrive in this channel."], [], 'Default', [['Open in ServerOS', $url]]);
+        return self::card('Test from Bastion', ["Alerts and deploys for {$workspace} will arrive in this channel."], [], 'Default', [['Open in Bastion', $url]]);
     }
 
     /**

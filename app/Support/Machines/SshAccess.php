@@ -121,7 +121,7 @@ final class SshAccess
         }
 
         if (! in_array($access->login, MachineSshAccess::LOGINS, true)) {
-            throw new RuntimeException('ServerOS doesn’t manage keys for that login.');
+            throw new RuntimeException('Bastion doesn’t manage keys for that login.');
         }
 
         $job = $this->queue->queue($machine, $actor, self::KIND, [
@@ -147,13 +147,13 @@ final class SshAccess
         }
         $parsed = self::parseKey((string) strtok($key, "\r\n"));
         if ($parsed === null) {
-            throw new RuntimeException('That key isn’t one ServerOS can send.');
+            throw new RuntimeException('That key isn’t one Bastion can send.');
         }
 
         return "{$parsed['type']} {$parsed['body']}";
     }
 
-    /** What the machine said about an add or remove ServerOS sent. */
+    /** What the machine said about an add or remove Bastion sent. */
     public static function finished(DaemonJob $job): void
     {
         $access = MachineSshAccess::query()->where('job_id', $job->id)->first();
@@ -232,7 +232,7 @@ final class SshAccess
                 if ($job !== null && ! $job->isStale() && $job->isActive()) {
                     return;
                 }
-                $why = "{$access->machine->name} didn’t answer, so ServerOS stopped waiting.";
+                $why = "{$access->machine->name} didn’t answer, so Bastion stopped waiting.";
                 $access->forceFill($access->state === MachineSshAccess::ADDING
                     ? ['state' => MachineSshAccess::FAILED, 'error' => $why]
                     : ['state' => MachineSshAccess::ACTIVE, 'error' => 'Couldn’t take the key off: '.$why])->save();

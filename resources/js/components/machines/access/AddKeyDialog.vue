@@ -83,10 +83,10 @@ function submit(): void {
                             {{
                                 asking
                                     ? $t(
-                                          'An owner or admin approves it, then ServerOS adds your key.',
+                                          'An owner or admin approves it, then Bastion adds your key.',
                                       )
                                     : $t(
-                                          'ServerOS puts it on :name straight away.',
+                                          'Bastion puts it on :name straight away.',
                                           { name: machineName },
                                       )
                             }}
@@ -136,7 +136,7 @@ function submit(): void {
                                 }}</span>
                                 <span class="text-[12px]/4 text-fg-muted">{{
                                     $t(
-                                        'The login ServerOS looks after on :name',
+                                        'The login Bastion looks after on :name',
                                         {
                                             name: machineName,
                                         },

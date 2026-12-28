@@ -109,7 +109,7 @@ class SecurityDiscord
                     ."\n\nConnected machines are checked for this automatically, and you’ll get an email if an update on yours fixes it.",
                 'color' => self::COLOURS[$v->exploited ? 'critical' : $v->severity] ?? self::COLOURS['unknown'],
                 'fields' => $fields,
-                'footer' => ['text' => 'ServerOS security feed'],
+                'footer' => ['text' => 'Bastion security feed'],
                 'timestamp' => ($v->exploited_since ?? $v->published_at)?->toIso8601String(),
             ])],
         ];

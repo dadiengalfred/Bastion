@@ -119,7 +119,7 @@ test('an agent step runs in its container with the prompt, the repo and a read-o
         ->and($spec['env']['SERVEROS_AGENT_HANDOFF'])->toBe('1')
         ->and($spec['env']['SERVEROS_AGENT_RUN'])->toBe("Fix builds, run #{$run->id}")
         ->and($spec['env']['SERVEROS_AGENT_PROMPT'])->toStartWith('Fix the failing build of shop.')
-        ->and($spec['env']['SERVEROS_AGENT_PROMPT'])->toContain('ServerOS pushes a branch and opens a pull request');
+        ->and($spec['env']['SERVEROS_AGENT_PROMPT'])->toContain('Bastion pushes a branch and opens a pull request');
 
     Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/access_tokens')
         && $r['permissions'] === ['contents' => 'read', 'metadata' => 'read']
@@ -148,7 +148,7 @@ function agentChangeLog(array $files, string $base): array
     ];
 }
 
-test('ServerOS opens the agent’s pull request itself, so no token that can write ever goes to the machine', function () {
+test('Bastion opens the agent’s pull request itself, so no token that can write ever goes to the machine', function () {
     [$workspace, $machine] = agentWorkspace();
     $base = str_repeat('a', 40);
     Http::swap(new Factory);
@@ -206,7 +206,7 @@ test('without the GitHub App on the repository, the agent pushes with the contai
         ->and($env['SERVEROS_AGENT_PR_BRANCH'])->toStartWith('serveros/agent-');
 });
 
-test('the agent’s summary can’t pass itself off as the change ServerOS sends back', function () {
+test('the agent’s summary can’t pass itself off as the change Bastion sends back', function () {
     expect(substr_count(AgentSpec::script(), "head -c 6000 \"\$ctl/out.txt\" | grep -v '^::serveros-' | head -n 200"))->toBe(2);
 });
 
@@ -221,7 +221,7 @@ test('a change that comes back damaged, or touches .git, opens no pull request',
 
     $run = WorkflowRun::query()->sole();
     expect($run->state)->toBe('failed')
-        ->and($run->steps['fix']['message'])->toContain('in a form ServerOS can’t read');
+        ->and($run->steps['fix']['message'])->toContain('in a form Bastion can’t read');
     Http::assertNotSent(fn (Request $r) => str_contains($r->url(), '/pulls') || str_contains($r->url(), '/git/'));
 
     $broken = agentChangeLog([['path' => 'a.txt', 'mode' => '100644', 'content' => base64_encode('x')]], str_repeat('a', 40));

@@ -27,7 +27,7 @@ final class ClearMachineData extends Tool
 
     public function description(): string
     {
-        return 'Deletes what a machine has sent ServerOS, while it stays connected: logs (its stored log lines and their counts), metrics (its CPU, memory, disk and per-service usage history) and services (services discovery found that nobody adopted or deployed, with its ports, scheduled tasks and firewall rules; ServerOS finds what’s running again on the next scan, which is asked for straight away). '
+        return 'Deletes what a machine has sent Bastion, while it stays connected: logs (its stored log lines and their counts), metrics (its CPU, memory, disk and per-service usage history) and services (services discovery found that nobody adopted or deployed, with its ports, scheduled tasks and firewall rules; Bastion finds what’s running again on the next scan, which is asked for straight away). '
             .'Kept: the connection, settings, adopted and deployed services, deploy history, backups, monitors, status pages, service groups and the names and icons given to services. Big clears run in the background. '
             .'Can’t be undone: ask the person first, then pass confirm set to the machine’s name exactly. With confirm empty ("") it changes nothing and says how much of each kind there is, to tell the person.';
     }
@@ -83,7 +83,7 @@ final class ClearMachineData extends Tool
             ($result['queued'] ? 'clearing' : 'cleared') => $result['counts'],
             'note' => ($result['queued'] ? 'Clearing in the background; it takes a few minutes for millions of lines.' : 'Cleared.')
                 .' The machine stays connected.'
-                .(in_array(MachineDataEraser::SERVICES, $kinds, true) ? ' ServerOS will find what’s running again on the next scan.' : ''),
+                .(in_array(MachineDataEraser::SERVICES, $kinds, true) ? ' Bastion will find what’s running again on the next scan.' : ''),
         ];
     }
 }

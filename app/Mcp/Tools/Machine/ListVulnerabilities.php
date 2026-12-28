@@ -28,7 +28,7 @@ final class ListVulnerabilities extends Tool
 
     public function description(): string
     {
-        return 'Lists known vulnerabilities (CVEs) on the workspace’s machines that an OS update already waiting on them fixes. ServerOS checks every connected machine’s waiting updates against Ubuntu, Debian, AlmaLinux and Rocky’s security trackers (through OSV), CISA’s Known Exploited Vulnerabilities list, NVD and EPSS around the clock, after each updates check and at least twice a day. '
+        return 'Lists known vulnerabilities (CVEs) on the workspace’s machines that an OS update already waiting on them fixes. Bastion checks every connected machine’s waiting updates against Ubuntu, Debian, AlmaLinux and Rocky’s security trackers (through OSV), CISA’s Known Exploited Vulnerabilities list, NVD and EPSS around the clock, after each updates check and at least twice a day. '
             .'One entry per CVE, worst first (being exploited, then by severity): its title, severity (critical, high, medium, low or unknown) and CVSS score, EPSS (the chance it’s exploited in the next 30 days, 0 to 1), whether it’s exploited (and since when), the distro advisories, a link, and each machine it’s on with the package (source package, and the installed packages it covers), the version installed and the waiting version that fixes it. Installing updates (install_updates, or a package rollout) fixes them; the next check marks them resolved. '
             .'Filter with machine (id or name), severity (this or worse), exploited (only ones being exploited), cve (one CVE id) and status (open, the default; resolved; or all). Also a summary. Up to limit CVEs (default 50) from offset.';
     }

@@ -29,7 +29,7 @@ function checkAgain(): void {
         :title="$t('Check the server')"
         :description="
             $t(
-                'What ServerOS needs from this server. Anything in red has to be fixed first; the rest is advice.',
+                'What Bastion needs from this server. Anything in red has to be fixed first; the rest is advice.',
             )
         "
     />

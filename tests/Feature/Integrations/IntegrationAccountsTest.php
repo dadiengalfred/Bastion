@@ -150,7 +150,7 @@ test('the Integrations page shows Hetzner as connectable, then as a real account
             ->where('integration.label', 'Acme prod')
             ->where('integration.providerName', 'Hetzner Cloud')
             ->where('usage.0', 'web-1 is linked to its server here.')
-            ->where('dependents.0', '1 machine loses resizing, restarts and snapshots from ServerOS.')
+            ->where('dependents.0', '1 machine loses resizing, restarts and snapshots from Bastion.')
             ->missing('servers'));
 });
 

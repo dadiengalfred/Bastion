@@ -140,7 +140,7 @@ final class CloudServers
 
     /**
      * Called when a machine's daemon says hello for the first time: a server
-     * made from ServerOS becomes that machine, and so does an imported one.
+     * made from Bastion becomes that machine, and so does an imported one.
      */
     public function claim(DaemonEnrolment $enrolment, Machine $machine): void
     {

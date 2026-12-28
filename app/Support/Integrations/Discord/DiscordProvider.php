@@ -50,7 +50,7 @@ final class DiscordProvider extends Provider implements HasAccountPage
 
     public function unavailableNote(): string
     {
-        return self::t('Alerts go through a Discord webhook here. Buttons and commands need a Discord app set up on this ServerOS install.');
+        return self::t('Alerts go through a Discord webhook here. Buttons and commands need a Discord app set up on this Bastion install.');
     }
 
     public function connectPath(): ?string

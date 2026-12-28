@@ -37,15 +37,15 @@ class WorkspaceInvitationSent extends Notification
 
         $role = $this->invitation->role;
         $mail = (new MailMessage)
-            ->subject("Join {$workspace->name} on ServerOS")
-            ->line("{$inviter} invited you to the {$workspace->name} workspace on ServerOS as a {$role->label()}.")
+            ->subject("Join {$workspace->name} on Bastion")
+            ->line("{$inviter} invited you to the {$workspace->name} workspace on Bastion as a {$role->label()}.")
             ->action('Accept invitation', $this->acceptUrl())
             ->line('This invitation expires in '.WorkspaceInvitation::EXPIRES_AFTER_DAYS.' days. If you weren’t expecting it, you can ignore this email.');
 
         return BrandMail::apply($mail, [
             'image' => 'invite',
             'heading' => "Join {$workspace->name}",
-            'paragraphs' => ["{$inviter} invited you to the {$workspace->name} workspace on ServerOS as ".match ($role) {
+            'paragraphs' => ["{$inviter} invited you to the {$workspace->name} workspace on Bastion as ".match ($role) {
                 WorkspaceRole::Owner => 'an Owner, with full access, billing included.',
                 WorkspaceRole::Admin => 'an Admin, with access to everything but billing.',
                 WorkspaceRole::Member => 'a Member, so you can work with its machines and services.',

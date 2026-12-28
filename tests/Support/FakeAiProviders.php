@@ -116,7 +116,7 @@ final class FakeAiProviders
                 'usage' => ['input_tokens' => 200, 'output_tokens' => 60, 'total_tokens' => 260],
             ]),
             'openrouter GET /api/v1/key' => Http::response(['data' => [
-                'label' => 'ServerOS panel', 'limit' => 25, 'limit_reset' => 'monthly', 'limit_remaining' => 18.5,
+                'label' => 'Bastion panel', 'limit' => 25, 'limit_reset' => 'monthly', 'limit_remaining' => 18.5,
                 'usage' => 6.5, 'usage_daily' => 0.5, 'usage_weekly' => 2, 'usage_monthly' => 6.5, 'is_free_tier' => false,
             ]]),
             'openrouter GET /api/v1/models' => Http::response(['data' => [
@@ -148,7 +148,7 @@ final class FakeAiProviders
     {
         $asked = json_encode($body) ?: '';
 
-        return str_contains($asked, 'readme') || str_contains($asked, 'JSON') ? '{"title":"ok"}' : 'Hello ServerOS, this is the model.';
+        return str_contains($asked, 'readme') || str_contains($asked, 'JSON') ? '{"title":"ok"}' : 'Hello Bastion, this is the model.';
     }
 
     /**

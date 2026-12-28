@@ -55,7 +55,7 @@ test('only people who manage machines can scan, and only daemons that know how',
     [$old, , $oldUrl] = diskMachine('v0.1.1-pre.18');
     $this->actingAs($old->owner)->postJson("{$oldUrl}/disk-usage")
         ->assertConflict()
-        ->assertJsonFragment(['error' => 'Its ServerOS daemon is too old to say what’s using the disk. Update it from the machine’s page first.']);
+        ->assertJsonFragment(['error' => 'Its Bastion daemon is too old to say what’s using the disk. Update it from the machine’s page first.']);
     expect(DaemonJob::query()->count())->toBe(0);
 });
 

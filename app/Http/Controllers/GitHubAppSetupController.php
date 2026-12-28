@@ -71,7 +71,7 @@ class GitHubAppSetupController extends Controller
             'manifest' => self::manifest(),
             'webhooks' => self::reachable(),
             'state' => $state,
-            'defaultName' => Str::limit('ServerOS '.$host, 34, ''),
+            'defaultName' => Str::limit('Bastion '.$host, 34, ''),
             'webhookSecret' => Str::random(40),
         ]);
     }
@@ -170,7 +170,7 @@ class GitHubAppSetupController extends Controller
             Cache::forget("github:bot-id:{$stored->slug}");
             Activity::record($workspace, 'github.app_removed', $stored->slug);
         }
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Removed the GitHub App from ServerOS. To delete it on GitHub too, open the app’s settings there.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Removed the GitHub App from Bastion. To delete it on GitHub too, open the app’s settings there.']);
 
         return to_route('workspace.github.app', ['workspace' => $workspace->slug]);
     }

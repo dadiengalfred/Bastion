@@ -7,7 +7,7 @@ import { onWorkspace } from '@/lib/workspaceRoute';
 import { home } from '@/routes/workspace';
 import agentsRoutes from '@/routes/workspace/agents';
 
-// ServerOS has two sides that work like two products: managing servers,
+// Bastion has two sides that work like two products: managing servers,
 // and agents. Both sidebars carry this switch in the same place, so going
 // between them feels like turning a page, not leaving.
 const page = usePage<{
@@ -37,7 +37,7 @@ const sides = computed(() => [
     <nav
         v-if="page.props.agentsPreview"
         class="grid grid-cols-2 gap-0.5 rounded-[10px] bg-(--ds-hover) p-[3px]"
-        :aria-label="$t('ServerOS')"
+        :aria-label="$t('Bastion')"
     >
         <Link
             v-for="side in sides"

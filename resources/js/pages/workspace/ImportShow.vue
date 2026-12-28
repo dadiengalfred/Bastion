@@ -464,7 +464,7 @@ function discard(): void {
                               'Opening an export takes a few seconds. This page updates when it’s done.',
                           )
                         : $t(
-                              'ServerOS asks :platform for each project and service. This page updates when it’s done.',
+                              'Bastion asks :platform for each project and service. This page updates when it’s done.',
                               { platform: platformName },
                           )
                 }}
@@ -478,7 +478,7 @@ function discard(): void {
         >
             <div class="flex flex-col gap-1">
                 <p class="text-[15px]/6 font-medium text-fg-primary">
-                    {{ $t('ServerOS couldn’t read it') }}
+                    {{ $t('Bastion couldn’t read it') }}
                 </p>
                 <p class="max-w-prose text-[13px]/5 text-fg-secondary">
                     {{ summary.error }}
@@ -816,7 +816,7 @@ function discard(): void {
                     >
                         {{
                             $t(
-                                'Each moved database’s copy on ServerOS is emptied and filled with :platform’s data. Anything written to those copies on ServerOS is lost. A database whose apps have a domain on ServerOS is skipped. The rows are then checked against the dump, as it was when it was taken, not against :platform’s live database: :platform keeps taking writes, so copy again right before switching domains.',
+                                'Each moved database’s copy on Bastion is emptied and filled with :platform’s data. Anything written to those copies on Bastion is lost. A database whose apps have a domain on Bastion is skipped. The rows are then checked against the dump, as it was when it was taken, not against :platform’s live database: :platform keeps taking writes, so copy again right before switching domains.',
                                 { platform: platformName },
                             )
                         }}
@@ -854,11 +854,11 @@ function discard(): void {
                         {{
                             canCopyData
                                 ? $t(
-                                      'ServerOS makes the projects and deploys each ready service next to :platform, with its env but not its domains. :platform keeps serving, and nothing in :platform changes. Databases start empty: copy their data once they’ve moved.',
+                                      'Bastion makes the projects and deploys each ready service next to :platform, with its env but not its domains. :platform keeps serving, and nothing in :platform changes. Databases start empty: copy their data once they’ve moved.',
                                       { platform: platformName },
                                   )
                                 : $t(
-                                      'ServerOS makes the projects and deploys each ready service next to :platform, with its env but not its domains. :platform keeps serving, and nothing in :platform changes. Databases start empty: their data moves in a later step.',
+                                      'Bastion makes the projects and deploys each ready service next to :platform, with its env but not its domains. :platform keeps serving, and nothing in :platform changes. Databases start empty: their data moves in a later step.',
                                       { platform: platformName },
                                   )
                         }}
@@ -900,7 +900,7 @@ function discard(): void {
                     >
                         {{
                             $t(
-                                'ServerOS forgets what it read from :platform. :platform and your apps stay as they are.',
+                                'Bastion forgets what it read from :platform. :platform and your apps stay as they are.',
                                 { platform: platformName },
                             )
                         }}

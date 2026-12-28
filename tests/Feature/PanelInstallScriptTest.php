@@ -5,7 +5,7 @@ test('the panel installer is served at a short address', function () {
 
     expect($script)->toBe(file_get_contents(base_path('docker/self-hosted/install.sh')))
         ->toStartWith("#!/usr/bin/env bash\n")
-        ->toContain('curl -fsSL https://serveros.com/panel.sh | sudo bash');
+        ->toContain('curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash');
 });
 
 test('the panel installer asks for what it was not given, even when piped', function () {

@@ -99,7 +99,7 @@ final class ListStatusPages extends Tool
                     'available' => $workspace->hasFleetStatusPage(),
                     'note' => $workspace->hasFleetStatusPage()
                         ? 'No fleet page yet: update_fleet_status_page makes one.'
-                        : (Edition::selfHosted() ? 'One status page for every machine needs a ServerOS license (Settings › License).' : 'One status page for every machine comes with Scale.'),
+                        : (Edition::selfHosted() ? 'One status page for every machine needs the paid edition (Settings › License).' : 'One status page for every machine comes with Scale.'),
                     'settingsUrl' => $context->url('/settings/status-page'),
                 ]
                 : [

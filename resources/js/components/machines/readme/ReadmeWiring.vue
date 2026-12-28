@@ -192,7 +192,7 @@ watch(
                 <p v-if="empty" class="text-[12px]/[18px] text-fg-muted">
                     {{
                         $t(
-                            'Nothing here takes web traffic that ServerOS can see.',
+                            'Nothing here takes web traffic that Bastion can see.',
                         )
                     }}
                 </p>

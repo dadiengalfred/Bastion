@@ -7,7 +7,7 @@ use App\Support\Mcp\McpAnalytics;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * serveros.com/mcp: installs ServerOS on someone's own server (or their
+ * serveros.com/mcp: installs Bastion on someone's own server (or their
  * computer, to try it) through their AI app, with no account. It never runs
  * anything itself: it asks the questions, writes the exact commands for the
  * AI app to run, and checks the results from the internet.
@@ -18,7 +18,7 @@ final class InstallMcpServer
 
     public const ANALYTICS_NAME = 'serveros-install';
 
-    public const TITLE = 'ServerOS';
+    public const TITLE = 'Bastion';
 
     /** Network checks (DNS, ports, the finished panel) per address, a minute. */
     private const NETWORK_CHECKS_PER_MINUTE = 20;
@@ -45,7 +45,7 @@ final class InstallMcpServer
     public static function instructions(): string
     {
         return <<<'TEXT'
-            ServerOS is an open source panel for the servers people already rent: deploys from Git, backups, monitors, logs and updates, with an AI that finds what broke. This MCP server installs it, on the person's own Linux server (over their SSH) or on their computer to try it. It doesn't run anything itself: you run the commands with your own shell, and it tells you exactly what to run and checks the results from the internet.
+            Bastion is an open source panel for the servers people already rent: deploys from Git, backups, monitors, logs and updates, with an AI that finds what broke. This MCP server installs it, on the person's own Linux server (over their SSH) or on their computer to try it. It doesn't run anything itself: you run the commands with your own shell, and it tells you exactly what to run and checks the results from the internet.
 
             How to install:
             1. Call plan_install with whatever the person already told you (none of it is required). It returns the questions still open. Ask them all at once if your app can show questions with choices (use the options it gives), then call plan_install again with every answer so far, until it says ready.
@@ -53,7 +53,7 @@ final class InstallMcpServer
             3. Before the install command itself, show it to the person and wait for a yes. The checks before it change nothing.
             4. Never ask for, accept or pass on passwords, private keys or tokens. Use the person's existing SSH access. When something needs a secret (a sudo password, a Cloudflare Tunnel token), give them the command to run themselves in their own terminal.
             5. The install takes a few minutes: run it with a long timeout. When it's done, give the person the panel's address and the setup code from its last lines.
-            If someone only asks what ServerOS is or what it needs, answer from get_release and plan_install without installing anything.
+            If someone only asks what Bastion is or what it needs, answer from get_release and plan_install without installing anything.
             TEXT;
     }
 
@@ -85,7 +85,7 @@ final class InstallMcpServer
             [
                 'name' => 'check_server',
                 'title' => 'Check the server',
-                'description' => 'Reads what the check command from plan_install printed (install.sh --check: system, CPUs, memory, disk, Docker, ports, public address) and says whether ServerOS can be installed there, what to fix first, and the server’s public address for the DNS records.',
+                'description' => 'Reads what the check command from plan_install printed (install.sh --check: system, CPUs, memory, disk, Docker, ports, public address) and says whether Bastion can be installed there, what to fix first, and the server’s public address for the DNS records.',
                 'inputSchema' => [
                     'type' => 'object',
                     'properties' => [
@@ -119,7 +119,7 @@ final class InstallMcpServer
                     'type' => 'object',
                     'properties' => [
                         'host' => ['type' => 'string', 'description' => 'The server’s public address or domain.'],
-                        'installed' => ['type' => 'boolean', 'description' => 'True once ServerOS is running there, so something should answer.'],
+                        'installed' => ['type' => 'boolean', 'description' => 'True once Bastion is running there, so something should answer.'],
                     ],
                     'required' => ['host'],
                 ],
@@ -141,7 +141,7 @@ final class InstallMcpServer
             [
                 'name' => 'get_release',
                 'title' => 'The latest release',
-                'description' => 'The newest ServerOS release on GitHub: its version, date, notes, and where the source and the install script are.',
+                'description' => 'The newest Bastion release on GitHub: its version, date, notes, and where the source and the install script are.',
                 'inputSchema' => ['type' => 'object', 'properties' => new \stdClass],
                 'annotations' => $network,
             ],
@@ -153,8 +153,8 @@ final class InstallMcpServer
     {
         return [[
             'name' => 'install',
-            'title' => 'Install ServerOS',
-            'description' => 'Install ServerOS on your own server, or on this computer to try it.',
+            'title' => 'Install Bastion',
+            'description' => 'Install Bastion on your own server, or on this computer to try it.',
             'arguments' => [
                 ['name' => 'where', 'description' => 'Optional: an SSH target (root@203.0.113.10), "this computer", or "local".', 'required' => false],
             ],
@@ -217,12 +217,12 @@ final class InstallMcpServer
         $where = is_string($params['arguments']['where'] ?? null) ? mb_substr(trim($params['arguments']['where']), 0, 200) : '';
 
         return McpServer::result($id, [
-            'description' => 'Install ServerOS',
+            'description' => 'Install Bastion',
             'messages' => [[
                 'role' => 'user',
                 'content' => [
                     'type' => 'text',
-                    'text' => 'Install ServerOS for me'.($where !== '' ? " ({$where})" : '').'. Use the serveros MCP server: start with plan_install, ask me what it needs, check everything before you install, and show me the install command before you run it.',
+                    'text' => 'Install Bastion for me'.($where !== '' ? " ({$where})" : '').'. Use the serveros MCP server: start with plan_install, ask me what it needs, check everything before you install, and show me the install command before you run it.',
                 ],
             ]],
         ]);

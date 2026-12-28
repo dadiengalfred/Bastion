@@ -281,7 +281,7 @@ const dot: Record<string, string> = {
                                   'Ran in a fresh container that could reach only the hosts it was allowed.',
                               )
                             : $t(
-                                  'Ran in the shared Coding agent container. Update the ServerOS daemon on the machine to give each run a fresh container.',
+                                  'Ran in the shared Coding agent container. Update the Bastion daemon on the machine to give each run a fresh container.',
                               )
                     }}</span>
                     <span

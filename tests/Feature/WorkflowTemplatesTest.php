@@ -173,7 +173,7 @@ test('alerts can only email so many people outside the workspace a day', functio
 test('alert emails say which workspace sent them', function () {
     $mail = (new WorkflowMessage('Verify your payout', 'Click [here](https://evil.test)', 'Stripe Billing', 'o@example.com', true, 'https://serveros.test/'))->toMail(new AnonymousNotifiable);
 
-    expect(implode("\n", $mail->introLines))->toContain('Sent by the workspace “Stripe Billing” with a [ServerOS](https://serveros.test/) workflow. ServerOS didn’t write this message.');
+    expect(implode("\n", $mail->introLines))->toContain('Sent by the workspace “Stripe Billing” with a [Bastion](https://serveros.test/) workflow. Bastion didn’t write this message.');
 });
 
 test('backing up every server skips the ones that are offline', function () {

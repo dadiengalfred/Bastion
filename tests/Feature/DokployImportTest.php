@@ -43,7 +43,7 @@ function dokployFixture(): string
 
 /**
  * Dokploy's API for the same Shop project the export fixture holds, trimmed
- * to the fields ServerOS reads.
+ * to the fields Bastion reads.
  */
 /** @param  array<string, string>  $env  an app's env, by its id, in place of the fixture's */
 function fakeDokployApi(string $base = 'https://dokploy.example.com', array $env = []): void
@@ -128,7 +128,7 @@ test('a Dokploy export opens with its passphrase and is turned down without it',
         ->toThrow(ImportFailed::class, 'That Dokploy export is damaged. Export the project again.');
     $broken['formatVersion'] = 2;
     expect(fn () => DokployBundle::open((string) json_encode($broken), 'correct horse battery'))
-        ->toThrow(ImportFailed::class, 'That export comes from a newer Dokploy than ServerOS can read yet.');
+        ->toThrow(ImportFailed::class, 'That export comes from a newer Dokploy than Bastion can read yet.');
 });
 
 test('an export file is read in the background into a preview of every service, without showing its secrets', function () {
@@ -175,7 +175,7 @@ test('an export file is read in the background into a preview of every service, 
         'from' => 'acme/storefront @ main', 'target' => 'storefront', 'state' => 'input', 'domains' => ['shop.example.com'],
     ])
         ->and(array_column($rows['application:app_store']['notes'], 'text'))->toBe([
-            'Connect GitHub for acme so ServerOS can build it.',
+            'Connect GitHub for acme so Bastion can build it.',
             'Builds with Railpack instead of Nixpacks.',
             'Its bind mount of /srv/shop/uploads at /app/public/uploads doesn’t come along, so it starts without those files.',
             'Its file at /app/public/robots.txt doesn’t come along. Add it again after it moves.',
@@ -186,12 +186,12 @@ test('an export file is read in the background into a preview of every service, 
         ->and($rows['application:app_www'])->toMatchArray(['state' => 'ready', 'from' => 'nginx:1.27-alpine', 'target' => 'www'])
         ->and(array_column($rows['application:app_www']['notes'], 'text'))->toBe([
             'Runs as one container instead of 2 replicas.',
-            'Its open port 8080 isn’t opened on ServerOS. Apps in the project still reach it.',
+            'Its open port 8080 isn’t opened on Bastion. Apps in the project still reach it.',
             'Set up its redirects and basic auth again after it moves.',
         ])
         ->and($rows['compose:cmp_stats'])->toMatchArray(['type' => 'Compose', 'state' => 'ready', 'from' => 'Compose file in Dokploy', 'domains' => ['stats.example.com']])
         ->and($rows['postgres:pg_shop'])->toMatchArray(['type' => 'PostgreSQL', 'from' => 'postgres:16', 'target' => 'shop-db', 'state' => 'ready'])
-        ->and(array_column($rows['postgres:pg_shop']['notes'], 'text'))->toBe(['Its open port 5432 isn’t opened on ServerOS. Apps in the project still reach it.'])
+        ->and(array_column($rows['postgres:pg_shop']['notes'], 'text'))->toBe(['Its open port 5432 isn’t opened on Bastion. Apps in the project still reach it.'])
         ->and($rows['redis:rd_cache'])->toMatchArray(['type' => 'Redis', 'target' => 'cache', 'state' => 'ready'])
         // Two Storefronts: the second one gets a number.
         ->and($rows['application:app_store_stg'])->toMatchArray(['environment' => 'staging', 'target' => 'storefront-2', 'state' => 'input']);
@@ -259,12 +259,12 @@ test('Dokploy is read through its API, service by service, and the key isn’t k
 
     $rows = collect((new DokployPreview($import->snapshot, $workspace, $machine))->build()['rows'])->keyBy('key');
     expect($rows['application:app_store'])->toMatchArray(['state' => 'input', 'from' => 'acme/storefront @ main'])
-        ->and($rows['application:app_store']['notes'][0])->toBe(['tone' => 'input', 'text' => 'Connect GitHub for acme so ServerOS can build it.'])
+        ->and($rows['application:app_store']['notes'][0])->toBe(['tone' => 'input', 'text' => 'Connect GitHub for acme so Bastion can build it.'])
         ->and($rows['application:app_far'])->toMatchArray(['state' => 'input', 'server' => 'eu-worker'])
-        ->and($rows['application:app_far']['notes'][0]['text'])->toBe('Runs on the Dokploy server eu-worker. Join it to ServerOS first.')
+        ->and($rows['application:app_far']['notes'][0]['text'])->toBe('Runs on the Dokploy server eu-worker. Join it to Bastion first.')
         ->and($rows['postgres:pg_shop'])->toMatchArray(['state' => 'ready', 'target' => 'shop-db']);
 
-    // Once GitHub is connected for that owner and the server joins ServerOS, both can move.
+    // Once GitHub is connected for that owner and the server joins Bastion, both can move.
     GitHubInstallation::query()->forceCreate(['workspace_id' => $workspace->id, 'installation_id' => 1, 'account_login' => 'Acme', 'account_type' => 'Organization']);
     Machine::factory()->for($workspace)->create(['name' => 'eu-1', 'ip_address' => '198.51.100.7']);
     $rows = collect((new DokployPreview($import->snapshot, $workspace, $machine))->build()['rows'])->keyBy('key');
@@ -272,7 +272,7 @@ test('Dokploy is read through its API, service by service, and the key isn’t k
         ->and($rows['application:app_far'])->toMatchArray(['state' => 'ready', 'server' => 'eu-1']);
 });
 
-test('a key Dokploy turns down, or an address ServerOS won’t call, fails the import with the field to fix', function () {
+test('a key Dokploy turns down, or an address Bastion won’t call, fails the import with the field to fix', function () {
     fakeDokployApi();
     $workspace = Workspace::factory()->create();
 
@@ -286,7 +286,7 @@ test('a key Dokploy turns down, or an address ServerOS won’t call, fails the i
     expect(Import::query()->latest('id')->first())
         ->status->toBe(Import::FAILED)
         ->error_field->toBe('url')
-        ->error->toContain('ServerOS can’t reach dokploy.internal');
+        ->error->toContain('Bastion can’t reach dokploy.internal');
 });
 
 test('reading happens in the background, and the page waits for it', function () {
@@ -329,14 +329,14 @@ test('a git address keeps its credentials out of the preview, and a cut-off impo
     $ssh = DokploySnapshot::make([['project' => ['projectId' => 'p', 'name' => 'Ssh'], 'environments' => [['environmentId' => 'env', 'name' => 'production']], 'services' => [
         ['kind' => 'application', 'applicationId' => 'app_ssh', 'environmentId' => 'env', 'name' => 'Api', 'appName' => 'api-x2', 'sourceType' => 'git', 'customGitUrl' => 'git@git.example.com:acme/api.git', 'buildType' => 'dockerfile'],
     ]]]);
-    expect((new DokployPreview($ssh, $workspace, null))->build()['rows'][0])->toMatchArray(['state' => 'input', 'notes' => [['tone' => 'input', 'text' => 'Add a ServerOS deploy key to git@git.example.com:acme/api.git.']]]);
+    expect((new DokployPreview($ssh, $workspace, null))->build()['rows'][0])->toMatchArray(['state' => 'input', 'notes' => [['tone' => 'input', 'text' => 'Add a Bastion deploy key to git@git.example.com:acme/api.git.']]]);
 
     $preview = (new DokployPreview($snapshot, $workspace, null))->build();
     expect(DokploySnapshot::count($snapshot))->toBe(DokploySnapshot::MAX_SERVICES)
-        ->and($preview['warnings'])->toBe(['ServerOS reads 300 services at most, so 3 more aren’t shown here.', 'A moved app runs next to Dokploy’s copy with the same env, so both copies use anything outside the machine at once: a managed database, a queue, S3, scheduled jobs, mail.'])
+        ->and($preview['warnings'])->toBe(['Bastion reads 300 services at most, so 3 more aren’t shown here.', 'A moved app runs next to Dokploy’s copy with the same env, so both copies use anything outside the machine at once: a managed database, a queue, S3, scheduled jobs, mail.'])
         ->and($preview['rows'][0]['from'])->toBe('https://git.example.com/acme/api.git @ main')
         ->and($preview['rows'][0]['state'])->toBe('ready')
-        ->and($preview['rows'][0]['notes'][0])->toBe(['tone' => 'warn', 'text' => 'If https://git.example.com/acme/api.git is private, add a ServerOS deploy key to it.'])
+        ->and($preview['rows'][0]['notes'][0])->toBe(['tone' => 'warn', 'text' => 'If https://git.example.com/acme/api.git is private, add a Bastion deploy key to it.'])
         ->and((string) json_encode($preview))->not->toContain('ghp_SeCrEtToKeN');
 
     $query = DokploySnapshot::make([['project' => ['projectId' => 'p', 'name' => 'Q'], 'environments' => [['environmentId' => 'env', 'name' => 'production']], 'services' => [
@@ -358,7 +358,7 @@ test('two services in one import with the same domain, and a GitHub app limited 
     ]]]);
 
     $rows = collect((new DokployPreview($snapshot, $workspace, null))->build()['rows'])->keyBy('key');
-    expect($rows['application:web'])->toMatchArray(['state' => 'ready', 'notes' => [['tone' => 'warn', 'text' => 'ServerOS’s GitHub app sees only chosen repositories of acme. Check acme/web is one of them.']]])
+    expect($rows['application:web'])->toMatchArray(['state' => 'ready', 'notes' => [['tone' => 'warn', 'text' => 'Bastion’s GitHub app sees only chosen repositories of acme. Check acme/web is one of them.']]])
         ->and($rows['application:api'])->toMatchArray(['state' => 'input', 'notes' => [['tone' => 'input', 'text' => 'shop.example.com is also used by web in this import. A domain goes to one app on a machine.']]]);
 });
 
@@ -495,17 +495,17 @@ test('reads that stopped without saying so fail and drop what they were read wit
 });
 
 test('a read that’s too large is turned down: an export that opens up too far, an answer, or what it would keep', function () {
-    // An export that opens up to more than ServerOS reads: anyone can make one, since they pick the passphrase.
+    // An export that opens up to more than Bastion reads: anyone can make one, since they pick the passphrase.
     $bundle = sealDokployBundle(json_encode(['project' => ['name' => str_repeat('a', DokployBundle::MAX_BYTES)], 'environments' => [], 'services' => []]), 'a passphrase that is long');
     expect(fn () => DokployBundle::open($bundle, 'a passphrase that is long'))
-        ->toThrow(ImportFailed::class, 'That export opens up to more than ServerOS reads. Export one project at a time.');
+        ->toThrow(ImportFailed::class, 'That export opens up to more than Bastion reads. Export one project at a time.');
 
     // An answer from Dokploy larger than any it gives.
     fakeDokployApi(env: ['app_store' => str_repeat('A=1'.PHP_EOL, (int) (DokployApi::MAX_RESPONSE_BYTES / 4) + 10)]);
     $workspace = Workspace::factory()->create();
     $this->actingAs($workspace->owner)->post(importsUrl($workspace), ['source' => 'api', 'url' => 'https://dokploy.example.com', 'api_key' => 'dk_good'])->assertRedirect();
     expect(Import::query()->sole())->status->toBe(Import::FAILED)
-        ->error->toBe('Dokploy’s answer for application.one was larger than ServerOS reads. Export the project from Dokploy and import the file instead.');
+        ->error->toBe('Dokploy’s answer for application.one was larger than Bastion reads. Export the project from Dokploy and import the file instead.');
 
     // Answers each small enough, which together come to more than an import keeps.
     Import::query()->delete();
@@ -514,7 +514,7 @@ test('a read that’s too large is turned down: an export that opens up too far,
     fakeDokployApi(env: ['app_store' => $big, 'app_far' => $big, 'pg_shop' => $big]);
     $this->actingAs($workspace->owner)->post(importsUrl($workspace), ['source' => 'api', 'url' => 'https://dokploy.example.com', 'api_key' => 'dk_good'])->assertRedirect();
     expect(Import::query()->sole())->status->toBe(Import::FAILED)
-        ->error->toBe('That’s more than ServerOS keeps in one import. Export one project from Dokploy and import the file instead.');
+        ->error->toBe('That’s more than Bastion keeps in one import. Export one project from Dokploy and import the file instead.');
 });
 
 test('a workspace reads one import at a time', function () {

@@ -53,8 +53,8 @@ final class TeamsProvider extends Provider implements HasAccountPage, PostsToCha
     public function describe(Capability $capability): string
     {
         return match ($capability) {
-            Capability::ChannelAlerts => self::t('Posts a card for each alert with a link to it in ServerOS, and a second card when a monitor or machine is fixed. A workflow can’t change a card it posted.'),
-            Capability::DeployNotices => self::t('Posts a card for each deploy with its commit and who started it, and a link to it in ServerOS.'),
+            Capability::ChannelAlerts => self::t('Posts a card for each alert with a link to it in Bastion, and a second card when a monitor or machine is fixed. A workflow can’t change a card it posted.'),
+            Capability::DeployNotices => self::t('Posts a card for each deploy with its commit and who started it, and a link to it in Bastion.'),
             default => $capability->description(),
         };
     }
@@ -97,7 +97,7 @@ final class TeamsProvider extends Provider implements HasAccountPage, PostsToCha
         return array_values(array_filter([
             self::wants($integration, 'alerts') ? self::t('Alerts are posted here as cards, and a second card says when a monitor or machine is fixed.') : null,
             self::wants($integration, 'deploys') ? self::t('Each deploy is posted here as a card.') : null,
-            self::t('Buttons that act in Teams need a Teams bot, which ServerOS doesn’t have yet, so the cards link to ServerOS instead.'),
+            self::t('Buttons that act in Teams need a Teams bot, which Bastion doesn’t have yet, so the cards link to Bastion instead.'),
         ]));
     }
 

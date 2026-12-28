@@ -28,7 +28,7 @@ class AgentChat
     public function turn(array $ai, string $system, array $messages, array $tools, int $maxTokens = 1600): array
     {
         if ($ai['key'] === '' && ! ($ai['own'] && $ai['provider'] === 'ollama')) {
-            throw new RuntimeException('The assistant isn’t set up on this ServerOS: there’s no model key.');
+            throw new RuntimeException('The assistant isn’t set up on this Bastion: there’s no model key.');
         }
         $who = AiProviders::who($ai, 'the assistant');
 

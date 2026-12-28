@@ -93,7 +93,7 @@ const focusRing =
                 <span :class="title">{{ $t('Health and uptime') }}</span>
                 <span :class="body">{{
                     $t(
-                        'CPU, memory, disk and network. It’s how ServerOS knows the server is up.',
+                        'CPU, memory, disk and network. It’s how Bastion knows the server is up.',
                     )
                 }}</span>
             </div>

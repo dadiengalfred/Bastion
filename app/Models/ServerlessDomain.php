@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $state pending, active or failed
  * @property string|null $external_id
  * @property list<array{type: string, name: string, value: string, purpose: string}>|null $records
- * @property list<array{type: string, name: string, content: string, zone: string, zoneId: string, integration: int, recordId: string|null, created: bool, status: string, error: string|null}>|null $dns what ServerOS did about each record in a connected Cloudflare zone (ServerlessDns)
+ * @property list<array{type: string, name: string, content: string, zone: string, zoneId: string, integration: int, recordId: string|null, created: bool, status: string, error: string|null}>|null $dns what Bastion did about each record in a connected Cloudflare zone (ServerlessDns)
  * @property string|null $error
  * @property CarbonImmutable|null $checked_at
  * @property CarbonImmutable|null $created_at

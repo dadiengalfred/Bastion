@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * How Tailscale gets onto a machine. The daemon only runs commands inside
- * containers, so ServerOS deploys Tailscale's own image on the host's
+ * containers, so Bastion deploys Tailscale's own image on the host's
  * network with kernel networking (/dev/net/tun, NET_ADMIN): the machine
  * itself gets the tailnet address, and the container keeps its state in a
  * volume, so it stays on the tailnet across restarts. The one-off key goes
@@ -110,7 +110,7 @@ YAML;
         ];
     }
 
-    /** @return array<string, mixed>|null the container ServerOS runs Tailscale in, as the machine reported it */
+    /** @return array<string, mixed>|null the container Bastion runs Tailscale in, as the machine reported it */
     public static function container(Machine $machine): ?array
     {
         foreach (Placement::containers($machine, self::SERVICE) as $service) {
@@ -127,7 +127,7 @@ YAML;
         return null;
     }
 
-    /** Tailscale already runs on the machine, put there some other way than by ServerOS. */
+    /** Tailscale already runs on the machine, put there some other way than by Bastion. */
     public static function native(Machine $machine): bool
     {
         if (self::container($machine) !== null) {

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The workspace's own Telegram bot, as ServerOS set it up to answer: the
+ * The workspace's own Telegram bot, as Bastion set it up to answer: the
  * webhook's address (by hook) and the secret Telegram sends back with every
  * update.
  *

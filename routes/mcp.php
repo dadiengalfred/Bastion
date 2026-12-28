@@ -32,7 +32,7 @@ Route::middleware(McpCors::class)->group(function () {
         Route::get('.well-known/oauth-protected-resource', [OAuthMetadataController::class, 'resource'])->name('mcp.legacy.resource-root');
     });
 
-    // serveros.com/mcp: installs ServerOS on someone's own server, through
+    // serveros.com/mcp: installs Bastion on someone's own server, through
     // their AI app, with no account. Not on self-hosted panels.
     Route::domain(config('app.domain'))->group(function () {
         Route::post('mcp', InstallMcpController::class)->name('install.mcp');

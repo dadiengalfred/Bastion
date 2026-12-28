@@ -80,7 +80,7 @@ const what = computed(() => {
     if (detection.template === 'compose-file') {
         return trans('An app with a Compose file');
     }
-    if (!detection.detected) return trans('Code ServerOS doesn’t know yet');
+    if (!detection.detected) return trans('Code Bastion doesn’t know yet');
     if (detection.type === 'API')
         return trans(':name API', { name: framework });
     if (detection.type === 'Static site') {
@@ -119,7 +119,7 @@ const buildLine = computed(() => {
         case 'image':
             return trans('Runs a prebuilt image');
         default:
-            return trans('Builds with ServerOS’s :name setup', {
+            return trans('Builds with Bastion’s :name setup', {
                 name: setupName,
             });
     }
@@ -205,7 +205,7 @@ const inline =
 <template>
     <section
         class="overflow-clip rounded-[10px] border-[0.5px] border-[#e2e2e2] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.05)] dark:border-[#2a2a2a] dark:bg-[#1a1a1a] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04),0_1px_1.5px_rgb(0_0_0/0.5)]"
-        :aria-label="$t('What ServerOS found')"
+        :aria-label="$t('What Bastion found')"
         :aria-busy="busy || undefined"
     >
         <!-- What it is -->

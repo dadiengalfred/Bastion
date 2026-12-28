@@ -88,7 +88,7 @@ const certificates = (): {
                 }}</span>
                 <span class="text-[12.5px]/5 text-(--ds-text-muted)">{{
                     $t(
-                        'Your identity provider encrypts each sign-in to the certificate below, so only ServerOS can read it. Off, encrypted ones still work, and plain ones do too.',
+                        'Your identity provider encrypts each sign-in to the certificate below, so only Bastion can read it. Off, encrypted ones still work, and plain ones do too.',
                     )
                 }}</span>
             </div>

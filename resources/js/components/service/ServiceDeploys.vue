@@ -220,7 +220,7 @@ function drop(event: DragEvent): void {
                     app
                         ? $t('No deploys kept on the machine yet.')
                         : $t(
-                              'ServerOS didn’t deploy this service, so it has no deploys to show.',
+                              'Bastion didn’t deploy this service, so it has no deploys to show.',
                           )
                 }}
             </li>

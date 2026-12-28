@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
                         $t('Status page')
                     }}</a>
                     <a :href="poweredByUrl" target="_blank" rel="noopener">{{
-                        $t('ServerOS')
+                        $t('Bastion')
                     }}</a>
                 </span>
             </footer>

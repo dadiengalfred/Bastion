@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * A tailnet's devices as last seen, and which of them are the workspace's
- * machines: the device ServerOS put there, then one with the machine's own
+ * machines: the device Bastion put there, then one with the machine's own
  * Tailscale address, then one whose public endpoint is the machine's IP,
  * then one with the machine's hostname. A match has to be the only one.
  */

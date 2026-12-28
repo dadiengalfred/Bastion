@@ -7,7 +7,7 @@ use App\Models\IntegrationBucket;
 use App\Support\Integrations\IntegrationFailed;
 
 /**
- * A storage provider ServerOS sets backups up in: it makes a private bucket,
+ * A storage provider Bastion sets backups up in: it makes a private bucket,
  * a key that can only write there and the lifecycle rules, and reads back
  * how much is stored. BackupStorage does the rest. See docs/integrations.md.
  */

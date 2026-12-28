@@ -92,7 +92,7 @@ test('only adopted containers on a new enough daemon can be cloned, by people wh
     $payload = ['name' => 'copy', 'port' => 15432, 'copy_data' => false];
 
     $this->actingAs($workspace->owner)->postJson($url.'docker:ccc333ddd444/clone', $payload)
-        ->assertConflict()->assertJson(['error' => 'Adopt this service first so ServerOS can control it.']);
+        ->assertConflict()->assertJson(['error' => 'Adopt this service first so Bastion can control it.']);
     $this->actingAs($workspace->owner)->postJson($url.'systemd:nginx.service/clone', $payload)
         ->assertConflict()->assertJson(['error' => 'Only containers can be cloned for now.']);
 

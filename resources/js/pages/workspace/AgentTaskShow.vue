@@ -66,7 +66,7 @@ const props = defineProps<{
     twoFactor: boolean;
     maxAgents: number;
     tasks?: TaskRow[];
-    /** ServerOS's machine still being made for it. */
+    /** Bastion's machine still being made for it. */
     setup?: Setup | null;
 }>();
 
@@ -959,7 +959,7 @@ const iconButton =
                                                   'It could reach only its model’s API, GitHub, the common package registries and the hosts you allowed.',
                                               )
                                             : $t(
-                                                  'Update the ServerOS daemon on the machine to give each run a fresh container.',
+                                                  'Update the Bastion daemon on the machine to give each run a fresh container.',
                                               )
                                     "
                                     >{{

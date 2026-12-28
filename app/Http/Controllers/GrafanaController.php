@@ -36,7 +36,7 @@ class GrafanaController extends Controller
         } catch (IntegrationFailed $e) {
             throw ValidationException::withMessages([$e->field ?? 'endpoint' => $e->formMessage('Grafana')]);
         }
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sent the metrics. ServerOS sends them every minute from now on.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sent the metrics. Bastion sends them every minute from now on.')]);
 
         return back();
     }
@@ -52,7 +52,7 @@ class GrafanaController extends Controller
         }
         $push->stop($integration);
         Activity::record($workspace, 'integration.grafana_push_stop', $integration->label);
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('ServerOS stopped sending metrics to Grafana.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Bastion stopped sending metrics to Grafana.')]);
 
         return back();
     }

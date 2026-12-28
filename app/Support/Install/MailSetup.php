@@ -28,10 +28,10 @@ final class MailSetup
 
         try {
             Mail::mailer(self::MAILER)->raw(
-                "This is a test from your new ServerOS panel. Email works, so invitations, alerts and password resets will arrive.\n\n".config('app.url'),
+                "This is a test from your new Bastion panel. Email works, so invitations, alerts and password resets will arrive.\n\n".config('app.url'),
                 fn ($message) => $message->to($to)
-                    ->from($settings['from_address'], $settings['from_name'] ?: 'ServerOS')
-                    ->subject('ServerOS can send email'),
+                    ->from($settings['from_address'], $settings['from_name'] ?: 'Bastion')
+                    ->subject('Bastion can send email'),
             );
 
             return null;
@@ -56,7 +56,7 @@ final class MailSetup
             'MAIL_USERNAME' => (string) $settings['username'],
             'MAIL_PASSWORD' => (string) $settings['password'],
             'MAIL_FROM_ADDRESS' => $settings['from_address'],
-            'MAIL_FROM_NAME' => (string) ($settings['from_name'] ?: 'ServerOS'),
+            'MAIL_FROM_NAME' => (string) ($settings['from_name'] ?: 'Bastion'),
         ];
     }
 

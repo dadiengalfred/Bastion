@@ -60,7 +60,7 @@ enum Capability: string
             self::Tailnet => 'Put machines on the tailnet',
             self::Netbird => 'View NetBird peers',
             self::Workflows => 'Start its workflows',
-            self::ServerOsApi => 'Call ServerOS from it',
+            self::ServerOsApi => 'Call Bastion from it',
             self::Metrics => 'Machine metrics',
             self::Dashboards => 'A dashboard for the workspace',
             self::AskAi => 'Ask AI on your key',
@@ -84,8 +84,8 @@ enum Capability: string
     public function description(): string
     {
         return self::t(match ($this) {
-            self::Servers => 'Matches its servers to your machines by IP address, and lists the ones that aren’t in ServerOS yet.',
-            self::CreateServers => 'Makes a server that installs ServerOS as it starts, so it joins on its own.',
+            self::Servers => 'Matches its servers to your machines by IP address, and lists the ones that aren’t in Bastion yet.',
+            self::CreateServers => 'Makes a server that installs Bastion as it starts, so it joins on its own.',
             self::Resize => 'Moves a linked machine to a bigger or smaller server type.',
             self::Power => 'Restarts a linked machine, or cuts its power and starts it again, even when its daemon is offline.',
             self::Snapshots => 'Takes, lists and deletes snapshots of a linked machine’s disk.',
@@ -99,9 +99,9 @@ enum Capability: string
             self::Pages => 'Triggers an alert when a monitor goes down, a machine stops reporting or an exploited critical CVE turns up, and resolves it when it’s fixed.',
             self::Issues => 'Opens an issue when a monitor stays down, a machine stays offline or a critical CVE turns up, comments as it changes and closes it when it’s fixed.',
             self::Tailnet => 'Installs Tailscale on a machine with a one-off key, matches each device to its machine and shows its tailnet address, and takes machines off again.',
-            self::Netbird => 'Shows each peer’s NetBird address, connection status, and matching ServerOS machine.',
+            self::Netbird => 'Shows each peer’s NetBird address, connection status, and matching Bastion machine.',
             self::Workflows => 'A workflow step starts one of its workflows through its webhook with what happened, and can wait for its answer and use it in later steps.',
-            self::ServerOsApi => 'Makes a starter workflow in it that calls the ServerOS API with a read-only key, and shows how its HTTP Request node calls ServerOS.',
+            self::ServerOsApi => 'Makes a starter workflow in it that calls the Bastion API with a read-only key, and shows how its HTTP Request node calls Bastion.',
             self::Metrics => 'Machine, service and monitor metrics, sent every minute or scraped by your own Prometheus.',
             self::Dashboards => 'Makes a dashboard of the workspace’s machines, services and monitors, and updates it when you ask.',
             self::AskAi => 'The assistant runs on your key when you pick it, and its chats can pick any of the key’s models.',
@@ -116,7 +116,7 @@ enum Capability: string
             self::SlashCommand => 'Shows what’s up and down, one machine, and deploys an app’s latest code after you confirm.',
             self::ChatCommands => '/status, /machine, /checknow and /mute in the chat: anyone who sees the alerts can read, and changes need a linked account whose role can manage machines.',
             self::SecretsMount => 'Signs in with an AppRole or a token and checks it can see the key-value mount your secrets are in.',
-            self::SecretSettings => 'An app’s setting can point at a secret instead of holding its value, like bao://secret/shop#DB_PASSWORD. The machine fetches it when the app deploys. ServerOS never sees the value. Anyone who can deploy can use any secret this sign-in can read, so give its policy only the secrets apps need.',
+            self::SecretSettings => 'An app’s setting can point at a secret instead of holding its value, like bao://secret/shop#DB_PASSWORD. The machine fetches it when the app deploys. Bastion never sees the value. Anyone who can deploy can use any secret this sign-in can read, so give its policy only the secrets apps need.',
             self::LoadBalancers => 'Distributes traffic for a scaled app across its machines with health checks, adding and removing origins as copies scale.',
             self::Serverless => 'Deploys Next.js apps and static sites from a repository, built on one of your machines, with custom domains, live build logs and rollbacks.',
         });

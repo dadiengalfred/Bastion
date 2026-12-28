@@ -139,7 +139,7 @@ final class BackupStorage
 
     /**
      * Keys someone made by hand, for an account that can't make them. They're
-     * checked with a test upload first, and never deleted by ServerOS.
+     * checked with a test upload first, and never deleted by Bastion.
      *
      * @return string|null why they don't work, or null when they're in
      */
@@ -214,7 +214,7 @@ final class BackupStorage
         return $changed;
     }
 
-    /** Takes back the key ServerOS made when its destination is removed on the Backups page; the bucket stays. */
+    /** Takes back the key Bastion made when its destination is removed on the Backups page; the bucket stays. */
     public function destinationRemoved(BackupDestination $destination): void
     {
         $bucket = IntegrationBucket::query()->where('backup_destination_id', $destination->id)->with('integration')->first();
@@ -232,7 +232,7 @@ final class BackupStorage
             $provider->deleteKey($bucket->integration, $bucket);
             $bucket->delete();
         } catch (IntegrationFailed $e) {
-            $bucket->forceFill(['state' => IntegrationBucket::FAILED, 'error' => self::t('ServerOS couldn’t delete the key it made for this bucket: :reason Delete it at :provider.', [
+            $bucket->forceFill(['state' => IntegrationBucket::FAILED, 'error' => self::t('Bastion couldn’t delete the key it made for this bucket: :reason Delete it at :provider.', [
                 'reason' => rtrim($e->getMessage(), '.').'.',
                 'provider' => $provider->name(),
             ])])->save();
@@ -241,7 +241,7 @@ final class BackupStorage
 
     /**
      * What disconnecting does with the buckets: with "keys" ticked, deletes
-     * each key ServerOS made and the destination that used it.
+     * each key Bastion made and the destination that used it.
      *
      * @param  list<string>  $chosen
      */
@@ -274,7 +274,7 @@ final class BackupStorage
             }
         }
 
-        $done = trans_choice('Disconnected :name and deleted :count key ServerOS made. The buckets and backups stay at :provider.|Disconnected :name and deleted :count keys ServerOS made. The buckets and backups stay at :provider.', $deleted, [
+        $done = trans_choice('Disconnected :name and deleted :count key Bastion made. The buckets and backups stay at :provider.|Disconnected :name and deleted :count keys Bastion made. The buckets and backups stay at :provider.', $deleted, [
             'name' => $integration->label, 'count' => $deleted, 'provider' => $provider->name(),
         ]);
 
@@ -318,7 +318,7 @@ final class BackupStorage
     }
 
     /**
-     * The storage providers ServerOS can set backups up in, for the Backups
+     * The storage providers Bastion can set backups up in, for the Backups
      * page: each connected account, or where to connect one.
      *
      * @return list<array{key: string, name: string, logo: string, accounts: list<array{id: int, label: string, href: string}>, connect: string}>
@@ -395,7 +395,7 @@ final class BackupStorage
     {
         $buckets = IntegrationBucket::query()->where('integration_id', $integration->id)->orderBy('id')->get();
         if ($buckets->isEmpty()) {
-            return [self::t('No bucket yet. Set up backups and ServerOS makes one here.')];
+            return [self::t('No bucket yet. Set up backups and Bastion makes one here.')];
         }
 
         return array_values($buckets->map(function (IntegrationBucket $bucket): string {
@@ -419,7 +419,7 @@ final class BackupStorage
             $names = self::machinesOf(collect([$bucket]))->pluck('name');
             if ($names->isNotEmpty()) {
                 $out[] = (string) trans_choice(
-                    ':machines backs up to :bucket. It keeps backing up there after you disconnect, unless you also delete the keys ServerOS made.|:machines back up to :bucket. They keep backing up there after you disconnect, unless you also delete the keys ServerOS made.',
+                    ':machines backs up to :bucket. It keeps backing up there after you disconnect, unless you also delete the keys Bastion made.|:machines back up to :bucket. They keep backing up there after you disconnect, unless you also delete the keys Bastion made.',
                     $names->count(),
                     ['machines' => $names->count() <= 3 ? $names->implode(', ') : trans_choice(':count machine|:count machines', $names->count(), ['count' => $names->count()]), 'bucket' => $bucket->bucket],
                 );
@@ -439,7 +439,7 @@ final class BackupStorage
 
         return [[
             'key' => 'keys',
-            'label' => self::t('Also delete the keys ServerOS made'),
+            'label' => self::t('Also delete the keys Bastion made'),
             'detail' => self::t('Backups to :buckets stop and their destinations are removed. The buckets and the backups in them stay at :provider.', ['buckets' => $made->implode(', '), 'provider' => $provider->name()]),
         ]];
     }

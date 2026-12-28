@@ -238,7 +238,7 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
             <p class="text-[13px]/5 text-fg-tertiary">
                 {{
                     $t(
-                        'ServerOS sends the metrics to your Grafana Cloud stack every minute, over OTLP. In Grafana Cloud, open your stack, then OpenTelemetry › Configure: copy the OTLP endpoint and instance ID, and make a token there (it gets metrics:write).',
+                        'Bastion sends the metrics to your Grafana Cloud stack every minute, over OTLP. In Grafana Cloud, open your stack, then OpenTelemetry › Configure: copy the OTLP endpoint and instance ID, and make a token there (it gets metrics:write).',
                     )
                 }}
             </p>
@@ -371,7 +371,7 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
             <p class="text-[13px]/5 text-fg-tertiary">
                 {{
                     $t(
-                        'Your Prometheus scrapes ServerOS with a metrics token, which can read metrics and nothing else, up to :count times a minute. Add this to its scrape configs, then pick it as the dashboard’s data source.',
+                        'Your Prometheus scrapes Bastion with a metrics token, which can read metrics and nothing else, up to :count times a minute. Add this to its scrape configs, then pick it as the dashboard’s data source.',
                         { count: String(account.scrape.perMinute) },
                     )
                 }}
@@ -565,7 +565,7 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
                     {{
                         secret
                             ? $t(
-                                  'Copy it now: ServerOS shows it once. It can read this workspace’s metrics and nothing else.',
+                                  'Copy it now: Bastion shows it once. It can read this workspace’s metrics and nothing else.',
                               )
                             : $t(
                                   'It can read this workspace’s metrics and nothing else. Disconnecting this account revokes it.',

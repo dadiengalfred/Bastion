@@ -86,7 +86,7 @@ final class CloudFrontConfig
     public static function originAccessControl(string $name): string
     {
         return '<OriginAccessControlConfig xmlns="'.self::NS.'"><Name>'.AwsApi::x($name).'</Name>'
-            .'<Description>ServerOS: lets CloudFront read this app’s bucket</Description>'
+            .'<Description>Bastion: lets CloudFront read this app’s bucket</Description>'
             .'<SigningProtocol>sigv4</SigningProtocol><SigningBehavior>always</SigningBehavior>'
             .'<OriginAccessControlOriginType>s3</OriginAccessControlOriginType></OriginAccessControlConfig>';
     }
@@ -94,7 +94,7 @@ final class CloudFrontConfig
     public static function function(string $name, string $code): string
     {
         return '<CreateFunctionRequest xmlns="'.self::NS.'"><Name>'.AwsApi::x($name).'</Name>'
-            .'<FunctionConfig><Comment>ServerOS: passes the host a visitor asked for to the app</Comment><Runtime>cloudfront-js-2.0</Runtime></FunctionConfig>'
+            .'<FunctionConfig><Comment>Bastion: passes the host a visitor asked for to the app</Comment><Runtime>cloudfront-js-2.0</Runtime></FunctionConfig>'
             .'<FunctionCode>'.base64_encode($code).'</FunctionCode></CreateFunctionRequest>';
     }
 
@@ -221,7 +221,7 @@ final class CloudFrontConfig
         libxml_clear_errors();
         libxml_use_internal_errors($errors);
         if (! $loaded || $dom->documentElement?->localName !== 'DistributionConfig') {
-            throw new RuntimeException('CloudFront sent back a distribution config ServerOS can’t read.');
+            throw new RuntimeException('CloudFront sent back a distribution config Bastion can’t read.');
         }
 
         return $dom;

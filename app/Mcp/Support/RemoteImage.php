@@ -25,14 +25,14 @@ final class RemoteImage
         }
         $addresses = $this->resolver->resolve($host);
         if ($addresses === []) {
-            throw new ToolError('That address isn’t reachable from ServerOS, or points into a private network.');
+            throw new ToolError('That address isn’t reachable from Bastion, or points into a private network.');
         }
         $ip = str_contains($addresses[0], ':') ? "[{$addresses[0]}]" : $addresses[0];
         $port = $parts['port'] ?? 443;
 
         try {
             $response = Http::timeout(10)
-                ->withHeaders(['User-Agent' => 'ServerOS-MCP/1.0', 'Accept' => 'image/png,image/jpeg,image/webp,image/gif'])
+                ->withHeaders(['User-Agent' => 'Bastion-MCP/1.0', 'Accept' => 'image/png,image/jpeg,image/webp,image/gif'])
                 ->withOptions([
                     'allow_redirects' => false,
                     'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],

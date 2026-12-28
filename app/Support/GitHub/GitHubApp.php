@@ -365,8 +365,8 @@ final class GitHubApp
         }
 
         return match ($response->status()) {
-            401, 403 => __('ServerOS’s GitHub App isn’t allowed to do that in :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repo]),
-            404 => __('ServerOS can’t find :repo. It may have been renamed or deleted, or taken out of ServerOS’s GitHub App.', ['repo' => $repo]),
+            401, 403 => __('Bastion’s GitHub App isn’t allowed to do that in :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repo]),
+            404 => __('Bastion can’t find :repo. It may have been renamed or deleted, or taken out of Bastion’s GitHub App.', ['repo' => $repo]),
             409 => __(':repo is empty. Add a first commit on GitHub, then try again.', ['repo' => $repo]),
             default => __('GitHub answered :status: :message', ['status' => (string) $response->status(), 'message' => mb_substr($message !== '' ? $message : 'no reason given', 0, 200)]),
         };
@@ -383,7 +383,7 @@ final class GitHubApp
     }
 
     /**
-     * The repositories the workspace's GitHub connections share with ServerOS,
+     * The repositories the workspace's GitHub connections share with Bastion,
      * most recently pushed first, for picking one to deploy. Kept for a minute
      * when every connection answered; a connection changing forgets it.
      *
@@ -665,7 +665,7 @@ final class GitHubApp
         return Http::timeout(10)->withHeaders([
             'Accept' => 'application/vnd.github+json',
             'X-GitHub-Api-Version' => '2022-11-28',
-            'User-Agent' => 'ServerOS',
+            'User-Agent' => 'Bastion',
         ]);
     }
 

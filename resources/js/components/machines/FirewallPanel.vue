@@ -164,10 +164,10 @@ const notes = computed(() => {
             text:
                 f.unreadable === 1
                     ? trans(
-                          '1 rule depends on a network interface or another chain that ServerOS doesn’t check. Ports that rule could open show as “May be open”.',
+                          '1 rule depends on a network interface or another chain that Bastion doesn’t check. Ports that rule could open show as “May be open”.',
                       )
                     : trans(
-                          ':unreadable rules depend on a network interface or another chain that ServerOS doesn’t check. Ports those rules could open show as “May be open”.',
+                          ':unreadable rules depend on a network interface or another chain that Bastion doesn’t check. Ports those rules could open show as “May be open”.',
                           { unreadable: String(f.unreadable) },
                       ),
         });
@@ -583,7 +583,7 @@ const shownRules = computed(() =>
                                 <span
                                     v-if="rule.managed"
                                     class="flex h-5 items-center rounded-[6px] border-[0.5px] border-edge-card bg-surface-badge px-1.5"
-                                    >{{ $t('Added by ServerOS') }}</span
+                                    >{{ $t('Added by Bastion') }}</span
                                 >
                                 <span
                                     v-if="rule.ipv6"
@@ -595,7 +595,7 @@ const shownRules = computed(() =>
                                     class="flex h-5 items-center rounded-[6px] border-[0.5px] border-[rgba(245,168,51,0.3)] bg-[rgba(245,168,51,0.08)] px-1.5 text-status-pending"
                                     :title="
                                         $t(
-                                            'This rule depends on a network interface or another chain that ServerOS doesn’t check, so ServerOS can’t tell which connections it allows. ServerOS never changes it, and ports it could open show as “May be open”.',
+                                            'This rule depends on a network interface or another chain that Bastion doesn’t check, so Bastion can’t tell which connections it allows. Bastion never changes it, and ports it could open show as “May be open”.',
                                         )
                                     "
                                     >{{ $t('Partly checked') }}</span
@@ -675,8 +675,8 @@ const shownRules = computed(() =>
                                 detail:
                                     firewall.rules.filter((r) => r.managed)
                                         .length === 1
-                                        ? $t('1 added by ServerOS')
-                                        : $t(':count added by ServerOS', {
+                                        ? $t('1 added by Bastion')
+                                        : $t(':count added by Bastion', {
                                               count: String(
                                                   firewall.rules.filter(
                                                       (r) => r.managed,
@@ -822,7 +822,7 @@ const shownRules = computed(() =>
                         >
                             {{
                                 $t(
-                                    'ServerOS changes :backend’s rules, then reads them again to check the port changed.',
+                                    'Bastion changes :backend’s rules, then reads them again to check the port changed.',
                                     {
                                         backend: String(
                                             firewall?.backend ?? '',

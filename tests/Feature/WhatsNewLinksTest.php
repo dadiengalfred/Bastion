@@ -23,6 +23,6 @@ test('a self-hosted install sends What’s new to the latest release and the rel
         ->get($workspace->url())
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('changelogLinks.page', 'https://github.com/serveroshq/panel/releases/latest')
-            ->where('changelogLinks.feed', 'https://github.com/serveroshq/panel/releases.atom'));
+            ->where('changelogLinks.page', 'https://github.com/dadiengalfred/Bastion/releases/latest')
+            ->where('changelogLinks.feed', 'https://github.com/dadiengalfred/Bastion/releases.atom'));
 });

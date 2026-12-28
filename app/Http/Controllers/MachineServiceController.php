@@ -258,7 +258,7 @@ class MachineServiceController extends Controller
      * sites (nginx, Apache, Caddy, Traefik, on the machine or in a
      * container), or the sites that pass requests on to an app. An app
      * nothing passes requests to gets the tab too, to say so. Null for a
-     * service with no tab (databases and the like, and apps ServerOS
+     * service with no tab (databases and the like, and apps Bastion
      * deployed, which have their own).
      *
      * @param  array<string, mixed>  $found
@@ -292,7 +292,7 @@ class MachineServiceController extends Controller
         $needs = $hostClassic ? (string) config('daemon.existing_sites_traffic_since') : (string) config('daemon.any_site_traffic_since');
         $older = ! ($hostClassic ? ExistingSites::available($machine) : $current);
         $update = $older && $rows === [] && TrafficSwitch::blocked($machine) === null
-            ? __('Update the ServerOS daemon on :name to :version or later to count this service’s traffic.', ['name' => $machine->name, 'version' => 'v'.$needs])
+            ? __('Update the Bastion daemon on :name to :version or later to count this service’s traffic.', ['name' => $machine->name, 'version' => 'v'.$needs])
             : null;
 
         return [
@@ -338,7 +338,7 @@ class MachineServiceController extends Controller
             }
         } elseif ($data['action'] === 'remove' && ! $found['managed']) {
         } elseif ($data['action'] !== 'adopt' && ! $found['managed']) {
-            return response()->json(['error' => 'Adopt this service first so ServerOS can control it.'], 409);
+            return response()->json(['error' => 'Adopt this service first so Bastion can control it.'], 409);
         }
         if (in_array($data['action'], ['exec', 'repair'], true) && ! $found['container']) {
             return response()->json(['error' => 'That only works for container services.'], 409);
@@ -361,7 +361,7 @@ class MachineServiceController extends Controller
         if ($data['action'] === 'remove' && ! self::removable($machine, $found)) {
             return response()->json(['error' => str_starts_with($service, 'systemd:')
                 ? 'This machine’s daemon is too old to remove a systemd service. Update it with “sudo serverosd update” on the server.'
-                : 'ServerOS can only remove containers and systemd services.'], 409);
+                : 'Bastion can only remove containers and systemd services.'], 409);
         }
         if ($data['action'] === 'remove' && ! $found['container']) {
             $deleteData = false;
@@ -442,14 +442,14 @@ class MachineServiceController extends Controller
         ]);
 
         if ($engine === null) {
-            return response()->json(['error' => 'ServerOS can only open PostgreSQL, MySQL and MariaDB databases.'], 409);
+            return response()->json(['error' => 'Bastion can only open PostgreSQL, MySQL and MariaDB databases.'], 409);
         }
         $onHost = DatabaseConsole::onHost($found);
         if ($onHost && ! DaemonJobQueue::canQueryHostDatabases($machine)) {
-            return response()->json(['error' => "Update the ServerOS daemon on {$machine->name} to open databases installed on the machine itself. Containers work on any version."], 409);
+            return response()->json(['error' => "Update the Bastion daemon on {$machine->name} to open databases installed on the machine itself. Containers work on any version."], 409);
         }
         if (! $found['managed']) {
-            return response()->json(['error' => 'Adopt this service first so ServerOS can control it.'], 409);
+            return response()->json(['error' => 'Adopt this service first so Bastion can control it.'], 409);
         }
         if ($console->requiresSetup($request->user())) {
             return response()->json(['error' => 'Turn on two-factor authentication to open databases.', 'code' => 'two_factor_required'], 403);
@@ -967,7 +967,7 @@ class MachineServiceController extends Controller
     }
 
     /**
-     * An app ServerOS deployed that has no container on the machine: its
+     * An app Bastion deployed that has no container on the machine: its
      * first deploy failed, or it's deploying for the first time. Its page
      * still opens, so its settings can be fixed and it can be deployed again.
      *

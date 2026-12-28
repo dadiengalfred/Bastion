@@ -15,7 +15,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 
 /**
- * Takes away what ServerOS made for a serverless app at its provider, then
+ * Takes away what Bastion made for a serverless app at its provider, then
  * the app itself. CloudFront has to finish turning a distribution off
  * before it can be deleted, so this asks again every few minutes until
  * it's gone (for up to a few hours), and says why if it can't.
@@ -62,7 +62,7 @@ class RemoveServerlessApp implements ShouldQueue
             }
         }
         if ($this->atProvider) {
-            // The DNS records ServerOS put in Cloudflare for its domains point at what's just gone.
+            // The DNS records Bastion put in Cloudflare for its domains point at what's just gone.
             $app->domains()->get()->each(fn (ServerlessDomain $domain) => app(ServerlessDns::class)->forget($domain));
         }
         Activity::system($app->workspace_id, 'serverless.removed', $app->name, null, ['app' => $app->slug]);

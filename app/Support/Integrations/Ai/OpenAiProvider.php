@@ -17,7 +17,7 @@ final class OpenAiProvider extends AiModelProvider
             new ConnectField(
                 key: 'key',
                 label: self::t('API key'),
-                help: self::t('Make a project key on OpenAI’s API keys page, with access to models. ServerOS lists the key’s models to check it.'),
+                help: self::t('Make a project key on OpenAI’s API keys page, with access to models. Bastion lists the key’s models to check it.'),
                 link: 'https://platform.openai.com/api-keys',
                 linkLabel: self::t('Open API keys'),
                 placeholder: 'sk-proj-…',

@@ -6,7 +6,7 @@ use App\Models\Machine;
 use App\Support\DaemonJobQueue;
 
 /**
- * The sites the machine's own web servers serve (ones ServerOS didn't
+ * The sites the machine's own web servers serve (ones Bastion didn't
  * write): nginx, Apache, Caddy and Traefik, on the machine or in containers,
  * and log files set by hand for apps that write their own. The daemon counts
  * their traffic read-only from the access logs they already write and
@@ -17,7 +17,7 @@ use App\Support\DaemonJobQueue;
  * A site's key always has a dot (`nginx.shop.example.com`,
  * `traefik-coolify-proxy.shop.example.com` for one in a container,
  * `caddy.any` for a catch-all, `log.api` for a file set by hand), which the
- * keys of the apps ServerOS deploys never have, so the two can't collide in
+ * keys of the apps Bastion deploys never have, so the two can't collide in
  * traffic_rollups. A log several sites write without saying which is one
  * site, `shared`, keyed by its file.
  *
@@ -137,7 +137,7 @@ final class ExistingSites
     }
 
     /**
-     * Which web server a service is, when it's one ServerOS counts sites
+     * Which web server a service is, when it's one Bastion counts sites
      * for.
      *
      * @param  array<string, mixed>  $service
@@ -286,7 +286,7 @@ final class ExistingSites
                 'unlogged' => $site['unlogged'],
                 'editable' => $site['editable'],
                 'manual' => $site['manual'],
-                // ServerOS can start, stop or time this site's log.
+                // Bastion can start, stop or time this site's log.
                 'canChange' => $site['editable'] && ($current || in_array($site['server'], ['nginx', 'apache'], true) && $site['unlogged'] === null),
                 'update' => $current ? null : self::updateNote($machine),
             ],
@@ -299,7 +299,7 @@ final class ExistingSites
         if (DaemonJobQueue::canCountAnySite($machine)) {
             return null;
         }
-        $said = __('Update the ServerOS daemon on :name to :version or later to count sites Caddy, Traefik and containers serve, and to start a log for a site that writes none.', ['name' => $machine->name, 'version' => 'v'.config('daemon.any_site_traffic_since')]);
+        $said = __('Update the Bastion daemon on :name to :version or later to count sites Caddy, Traefik and containers serve, and to start a log for a site that writes none.', ['name' => $machine->name, 'version' => 'v'.config('daemon.any_site_traffic_since')]);
 
         return is_string($said) ? $said : null;
     }

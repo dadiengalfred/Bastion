@@ -98,9 +98,9 @@ test('--bind refuses an image from before it, and a bound gateway is checked whe
         ->and($compose['x-panel']['environment']['DAEMON_GATEWAY_PROBE_HOST'])->toBe('${DAEMON_GATEWAY_PROBE_HOST-${SERVEROS_BIND:-host.docker.internal}}');
 });
 
-test('serveros-panel bind moves an install that’s running to one address and back, and puts the old settings back when it can’t start there', function () use ($file) {
+test('bastion bind moves an install that’s running to one address and back, and puts the old settings back when it can’t start there', function () use ($file) {
     if (PHP_OS_FAMILY !== 'Linux') {
-        $this->markTestSkipped('serveros-panel runs on Linux (GNU sed).');
+        $this->markTestSkipped('bastion runs on Linux (GNU sed).');
     }
     $dir = sys_get_temp_dir().'/serveros-bind-'.bin2hex(random_bytes(4));
     mkdir("{$dir}/bin", 0755, true);
@@ -121,14 +121,14 @@ test('serveros-panel bind moves an install that’s running to one address and b
     expect($run('bind 127.0.0.1', 'FAIL_UP=1'))->toContain("so it's back on its old settings")
         ->and($settings())->toBe(['HTTP_PORT' => '8080'])
         ->and(file_exists("{$dir}/.env.before-bind"))->toBeFalse()
-        ->and($run('bind 0.0.0.0'))->toContain('serveros-panel bind all')
+        ->and($run('bind 0.0.0.0'))->toContain('bastion bind all')
         ->and($run('bind panel.example.com'))->toContain("isn't an IP address");
 
     file_put_contents("{$dir}/.env", "SERVEROS_TUNNEL=cloudflare\nHTTP_PORT=127.0.0.1:18080\nHTTPS_PORT=127.0.0.1:18443\n");
     $run('bind 127.0.0.1');
     expect($settings())->toBe(['SERVEROS_TUNNEL' => 'cloudflare', 'HTTP_PORT' => '127.0.0.1:18080', 'HTTPS_PORT' => '127.0.0.1:18443', 'SERVEROS_BIND' => '127.0.0.1', 'GATEWAY_PUBLISH' => '127.0.0.1:8443'])
-        ->and($file('docs/self-hosting.md'))->toContain("sudo serveros-panel upgrade latest\nsudo serveros-panel bind 203.0.113.10")
-        ->toContain('sudo serveros-panel bind all');
+        ->and($file('docs/self-hosting.md'))->toContain("sudo bastion upgrade latest\nsudo bastion bind 203.0.113.10")
+        ->toContain('sudo bastion bind all');
 
     shell_exec('rm -rf '.escapeshellarg($dir));
 });

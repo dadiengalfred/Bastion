@@ -67,7 +67,7 @@ final class PinnedAddress
      *
      * @return array<string, mixed>
      *
-     * @throws IntegrationFailed when the host can't be found or points somewhere ServerOS won't go
+     * @throws IntegrationFailed when the host can't be found or points somewhere Bastion won't go
      */
     public static function options(string $url, ?string $field = 'url'): array
     {
@@ -75,12 +75,12 @@ final class PinnedAddress
         $scheme = strtolower(is_array($parts) ? (string) ($parts['scheme'] ?? '') : '');
         $host = trim(is_array($parts) ? (string) ($parts['host'] ?? '') : '', '[]');
         if ($host === '' || ! in_array($scheme, self::schemes(), true)) {
-            throw new IntegrationFailed(self::t('That isn’t an address ServerOS can call. Use one that starts with https://.'), IntegrationFailed::INVALID, null, $field);
+            throw new IntegrationFailed(self::t('That isn’t an address Bastion can call. Use one that starts with https://.'), IntegrationFailed::INVALID, null, $field);
         }
 
         $addresses = app(HostResolver::class)->resolve($host);
         if ($addresses === [] || array_filter($addresses, fn (string $ip) => IpUtils::checkIp($ip, self::LINK_LOCAL)) !== []) {
-            throw new IntegrationFailed(self::t('ServerOS can’t reach :host, or it points into a private network.', ['host' => $host])
+            throw new IntegrationFailed(self::t('Bastion can’t reach :host, or it points into a private network.', ['host' => $host])
                 .(Edition::selfHosted() && ! (bool) config('monitors.allow_private') ? ' '.self::t('To use a private address, set MONITORS_ALLOW_PRIVATE=true.') : ''), IntegrationFailed::INVALID, null, $field);
         }
 

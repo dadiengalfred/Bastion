@@ -217,7 +217,7 @@ test('add to tailnet makes a one-off key, deploys Tailscale with it, and links t
     expect($response->json('change'))->toMatchArray(['kind' => 'join', 'state' => 'running', 'step' => 'install', 'hostname' => 'web-1']);
 
     $key = $this->tailscale->lastKey();
-    expect($key)->toMatchArray(['reusable' => false, 'preauthorized' => true, 'ephemeral' => false, 'tags' => ['tag:serveros'], 'expirySeconds' => 900, 'description' => 'ServerOS Web 1']);
+    expect($key)->toMatchArray(['reusable' => false, 'preauthorized' => true, 'ephemeral' => false, 'tags' => ['tag:serveros'], 'expirySeconds' => 900, 'description' => 'Bastion Web 1']);
 
     $sent = tsJobsSent();
     expect($sent)->toHaveCount(1)
@@ -348,7 +348,7 @@ test('a tag the tailnet doesn’t allow comes back in words, and nothing is sent
     $this->putJson($workspace->url("/integrations/{$integration->id}/tailnet"), ['tags' => ['prod']])->assertStatus(422)->assertJsonValidationErrors('tags.0');
 
     $this->postJson($workspace->url("/machines/{$machine->id}/tailnet"))->assertStatus(409)
-        ->assertJson(['error' => 'Tailscale won’t make a key with those tags. Add each tag to tagOwners in your tailnet’s access controls, or change the tags ServerOS uses.']);
+        ->assertJson(['error' => 'Tailscale won’t make a key with those tags. Add each tag to tagOwners in your tailnet’s access controls, or change the tags Bastion uses.']);
     expect(tsJobsSent())->toBe([]);
 });
 
@@ -441,7 +441,7 @@ test('disconnecting says which machines stay on the tailnet and changes nothing 
     tsAccountProps($workspace, $integration);
 
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$integration->id))->assertInertia(fn (Assert $page) => $page
-        ->where('dependents', ['1 machine stays on the tailnet, but ServerOS stops showing its address and can’t take it off.'])
+        ->where('dependents', ['1 machine stays on the tailnet, but Bastion stops showing its address and can’t take it off.'])
         ->where('usage.0', 'web-1 is on this tailnet. Its page shows its tailnet name and address.'));
 
     $this->delete($workspace->url('/integrations/'.$integration->id), ['confirm' => 'tail1234.ts.net'])->assertRedirect();

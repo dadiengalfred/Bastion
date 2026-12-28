@@ -81,7 +81,7 @@ final class CloudflareProvider extends Provider
             $facts[] = ['label' => self::t('Account'), 'value' => $integration->meta['account']];
         }
         $facts[] = ['label' => self::t('Zones'), 'value' => (string) (int) ($integration->meta['zones'] ?? 0)];
-        $facts[] = ['label' => self::t('Records ServerOS manages'), 'value' => (string) IntegrationDnsRecord::query()->where('integration_id', $integration->id)->count()];
+        $facts[] = ['label' => self::t('Records Bastion manages'), 'value' => (string) IntegrationDnsRecord::query()->where('integration_id', $integration->id)->count()];
 
         return $facts;
     }

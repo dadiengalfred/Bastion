@@ -131,7 +131,7 @@ class DevAgents extends Command
         ], $user, false);
 
         $this->task($workspace, $machine, 'Fix the flaky upload test', 'tests/Feature/UploadTest.php fails about one run in five on CI. Find out why and make it reliable.', 'acme/shop', [
-            ['failed', null, '', null, 26 * 3600, 26 * 3600 - 6 * 60, 'Couldn\'t clone acme/shop at main. If it\'s private, connect it with ServerOS\'s GitHub App, or set GH_TOKEN on the agent\'s service.'],
+            ['failed', null, '', null, 26 * 3600, 26 * 3600 - 6 * 60, 'Couldn\'t clone acme/shop at main. If it\'s private, connect it with Bastion\'s GitHub App, or set GH_TOKEN on the agent\'s service.'],
         ], $user);
 
         $this->info("Added 8 demo tasks to {$workspace->name} on {$machine->name}, with a demo project for previews. Remove them with `php artisan dev:agents {$workspace->slug} --clear`.");

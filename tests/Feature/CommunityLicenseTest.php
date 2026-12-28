@@ -18,7 +18,7 @@ beforeEach(function () {
 
 function communityLicenseInstall(string $edition, bool $packageLicensePage = false): void
 {
-    config(['serveros.edition' => $edition]);
+    config(['serveros.edition' => $edition, 'serveros.license.offer' => true]);
     app()->forgetInstance(Entitlements::class);
 
     app()->instance(Extensions::class, $extensions = new Extensions);

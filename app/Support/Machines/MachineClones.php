@@ -717,8 +717,8 @@ final class MachineClones
 
         return array_values(array_filter([
             $dest['state'] === 'waiting' ? ($applied
-                ? self::say(':to is offline. ServerOS stops everything the copy started on it once it’s back.', ['to' => $move->to->name])
-                : self::say(':to is offline. ServerOS clears the copy off it once it’s back.', ['to' => $move->to->name])) : null,
+                ? self::say(':to is offline. Bastion stops everything the copy started on it once it’s back.', ['to' => $move->to->name])
+                : self::say(':to is offline. Bastion clears the copy off it once it’s back.', ['to' => $move->to->name])) : null,
             is_string($dest['error'] ?? null) ? ($applied
                 ? self::say(':to couldn’t stop everything the copy started on it: :error Stop it there yourself, or remove the machine.', ['to' => $move->to->name, 'error' => $dest['error']])
                 : self::say(':to couldn’t clear the copy off it: :error', ['to' => $move->to->name, 'error' => $dest['error']])) : null,

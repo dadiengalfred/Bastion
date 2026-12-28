@@ -118,7 +118,7 @@ function detail(row: SiteRow): string {
     if (row.names.length > 1) return row.names.slice(1).join(', ');
 
     // The log's file name: the folder is on the site's own page.
-    // The site's own log, not the copy with times ServerOS may have added.
+    // The site's own log, not the copy with times Bastion may have added.
     const own =
         row.logs.find((log) => !log.startsWith('/var/log/serveros-traffic/')) ??
         row.logs[0];
@@ -299,11 +299,11 @@ onMounted(() => {
             :hint="
                 (traffic.existing !== null
                     ? $t(
-                          'Counts visits to the sites on :name from their access logs: the apps ServerOS runs, and the sites your own web servers serve, whose logs ServerOS only reads. Visitor IPs never leave the machine.',
+                          'Counts visits to the sites on :name from their access logs: the apps Bastion runs, and the sites your own web servers serve, whose logs Bastion only reads. Visitor IPs never leave the machine.',
                           { name: machineName },
                       )
                     : $t(
-                          'Counts visits to the sites ServerOS runs on :name from the proxy’s access logs. Visitor IPs never leave the machine.',
+                          'Counts visits to the sites Bastion runs on :name from the proxy’s access logs. Visitor IPs never leave the machine.',
                           { name: machineName },
                       )) +
                 (restarts

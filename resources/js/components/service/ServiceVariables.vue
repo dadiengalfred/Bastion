@@ -85,10 +85,10 @@ defineEmits<{ edit: []; config: [] }>();
                         ? $t('None yet. Saving one deploys it again.')
                         : container
                           ? $t(
-                                'ServerOS keeps variables for the apps it deploys. This container’s own are in its config.',
+                                'Bastion keeps variables for the apps it deploys. This container’s own are in its config.',
                             )
                           : $t(
-                                'ServerOS keeps variables for the apps it deploys. This service sets its own.',
+                                'Bastion keeps variables for the apps it deploys. This service sets its own.',
                             )
                 }}
             </p>

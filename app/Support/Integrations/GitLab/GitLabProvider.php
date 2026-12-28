@@ -32,7 +32,7 @@ final class GitLabProvider extends Provider implements HostsRepositories
                 key: 'token',
                 label: self::t('Access token'),
                 help: self::t('A personal, group or project access token with the read_api and read_repository scopes. To deploy each push, give it api instead of read_api, from an account that’s a Maintainer of the project.'),
-                link: 'https://gitlab.com/-/user_settings/personal_access_tokens?name=ServerOS&scopes=read_api,read_repository',
+                link: 'https://gitlab.com/-/user_settings/personal_access_tokens?name=Bastion&scopes=read_api,read_repository',
                 linkLabel: self::t('Make one on gitlab.com'),
                 placeholder: self::t('Paste the token'),
                 rules: ['required', 'string', 'min:20', 'max:200', 'regex:/^\S+$/'],
@@ -130,8 +130,8 @@ final class GitLabProvider extends Provider implements HostsRepositories
         };
         if ($hooks > 0) {
             $out[] = $hooks === 1
-                ? self::t('1 project has a ServerOS webhook, so its pushes deploy.')
-                : self::t(':count projects have a ServerOS webhook, so their pushes deploy.', ['count' => $hooks]);
+                ? self::t('1 project has a Bastion webhook, so its pushes deploy.')
+                : self::t(':count projects have a Bastion webhook, so their pushes deploy.', ['count' => $hooks]);
         }
 
         return $out;
@@ -149,8 +149,8 @@ final class GitLabProvider extends Provider implements HostsRepositories
         }
         if ($pushing > 0) {
             $out[] = $pushing === 1
-                ? self::t('1 app stops deploying each push, and ServerOS takes its webhook off GitLab.')
-                : self::t(':count apps stop deploying each push, and ServerOS takes their webhooks off GitLab.', ['count' => $pushing]);
+                ? self::t('1 app stops deploying each push, and Bastion takes its webhook off GitLab.')
+                : self::t(':count apps stop deploying each push, and Bastion takes their webhooks off GitLab.', ['count' => $pushing]);
         }
 
         return $out;
@@ -162,7 +162,7 @@ final class GitLabProvider extends Provider implements HostsRepositories
         GitLabRepositories::forget($integration);
 
         return $removed === 0 ? null : ($removed === 1
-            ? self::t('Disconnected :name and took ServerOS’s webhook off 1 project.', ['name' => $integration->label])
-            : self::t('Disconnected :name and took ServerOS’s webhooks off :count projects.', ['name' => $integration->label, 'count' => $removed]));
+            ? self::t('Disconnected :name and took Bastion’s webhook off 1 project.', ['name' => $integration->label])
+            : self::t('Disconnected :name and took Bastion’s webhooks off :count projects.', ['name' => $integration->label, 'count' => $removed]));
     }
 }

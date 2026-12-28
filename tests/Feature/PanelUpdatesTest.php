@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
-const PANEL_RELEASES = 'https://api.github.com/repos/serveroshq/panel/releases?per_page=100';
+const PANEL_RELEASES = 'https://api.github.com/repos/dadiengalfred/Bastion/releases?per_page=100';
 
 beforeEach(function () {
     $this->versionFile = tempnam(sys_get_temp_dir(), 'serveros-version');
@@ -52,7 +52,7 @@ function panelReleases(string $tag, bool $reachable = true): void
     Http::swap(new Factory);
     Http::fake([
         PANEL_RELEASES => $reachable
-            ? Http::response(['tag_name' => $tag, 'html_url' => "https://github.com/serveroshq/panel/releases/tag/{$tag}", 'published_at' => '2026-11-13T09:00:00Z', 'draft' => false, 'prerelease' => false])
+            ? Http::response(['tag_name' => $tag, 'html_url' => "https://github.com/dadiengalfred/Bastion/releases/tag/{$tag}", 'published_at' => '2026-11-13T09:00:00Z', 'draft' => false, 'prerelease' => false])
             : fn () => throw new ConnectionException('unreachable'),
         '127.0.0.1:8090/*' => Http::response(['ok' => true]),
         'serveros.com/api/daemon/*' => Http::response(['message' => 'Not found'], 404),
@@ -135,7 +135,7 @@ test('checking finds a newer release on GitHub, and an unreachable GitHub keeps 
     $this->actingAs($workspace->owner)->post(panelSettingsUrl($workspace, 'panel-update/check'))->assertRedirect();
     $this->actingAs($workspace->owner)->get(panelSettingsUrl($workspace, 'general'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('panelUpdate.latest', ['version' => '1.4.0', 'url' => 'https://github.com/serveroshq/panel/releases/tag/v1.4.0', 'publishedAt' => '2026-11-13T09:00:00Z'])
+            ->where('panelUpdate.latest', ['version' => '1.4.0', 'url' => 'https://github.com/dadiengalfred/Bastion/releases/tag/v1.4.0', 'publishedAt' => '2026-11-13T09:00:00Z'])
             ->where('panelUpdate.available', true)
             ->where('panelUpdate.reached', true));
 
@@ -222,7 +222,7 @@ test('an update can only start once the server runs the updater, and one at a ti
     $this->actingAs($workspace->owner)->post(panelSettingsUrl($workspace, 'panel-update'))->assertSessionHasErrors('update');
 
     expect(PanelUpdate::query()->sole())->toMatchArray(['version' => '1.4.0', 'from_version' => '1.3.2', 'status' => 'requested', 'workspace_id' => $workspace->id, 'requested_by' => $workspace->owner->id])
-        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.update')->sole()))->toContain('started updating ServerOS to 1.4.0');
+        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.update')->sole()))->toContain('started updating Bastion to 1.4.0');
 });
 
 test('the updater refuses a request that became a rollback before it was claimed', function (int $hours) {
@@ -269,7 +269,7 @@ test('the updater claims the update, and once the panel is back on it the worksp
     expect($sent)->toHaveCount(1)
         ->and(str_contains($sent->first()->url(), $machine->uid))->toBeTrue()
         ->and($sent->first()->data()['control'])->toMatchArray(['version' => 'v0.1.1-pre.37', 'approved' => true])
-        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.updated')->sole()))->toBe('ServerOS is on 1.4.0, updated from 1.3.2')
+        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.updated')->sole()))->toBe('Bastion is on 1.4.0, updated from 1.3.2')
         ->and(Activity::query()->where('action', 'machine.daemon_update')->sole()->subject)->toBe('web-1');
 
     $this->actingAs($workspace->owner)->get(panelSettingsUrl($workspace, 'general'))
@@ -291,7 +291,7 @@ test('an update that fails, comes back on the old version or never finishes says
     updaterRuns();
     $this->artisan('panel:update-finished', ['update' => $failed->id, '--failed' => 'The update stopped partway.'])->assertSuccessful();
     expect($failed->fresh())->status->toBe('failed')->error->toBe('The update stopped partway.')
-        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.update_failed')->sole()))->toBe('ServerOS couldn’t update to 1.4.0');
+        ->and(ActivityLine::sentence(Activity::query()->where('action', 'panel.update_failed')->sole()))->toBe('Bastion couldn’t update to 1.4.0');
     $this->artisan('panel:update-finished', ['update' => $failed->id])->assertFailed();
 
     $this->actingAs($workspace->owner)->post(panelSettingsUrl($workspace, 'panel-update'))->assertSessionHasNoErrors();

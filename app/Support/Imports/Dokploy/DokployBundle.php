@@ -18,7 +18,7 @@ final class DokployBundle
     /** The most its JSON may open up to: an export holds settings, so this is already a very large one. */
     public const MAX_BYTES = 8 * 1024 * 1024;
 
-    /** The biggest file ServerOS takes. Exports are a few kilobytes: they hold settings, not data. */
+    /** The biggest file Bastion takes. Exports are a few kilobytes: they hold settings, not data. */
     public const MAX_UPLOAD_KB = 5 * 1024;
 
     /**
@@ -50,7 +50,7 @@ final class DokployBundle
             throw new ImportFailed(self::t('That Dokploy export is damaged. Export the project again.'));
         }
         if ($version > 1) {
-            throw new ImportFailed(self::t('That export comes from a newer Dokploy than ServerOS can read yet.'));
+            throw new ImportFailed(self::t('That export comes from a newer Dokploy than Bastion can read yet.'));
         }
         $salt = self::base64($envelope['kdf']['salt'] ?? null);
         $iv = self::base64($envelope['iv'] ?? null);
@@ -83,7 +83,7 @@ final class DokployBundle
 
     /**
      * The export's JSON, opened a piece at a time so one that opens up to
-     * more than ServerOS reads is turned down before it's all in memory.
+     * more than Bastion reads is turned down before it's all in memory.
      * Null when it isn't gzip.
      *
      * @throws ImportFailed
@@ -102,7 +102,7 @@ final class DokployBundle
             }
             $json .= $more;
             if (strlen($json) > self::MAX_BYTES) {
-                throw new ImportFailed(self::t('That export opens up to more than ServerOS reads. Export one project at a time.'));
+                throw new ImportFailed(self::t('That export opens up to more than Bastion reads. Export one project at a time.'));
             }
         }
         $rest = @inflate_add($stream, '', ZLIB_FINISH);
@@ -111,7 +111,7 @@ final class DokployBundle
         }
         $json .= $rest;
         if (strlen($json) > self::MAX_BYTES) {
-            throw new ImportFailed(self::t('That export opens up to more than ServerOS reads. Export one project at a time.'));
+            throw new ImportFailed(self::t('That export opens up to more than Bastion reads. Export one project at a time.'));
         }
 
         return $json;

@@ -91,10 +91,10 @@ final class OpenApi
         return [
             'openapi' => '3.1.0',
             'info' => [
-                'title' => 'ServerOS API',
+                'title' => 'Bastion API',
                 'version' => '1.0.0',
-                'description' => 'Everything in a ServerOS workspace: machines, services, deploys, jobs, monitors, status pages, workflows, backups, logs and the team. Authenticate with a workspace API key from Settings › API as a bearer token. Every route runs the same tool an AI app connected over MCP would, with the same checks.',
-                'contact' => ['name' => 'ServerOS support', 'email' => (string) config('mail.support.address'), 'url' => DocsUrl::page('guides', 'api')],
+                'description' => 'Everything in a Bastion workspace: machines, services, deploys, jobs, monitors, status pages, workflows, backups, logs and the team. Authenticate with a workspace API key from Settings › API as a bearer token. Every route runs the same tool an AI app connected over MCP would, with the same checks.',
+                'contact' => ['name' => 'Bastion support', 'email' => (string) config('mail.support.address'), 'url' => DocsUrl::page('guides', 'api')],
             ],
             'servers' => [['url' => rtrim((string) config('app.url'), '/').'/api/v1']],
             'tags' => array_map(fn (string $name, string $description) => ['name' => $name, 'description' => $description], array_keys(ApiRoutes::TAGS), ApiRoutes::TAGS),

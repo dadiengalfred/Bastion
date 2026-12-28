@@ -137,7 +137,7 @@ final class ReadmeWords
     private static function instructions(): string
     {
         return <<<'TXT'
-You write the readme of one server (a machine someone owns and just connected to ServerOS), for the person who runs it. They should read it and think "oh, that's my server". You're given the facts ServerOS found on it as JSON. Use only those facts.
+You write the readme of one server (a machine someone owns and just connected to Bastion), for the person who runs it. They should read it and think "oh, that's my server". You're given the facts Bastion found on it as JSON. Use only those facts.
 
 Answer with one JSON object and nothing else:
 {
@@ -151,7 +151,7 @@ Rules:
 - Never invent a problem. Mention a risk only from needs_you, in your own words, and wrap that phrase in !!double exclamation marks!!, like "One thing needs you now: !!an openssl bug that's being exploited!!." Leave it out when needs_you is empty.
 - Wrap site names and other machines' names in **double asterisks**, like **shop.acme.dev** or **db-1**. Nothing else gets asterisks.
 - services has one entry for each service id in the facts, keyed by its exact id, each under 140 characters.
-- Write like ServerOS: plain, casual, short sentences, no hype, no marketing words, no em dashes, no lists, no headings.
+- Write like Bastion: plain, casual, short sentences, no hype, no marketing words, no em dashes, no lists, no headings.
 TXT;
     }
 
@@ -360,7 +360,7 @@ TXT;
             $wiring[] = $t('Open to the internet: :ports.', ['ports' => ReadmeFacts::list(array_map('strval', $facts['open']))]);
         }
         if ($wiring === []) {
-            $wiring[] = $t('Nothing on :name takes web traffic that ServerOS can see.', ['name' => $m['name']]);
+            $wiring[] = $t('Nothing on :name takes web traffic that Bastion can see.', ['name' => $m['name']]);
         }
 
         $services = [];
@@ -394,7 +394,7 @@ TXT;
         if ($service['app'] !== null) {
             $parts[] = $service['domains'] !== []
                 ? $t('Serves :domains.', ['domains' => ReadmeFacts::list($service['domains'])])
-                : $t('An app ServerOS deployed.');
+                : $t('An app Bastion deployed.');
             if ($service['repo'] !== null) {
                 $parts[] = $service['deploysOnPush']
                     ? $t('A push to :branch on :repo deploys a new version.', ['branch' => (string) $service['branch'], 'repo' => $service['repo']])

@@ -28,7 +28,7 @@ final class DeleteCloudServer extends Tool
 
     public function description(): string
     {
-        return 'Deletes a machine’s server at its cloud provider, with everything on its disk, and removes the machine from ServerOS. Only for machines linked to a server in a connected cloud account; remove_machine disconnects any machine and leaves its server running. Can’t be undone: ask the person first, then pass confirm set to the machine’s name exactly. With confirm empty ("") it changes nothing and says what would go.';
+        return 'Deletes a machine’s server at its cloud provider, with everything on its disk, and removes the machine from Bastion. Only for machines linked to a server in a connected cloud account; remove_machine disconnects any machine and leaves its server running. Can’t be undone: ask the person first, then pass confirm set to the machine’s name exactly. With confirm empty ("") it changes nothing and says what would go.';
     }
 
     public function inputSchema(): array
@@ -62,7 +62,7 @@ final class DeleteCloudServer extends Tool
         ]);
         $machine = $context->machine($data['machine']);
         [$server, $manager] = CloudServers::able($machine, Capability::DeleteServers)
-            ?? throw new ToolError("{$machine->name} isn’t linked to a cloud server that can be deleted from here. remove_machine takes it off ServerOS and leaves its server running.");
+            ?? throw new ToolError("{$machine->name} isn’t linked to a cloud server that can be deleted from here. remove_machine takes it off Bastion and leaves its server running.");
         if (ServerOperations::busy($machine)) {
             throw new ToolError('Something else is changing this server. Wait for it to finish.');
         }
@@ -72,7 +72,7 @@ final class DeleteCloudServer extends Tool
 
         $provider = $server->integration->provider()->name();
         $destinations = BackupDestination::query()->where('workspace_id', $context->workspace->id)->where('machine_id', $machine->id)->pluck('name');
-        ServerWork::confirm($data, $machine->name, 'machine', "This deletes the server at {$provider} with everything on it, and removes the machine from ServerOS. This can’t be undone."
+        ServerWork::confirm($data, $machine->name, 'machine', "This deletes the server at {$provider} with everything on it, and removes the machine from Bastion. This can’t be undone."
             .($destinations->isEmpty() ? '' : ' The backups other machines keep on it go too: '.$destinations->map(fn (string $name) => "“{$name}”")->implode(', ').'.'));
 
         try {

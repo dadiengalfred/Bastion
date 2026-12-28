@@ -219,7 +219,7 @@ const gridLines = [10.81, 98.17, 186.44, 265.7] as const;
                     <p class="text-[12px]/[17px] text-fg-muted">
                         {{
                             $t(
-                                'Run one command on a Linux server you already have. ServerOS finds what’s running on it and keeps an eye on it from here.',
+                                'Run one command on a Linux server you already have. Bastion finds what’s running on it and keeps an eye on it from here.',
                             )
                         }}
                     </p>

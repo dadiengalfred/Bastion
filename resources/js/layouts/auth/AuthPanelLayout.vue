@@ -33,7 +33,7 @@ onBeforeUnmount(() => updateTheme(getStoredAppearance() || 'system'));
             <header class="flex items-center justify-between gap-4">
                 <Link
                     :href="home()"
-                    :aria-label="$t('Back to ServerOS')"
+                    :aria-label="$t('Back to Bastion')"
                     class="inline-flex items-center gap-[9px] text-(--au-ink) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--au-muted)"
                 >
                     <img
@@ -43,7 +43,7 @@ onBeforeUnmount(() => updateTheme(getStoredAppearance() || 'system'));
                     />
                     <span
                         class="text-[19px]/[22px] font-semibold tracking-[-0.03em]"
-                        >ServerOS</span
+                        >Bastion</span
                     >
                 </Link>
             </header>

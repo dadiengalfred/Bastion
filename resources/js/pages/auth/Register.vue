@@ -38,7 +38,7 @@ if (props.selfHosted) {
             ? trans(
                   'This panel is invite only. Use the email your invite went to.',
               )
-            : trans('Your own ServerOS panel. No card, no trial.'),
+            : trans('Your own Bastion panel. No card, no trial.'),
         terms: true,
     });
 }
@@ -208,7 +208,7 @@ function onPassword(event: Event): void {
                 <input type="checkbox" name="marketing_emails" value="1" />
                 <span>{{
                     $t(
-                        'Send me occasional emails about ServerOS updates, new features, community events and exclusive offers.',
+                        'Send me occasional emails about Bastion updates, new features, community events and exclusive offers.',
                     )
                 }}</span>
             </label>

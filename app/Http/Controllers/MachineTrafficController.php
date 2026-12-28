@@ -21,7 +21,7 @@ use RuntimeException;
  * Traffic counted from the access logs: the machine's switch, its list of
  * sites, each app's numbers for its Traffic tab, and the sites of the
  * machine's own web servers, with response times for one, a log of
- * ServerOS's own for one that writes none (and taking it out again), and
+ * Bastion's own for one that writes none (and taking it out again), and
  * log files set by hand, on request.
  */
 class MachineTrafficController extends Controller
@@ -123,7 +123,7 @@ class MachineTrafficController extends Controller
     }
 
     /**
-     * Starts (`add`) or stops (`remove`) ServerOS's own log for one site of
+     * Starts (`add`) or stops (`remove`) Bastion's own log for one site of
      * the machine's own web servers. Without `apply` the machine only says
      * which lines it would add or take out, and where; with it, it does.
      */
@@ -143,15 +143,15 @@ class MachineTrafficController extends Controller
         }
         if (! $found['editable']) {
             return response()->json(['error' => $found['container'] !== null
-                ? __('This site’s server runs in the container :name, so ServerOS won’t change its config. Turn on its access log in the container’s config instead.', ['name' => $found['container']])
-                : __('This site’s config isn’t a file ServerOS can change.')], 409);
+                ? __('This site’s server runs in the container :name, so Bastion won’t change its config. Turn on its access log in the container’s config instead.', ['name' => $found['container']])
+                : __('This site’s config isn’t a file Bastion can change.')], 409);
         }
         $add = $data['action'] === 'add';
         if ($add && $found['copy']) {
-            return response()->json(['error' => __('ServerOS already logs this site.')], 409);
+            return response()->json(['error' => __('Bastion already logs this site.')], 409);
         }
         if (! $add && ! $found['copy']) {
-            return response()->json(['error' => __('ServerOS hasn’t added anything to this site’s config.')], 409);
+            return response()->json(['error' => __('Bastion hasn’t added anything to this site’s config.')], 409);
         }
         $apply = (bool) $data['apply'];
 

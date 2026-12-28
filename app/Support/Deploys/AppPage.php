@@ -51,7 +51,7 @@ final class AppPage
             'canScale' => DaemonJobQueue::canScale($machine),
             // Copies of another machine's app: that app's page scales them.
             'copyOf' => AppNodes::copyOf($machine, $app),
-            'update' => $new ? null : 'Update the ServerOS daemon on '.$machine->name.' to v'.config('daemon.deploy_build_since').' or later for Railpack, images, volumes, release commands and the rest of the build settings.',
+            'update' => $new ? null : 'Update the Bastion daemon on '.$machine->name.' to v'.config('daemon.deploy_build_since').' or later for Railpack, images, volumes, release commands and the rest of the build settings.',
             'build' => $settings->toArray(AppSettings::managedNames($machine, $app)),
             'deploying' => $busy === null ? null : AppDeploys::row($busy),
             'lastFailure' => AppDeploys::lastFailure($machine, $app),

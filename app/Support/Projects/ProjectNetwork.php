@@ -172,7 +172,7 @@ class ProjectNetwork
     /**
      * Ports a machine keeps for itself and never offers to a project's
      * network: the system's own (below 1024), the proxy's admin API,
-     * Docker's API, and the ports ServerOS listens on.
+     * Docker's API, and the ports Bastion listens on.
      */
     private const array KEPT_PORTS = [2019, 2375, 2376, 8090, 47019];
 

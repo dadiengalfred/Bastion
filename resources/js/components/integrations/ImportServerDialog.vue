@@ -133,7 +133,7 @@ onBeforeUnmount(stop);
                         >
                             {{
                                 $t(
-                                    'Run this on :name as root. It installs the ServerOS daemon, and the server joins :workspace linked to its :provider server.',
+                                    'Run this on :name as root. It installs the Bastion daemon, and the server joins :workspace linked to its :provider server.',
                                     {
                                         name: server.ipv4
                                             ? `${server.name} (${server.ipv4})`

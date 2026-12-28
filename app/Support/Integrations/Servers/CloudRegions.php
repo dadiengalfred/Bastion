@@ -8,7 +8,7 @@ use App\Support\Integrations\IntegrationFailed;
 
 /**
  * The account page's Regions tray for providers that choose regions: every
- * region the account can use, which ones ServerOS looks in, and what it
+ * region the account can use, which ones Bastion looks in, and what it
  * found in each.
  */
 final class CloudRegions

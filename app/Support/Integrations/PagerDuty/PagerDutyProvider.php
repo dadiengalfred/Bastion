@@ -156,11 +156,11 @@ final class PagerDutyProvider extends Provider implements RoutesIncidents
                 'event_action' => 'trigger',
                 'dedup_key' => $dedup,
                 'payload' => [
-                    'summary' => 'Test from ServerOS: pages for '.$integration->workspace->name.' will arrive here',
-                    'source' => 'ServerOS',
+                    'summary' => 'Test from Bastion: pages for '.$integration->workspace->name.' will arrive here',
+                    'source' => 'Bastion',
                     'severity' => 'info',
                 ],
-                'client' => 'ServerOS',
+                'client' => 'Bastion',
                 'client_url' => $integration->workspace->url('/integrations/'.$integration->id),
             ]);
             $client->enqueue(['routing_key' => $key, 'event_action' => 'resolve', 'dedup_key' => $dedup]);
@@ -188,7 +188,7 @@ final class PagerDutyProvider extends Provider implements RoutesIncidents
             'dedup_key' => $dedup,
             'payload' => array_filter([
                 'summary' => mb_substr((string) ($p['title'] ?? $event->subject), 0, 1024),
-                'source' => mb_substr((string) ($p['source'] ?? 'ServerOS'), 0, 255) ?: 'ServerOS',
+                'source' => mb_substr((string) ($p['source'] ?? 'Bastion'), 0, 255) ?: 'Bastion',
                 'severity' => ($p['critical'] ?? true) ? 'critical' : 'error',
                 'timestamp' => $p['since'] ?? null,
                 'component' => match ($p['kind'] ?? null) {
@@ -200,8 +200,8 @@ final class PagerDutyProvider extends Provider implements RoutesIncidents
                 'class' => (string) ($p['kind'] ?? 'problem'),
                 'custom_details' => ['details' => array_values((array) ($p['lines'] ?? [])), 'workspace' => $p['workspace'] ?? null],
             ], fn ($v) => $v !== null),
-            'links' => [['href' => $url, 'text' => 'Open in ServerOS']],
-            'client' => 'ServerOS',
+            'links' => [['href' => $url, 'text' => 'Open in Bastion']],
+            'client' => 'Bastion',
             'client_url' => $url,
         ]);
 

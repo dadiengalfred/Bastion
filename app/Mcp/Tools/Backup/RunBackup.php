@@ -35,7 +35,7 @@ final class RunBackup extends Tool
 
     public function description(): string
     {
-        return 'Backs up a machine now, as the Backups page’s “Back up now” does: every service ServerOS manages on it (deployed or adopted; others aren’t backed up) is copied to the machine’s backup destination, one job per service. Needs a destination that is ready (update_backup_settings sets one) and the machine online; otherwise it says why and starts nothing. '
+        return 'Backs up a machine now, as the Backups page’s “Back up now” does: every service Bastion manages on it (deployed or adopted; others aren’t backed up) is copied to the machine’s backup destination, one job per service. Needs a destination that is ready (update_backup_settings sets one) and the machine online; otherwise it says why and starts nothing. '
             .'Pass machine "'.WorkflowSteps::ALL_MACHINES.'" to back up every machine in the workspace, as a workflow’s “Back up every machine” step does: machines that are offline or not set up are skipped and listed with the reason. That starts work on every machine at once, so tell the person first. '
             .'Returns the backups started (ids, services, states) and their jobs. Backups can take minutes to hours: pass wait (up to 25 seconds) for small ones, then follow with list_backups (state, size, error) or get_job.';
     }

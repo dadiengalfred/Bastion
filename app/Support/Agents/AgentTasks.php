@@ -159,7 +159,7 @@ final class AgentTasks
      * What GitHub says about the repository before any agent starts: an
      * empty one, or a branch that isn't there, would only fail on the
      * machine. On a package's machine there's no token of the container's
-     * own, so pull requests need ServerOS's GitHub App on the repository.
+     * own, so pull requests need Bastion's GitHub App on the repository.
      *
      * @throws RuntimeException
      */
@@ -174,7 +174,7 @@ final class AgentTasks
             throw new RuntimeException("{$repo} has no branch called {$branch}.");
         }
         if ($pullRequests && $machine->hosted_by !== null && $this->github->tokenFor($workspace, $owner, $name) === null) {
-            throw new PullRequestsUnavailable("ServerOS’s GitHub App isn’t on {$repo}, so agents can’t open pull requests there. Install it from Settings › Integrations, or send without them: the agents still hand back what they did and their screenshots.");
+            throw new PullRequestsUnavailable("Bastion’s GitHub App isn’t on {$repo}, so agents can’t open pull requests there. Install it from Settings › Integrations, or send without them: the agents still hand back what they did and their screenshots.");
         }
     }
 
@@ -379,7 +379,7 @@ final class AgentTasks
     /**
      * Whether this person may run agents on the task's machine besides
      * managing machines. Their own machines: Pro and two-factor, since an
-     * agent runs code there. A package's machine (ServerOS's) is paid for
+     * agent runs code there. A package's machine (Bastion's) is paid for
      * by agent time and runs nothing of theirs, so neither is needed.
      */
     public static function mayRun(AgentTask $task, User $user): bool
@@ -656,7 +656,7 @@ final class AgentTasks
     }
 
     /**
-     * The run's pull request, checked with GitHub to be the one ServerOS
+     * The run's pull request, checked with GitHub to be the one Bastion
      * opened for it: from this agent's own branch, in the task's repository,
      * not a fork's. What the machine printed is never enough on its own.
      *
@@ -669,7 +669,7 @@ final class AgentTasks
         $pr = self::prFor($task, $run) ?? throw new RuntimeException('This agent didn’t open a pull request in '.$task->repo.'.');
         $github = $this->pullRequest($task->workspace, $pr, true) ?? throw new RuntimeException('GitHub didn’t answer about the pull request. Try again.');
         if ($github['headRef'] !== AgentSpec::pullRequestBranch($run, self::NODE) || strcasecmp((string) $github['headRepo'], (string) $task->repo) !== 0) {
-            throw new RuntimeException('That pull request isn’t the one ServerOS opened for this agent, so it won’t act on it.');
+            throw new RuntimeException('That pull request isn’t the one Bastion opened for this agent, so it won’t act on it.');
         }
 
         return [$pr, $github];
@@ -698,7 +698,7 @@ final class AgentTasks
             try {
                 $api = $this->api($task->workspace, $owner, $repo, true);
                 $api->post("https://api.github.com/repos/{$owner}/{$repo}/issues/{$number}/comments", [
-                    'body' => 'Closed by ServerOS: another agent’s pull request for the same task was merged'.($mergedPr !== null ? " ({$mergedPr})" : '').'.',
+                    'body' => 'Closed by Bastion: another agent’s pull request for the same task was merged'.($mergedPr !== null ? " ({$mergedPr})" : '').'.',
                 ]);
                 $closed = $api->patch("https://api.github.com/repos/{$owner}/{$repo}/pulls/{$number}", ['state' => 'closed']);
                 if ($closed->ok()) {
@@ -816,11 +816,11 @@ final class AgentTasks
     {
         $token = $write ? $this->github->writeTokenFor($workspace, $owner, $repo) : $this->github->tokenFor($workspace, $owner, $repo);
         if ($write && $token === null) {
-            throw new RuntimeException("ServerOS’s GitHub App can’t reach {$owner}/{$repo}. Connect it in Settings › GitHub.");
+            throw new RuntimeException("Bastion’s GitHub App can’t reach {$owner}/{$repo}. Connect it in Settings › GitHub.");
         }
 
         return Http::timeout(5)->connectTimeout(3)->acceptJson()
-            ->withHeaders(['User-Agent' => 'ServerOS', 'X-GitHub-Api-Version' => '2022-11-28'])
+            ->withHeaders(['User-Agent' => 'Bastion', 'X-GitHub-Api-Version' => '2022-11-28'])
             ->when($token !== null, fn ($http) => $http->withToken((string) $token));
     }
 
@@ -910,7 +910,7 @@ final class AgentTasks
             $merged = $run->steps[self::NODE]['merged'] ?? null;
             $deployJob = isset($run->steps[self::NODE]['deployJob']) ? ($deploys[$run->steps[self::NODE]['deployJob']] ?? null) : null;
             $github = $pr !== null && $remote ? $this->pullRequest($task->workspace, $pr) : null;
-            // GitHub says the PR comes from some other branch: not one ServerOS opened.
+            // GitHub says the PR comes from some other branch: not one Bastion opened.
             if ($github !== null && $github['headRef'] !== null && $github['headRef'] !== AgentSpec::pullRequestBranch($run, self::NODE)) {
                 $pr = $github = null;
             }
@@ -1016,7 +1016,7 @@ final class AgentTasks
         ];
     }
 
-    /** open, merged or closed, from what ServerOS did with the run's pull request. */
+    /** open, merged or closed, from what Bastion did with the run's pull request. */
     private static function prState(WorkflowRun $run): string
     {
         return match (true) {
@@ -1068,7 +1068,7 @@ final class AgentTasks
     }
 
     /**
-     * The machine's output, without ServerOS's own markers or the change it
+     * The machine's output, without Bastion's own markers or the change it
      * hands back.
      *
      * @return list<string>

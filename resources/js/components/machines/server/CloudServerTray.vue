@@ -87,7 +87,7 @@ const statusText = computed(
             v-if="readOnly"
             :label="$t('Read only')"
             :hint="
-                $t('ServerOS lists it, but doesn’t change it at :provider', {
+                $t('Bastion lists it, but doesn’t change it at :provider', {
                     provider: cloud.integration.name,
                 })
             "

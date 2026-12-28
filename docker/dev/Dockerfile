@@ -1,4 +1,4 @@
-# The ServerOS panel's development image: PHP 8.4 with the extensions the
+# The Bastion panel's development image: PHP 8.4 with the extensions the
 # app and its tests use, Composer and Node 22. The project itself is
 # mounted at /app, so edits on the host show up straight away.
 FROM php:8.4-cli-bookworm

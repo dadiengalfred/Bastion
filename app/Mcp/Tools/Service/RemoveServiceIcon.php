@@ -23,7 +23,7 @@ final class RemoveServiceIcon extends Tool
 
     public function description(): string
     {
-        return 'Removes the icon given to a service in ServerOS, so it shows the one ServerOS picks for its kind or image again. Nothing changes on the machine. Does nothing if it has no icon of its own.';
+        return 'Removes the icon given to a service in Bastion, so it shows the one Bastion picks for its kind or image again. Nothing changes on the machine. Does nothing if it has no icon of its own.';
     }
 
     public function inputSchema(): array

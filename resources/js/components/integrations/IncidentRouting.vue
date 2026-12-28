@@ -300,7 +300,7 @@ const rowHelp = 'text-[12px]/4 tracking-[-0.005em] text-fg-muted';
                                 ? $t('Fixed issues move to :state.', {
                                       state: ln.done.name,
                                   })
-                                : $t('Where ServerOS opens issues.')
+                                : $t('Where Bastion opens issues.')
                         }}</span>
                     </span>
                     <SelectMenu

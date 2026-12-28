@@ -1,6 +1,6 @@
-// The panel's side of the bridge to the ServerOS iOS and Android apps. The apps answer only the
+// The panel's side of the bridge to the Bastion iOS and Android apps. The apps answer only the
 // main frame of the panel they were pointed at: iOS through a WKScriptMessageHandler named
-// "serveros", Android through a WebMessageListener object named ServerOSNative. In a normal
+// "serveros", Android through a WebMessageListener object named BastionNative. In a normal
 // browser neither exists and every call here does nothing, so pages can call these freely.
 //
 // Every message is JSON with a version, so an older app can ignore what it doesn't know. Nothing
@@ -34,7 +34,7 @@ type Poster = { postMessage: (message: string) => void };
 declare global {
     interface Window {
         webkit?: { messageHandlers?: { serveros?: Poster } };
-        ServerOSNative?: Poster;
+        BastionNative?: Poster;
     }
 }
 
@@ -47,12 +47,12 @@ function channel(): Poster | null {
 
     return (
         window.webkit?.messageHandlers?.serveros ??
-        window.ServerOSNative ??
+        window.BastionNative ??
         null
     );
 }
 
-/** Whether the panel is open inside the ServerOS app, rather than in a browser. */
+/** Whether the panel is open inside the Bastion app, rather than in a browser. */
 export function inNativeApp(): boolean {
     return channel() !== null;
 }

@@ -42,7 +42,7 @@ export function initializeCelebrate(): void {
                     | undefined
             )?.billing?.planLabel;
             toast.success(
-                trans('Your :plan trial has started. Welcome to ServerOS.', {
+                trans('Your :plan trial has started. Welcome to Bastion.', {
                     plan: plan ?? 'Pro',
                 }),
             );

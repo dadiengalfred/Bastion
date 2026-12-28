@@ -116,7 +116,7 @@ const canUpdate = computed(
 // 1.4.0 gets it after its nightly backup, or straight away with this.
 // `latest`, since an update from the panel pins the version it installed.
 const UPDATE_COMMAND =
-    'serveros-panel upgrade latest && serveros-panel schedule';
+    'bastion upgrade latest && bastion schedule';
 
 const needsUpdater = computed(
     () =>
@@ -140,18 +140,18 @@ async function copyCommand(): Promise<void> {
 const headline = computed(() => {
     const { current, latest, update } = state.value;
     if (scheduled.value) {
-        return trans('ServerOS :version', { version: scheduled.value.version });
+        return trans('Bastion :version', { version: scheduled.value.version });
     }
     if (pending.value && update) {
         return trans('Updating to :version', { version: update.version });
     }
     if (state.value.available && latest) {
-        return trans('ServerOS :version is out', { version: latest.version });
+        return trans('Bastion :version is out', { version: latest.version });
     }
 
     return current === 'dev'
         ? trans('A development build')
-        : trans('ServerOS :version', { version: current });
+        : trans('Bastion :version', { version: current });
 });
 
 const details = computed(() => {
@@ -333,7 +333,7 @@ function update(): void {
               { version },
           )
         : trans(
-              'Update ServerOS to :version? It backs up first, and the panel is unavailable for a minute or two while it restarts.',
+              'Update Bastion to :version? It backs up first, and the panel is unavailable for a minute or two while it restarts.',
               { version },
           );
     if (window.confirm(date ? message + ' ' + scheduledTime(date) : message)) {
@@ -376,7 +376,7 @@ onBeforeUnmount(() => clearInterval(timer));
         id="updates"
         :title="$t('Updates')"
         :description="
-            $t('This install of ServerOS, and the daemon on your machines.')
+            $t('This install of Bastion, and the daemon on your machines.')
         "
         :icon="Download"
     >

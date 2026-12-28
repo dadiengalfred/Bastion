@@ -69,7 +69,7 @@ final class DeployFailure
                 'docker' => true,
             ] : [
                 'cause' => 'Docker isn’t installed on this machine, and every deploy needs it.',
-                'fix' => 'Install it here and ServerOS retries the deploy, or run this on the machine as root, then retry:',
+                'fix' => 'Install it here and Bastion retries the deploy, or run this on the machine as root, then retry:',
                 'command' => 'curl -fsSL https://get.docker.com | sh',
                 'install' => ['label' => 'Install Docker', 'packages' => self::DOCKER_PACKAGES],
             ];
@@ -151,7 +151,7 @@ final class DeployFailure
         if ($phase === 'fetch' && $has('/Permission denied|could not read Username|Repository not found|Authentication failed/i')) {
             return [
                 'cause' => 'The repository couldn’t be read: it’s private, or the address is wrong.',
-                'fix' => 'If it’s private, connect GitHub in Settings → General and give the ServerOS app access to this repository, then deploy again. Otherwise check the address opens in a private browser window.',
+                'fix' => 'If it’s private, connect GitHub in Settings → General and give the Bastion app access to this repository, then deploy again. Otherwise check the address opens in a private browser window.',
             ];
         }
         if ($has('/Could not resolve host|Temporary failure in name resolution|getaddrinfo (EAI_AGAIN|ENOTFOUND)|Network is unreachable|i\/o timeout|TLS handshake timeout/i')) {
@@ -182,7 +182,7 @@ final class DeployFailure
 
         if ($phase === 'proxy' && $has('/will not stop it|address already in use/i')) {
             return [
-                'cause' => 'Ports 80 and 443 are already in use. ServerOS did not stop that program, and did not start its own reverse proxy.',
+                'cause' => 'Ports 80 and 443 are already in use. Bastion did not stop that program, and did not start its own reverse proxy.',
                 'fix' => 'Choose None as the reverse proxy and point your tunnel or proxy at the app’s port, or free ports 80 and 443 and deploy again.',
                 'command' => 'ss -ltnp',
             ];
@@ -197,7 +197,7 @@ final class DeployFailure
         if ($has('/failed to bind host port .*cannot assign requested address/i')) {
             return [
                 'cause' => 'The app was set to listen on an address this machine doesn’t have (Docker’s network is set up differently here).',
-                'fix' => 'Deploy it again from the one-click app: ServerOS now finds the right address for each machine.',
+                'fix' => 'Deploy it again from the one-click app: Bastion now finds the right address for each machine.',
             ];
         }
 

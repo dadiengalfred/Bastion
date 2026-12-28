@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @property int $to_machine_id
  * @property int|null $user_id
  * @property string $state
- * @property string $mode apps (deploys the apps ServerOS deployed and copies their data) or machine (copies everything, then the rows swap their hardware)
+ * @property string $mode apps (deploys the apps Bastion deployed and copies their data) or machine (copies everything, then the rows swap their hardware)
  * @property Clone|null $clone a machine move's steps (MachineClones)
  * @property int|null $active_from
  * @property int $round

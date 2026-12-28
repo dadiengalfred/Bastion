@@ -16,7 +16,7 @@ final class GetMachineConnectionStatus extends Tool
     private const NEXT = [
         'waiting' => 'The install command hasn’t been run yet (or is still running). Check again in a little while.',
         'expired' => 'The command expired before the machine enrolled. add_machine gives a new one.',
-        'enrolled' => 'The daemon enrolled and is connecting to ServerOS.',
+        'enrolled' => 'The daemon enrolled and is connecting to Bastion.',
         'connected' => 'Connected; the first scan of its services is under way.',
         'discovered' => 'Connected and scanned. get_machine shows it.',
     ];

@@ -43,7 +43,7 @@ function awsDnsApp(): array
 
 /**
  * ACM, which asks for a validation record per name, and Cloudflare with example.com and the
- * records already in it (by name); records ServerOS makes are added to them.
+ * records already in it (by name); records Bastion makes are added to them.
  *
  * @param  array<string, list<array<string, mixed>>>  $records
  */
@@ -64,7 +64,7 @@ function fakeAwsAndCloudflare(array $records = [], string $host = 'shop.example.
         }
         if (str_contains($url, '/EDIST1/config')) {
             return $r->method() === 'GET'
-                ? Http::response(CloudFrontConfig::staticSite('ref', 'ServerOS: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false), 200, ['ETag' => 'ETAG-A', 'Content-Type' => 'text/xml'])
+                ? Http::response(CloudFrontConfig::staticSite('ref', 'Bastion: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false), 200, ['ETag' => 'ETAG-A', 'Content-Type' => 'text/xml'])
                 : Http::response('<Distribution/>', 200, ['Content-Type' => 'text/xml']);
         }
         if (! str_starts_with($url, 'https://api.cloudflare.com/client/v4/')) {
@@ -138,7 +138,7 @@ test('a record already there is kept, and one pointing elsewhere is left alone a
         ->and($dns[1]['error'])->toContain('a record for shop.example.com (A)');
 });
 
-test('removing the domain deletes only the records ServerOS made', function () {
+test('removing the domain deletes only the records Bastion made', function () {
     [$workspace, $app] = awsDnsApp();
     fakeAwsAndCloudflare([
         '_abc.shop.example.com' => [['id' => 'theirs-1', 'type' => 'CNAME', 'name' => '_abc.shop.example.com', 'content' => '_def.acm-validations.aws']],

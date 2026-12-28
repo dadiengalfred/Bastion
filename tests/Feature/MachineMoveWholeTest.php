@@ -34,7 +34,7 @@ function wholeFacts(string $hostname, int $boot, array $more = []): array
 }
 
 /**
- * Two machines in one workspace: move-test-a runs an app ServerOS deployed
+ * Two machines in one workspace: move-test-a runs an app Bastion deployed
  * and is in use, move-test-b is fresh, with the same OS and room to spare.
  *
  * @return array{0: Workspace, 1: Machine, 2: Machine, 3: string}
@@ -239,14 +239,14 @@ test('a destination that isn’t fresh, has another OS or too little disk, or an
         'move-test-b already runs nginx.'],
     'a unit of someone’s own' => [fn (Machine $from, Machine $to) => $to->forceFill(['inventory' => ['services' => [['key' => 'systemd:worker.service', 'name' => 'worker', 'kind' => 'other', 'status' => 'running', 'details' => ['origin' => 'user-created unit']]]]])->save(),
         'move-test-b already runs worker.'],
-    'an app ServerOS deployed' => [fn (Machine $from, Machine $to) => DaemonJob::query()->create(['id' => (string) Str::uuid(), 'machine_id' => $to->id, 'kind' => 'deploy', 'service' => 'blog', 'state' => 'succeeded', 'command' => ['job' => []]]),
-        'ServerOS has deployed apps on move-test-b.'],
+    'an app Bastion deployed' => [fn (Machine $from, Machine $to) => DaemonJob::query()->create(['id' => (string) Str::uuid(), 'machine_id' => $to->id, 'kind' => 'deploy', 'service' => 'blog', 'state' => 'succeeded', 'command' => ['job' => []]]),
+        'Bastion has deployed apps on move-test-b.'],
     'an app deployed since its last scan' => [function (Machine $from, Machine $to) {
         $to->forceFill(['inventory_scanned_at' => now()->subHour()])->save();
         DaemonJob::query()->create(['id' => (string) Str::uuid(), 'machine_id' => $to->id, 'kind' => 'deploy', 'service' => 'blog', 'state' => 'succeeded', 'command' => ['job' => []], 'finished_at' => now()->subMinutes(5)]);
-    }, 'ServerOS has deployed apps on move-test-b.'],
+    }, 'Bastion has deployed apps on move-test-b.'],
     'not scanned yet' => [fn (Machine $from, Machine $to) => $to->forceFill(['inventory' => null])->save(),
-        'ServerOS doesn’t know what move-test-b runs yet.'],
+        'Bastion doesn’t know what move-test-b runs yet.'],
     'too little disk' => [fn (Machine $from, Machine $to) => $to->forceFill(['disks' => [['mount' => '/', 'used' => 2 << 30, 'total' => 34 << 30]]])->save(),
         'move-test-b has 32 GB free, and everything on move-test-a takes 30 GB. Pick a machine with more disk.'],
     // Every real filesystem comes along, a data disk under /mnt too; a separate /boot stays behind.
@@ -548,7 +548,7 @@ test('a rollback while the new machine is offline ends once the old one is back 
     expect(wholeJobs($to, 'clone_stop'))->toBe([]);
     wholeFinish(wholeJobs($from, 'clone_start')[0], result: ['started' => ['docker.service', 'nginx.service', 'cron.service'], 'failed' => []]);
     expect($move->refresh())->state->toBe('rolled_back')
-        ->and($move->error)->toBe('move-test-b is offline. ServerOS stops everything the copy started on it once it’s back.');
+        ->and($move->error)->toBe('move-test-b is offline. Bastion stops everything the copy started on it once it’s back.');
 
     // Its hello brings the stop.
     wholeBack($to);

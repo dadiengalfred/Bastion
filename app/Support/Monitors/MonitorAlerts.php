@@ -57,8 +57,8 @@ class MonitorAlerts
     {
         return $this->post($url, [
             'event' => 'test',
-            'text' => "Test from ServerOS: alerts for {$workspace->name} will arrive here.",
-            'content' => "Test from ServerOS: alerts for {$workspace->name} will arrive here.",
+            'text' => "Test from Bastion: alerts for {$workspace->name} will arrive here.",
+            'content' => "Test from Bastion: alerts for {$workspace->name} will arrive here.",
         ]);
     }
 

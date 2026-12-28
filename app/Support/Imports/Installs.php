@@ -6,7 +6,7 @@ use App\Models\Machine;
 use App\Models\Workspace;
 
 /**
- * Where a platform ServerOS imports from runs in a workspace, from what the
+ * Where a platform Bastion imports from runs in a workspace, from what the
  * daemon found on each machine: Dokploy's own container (dokploy/dokploy,
  * a Swarm service named dokploy), or Coolify's (coollabsio/coolify, not its
  * helper, realtime or sentinel images).

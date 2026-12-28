@@ -128,7 +128,7 @@ test('owners and admins see where an entry came from, never staff’s own IP or 
     $this->actingAs($workspace->owner)->get($workspace->url().'/activity')
         ->assertInertia(fn (Assert $page) => $page
             ->where('canExport', true)
-            ->where('entries.0.user.name', 'ServerOS Support')
+            ->where('entries.0.user.name', 'Bastion Support')
             ->where('entries.0.origin', ['source' => 'web', 'client' => null, 'device' => null, 'ip' => null, 'userAgent' => null, 'requestId' => 'feed0000-1111'])
             ->where('entries.1.origin.device', 'Chrome on macOS')
             ->where('entries.1.origin.ip', '203.0.113.4'));
@@ -140,7 +140,7 @@ test('owners and admins see where an entry came from, never staff’s own IP or 
     $csv = $this->actingAs($workspace->owner)->get($workspace->url().'/activity/export')->streamedContent();
     expect($csv)
         ->toContain('203.0.113.4')->toContain(CHROME_MAC)->toContain('abcdef12-3456')
-        ->toContain('"ServerOS Support",,yes,web,,console.unlock')
+        ->toContain('"Bastion Support",,yes,web,,console.unlock')
         ->not->toContain('198.51.100.9')->not->toContain('StaffBrowser')->not->toContain('Boss')->not->toContain('boss@serveros.com');
 });
 
@@ -188,7 +188,7 @@ test('activity is kept for a year on every plan', function () {
     expect(mcpCall($pro, mcpKey($pro), 'get_activity')['data']['keepDays'])->toBe(365);
 });
 
-test('get_activity finds ServerOS Support, kinds of action, and people whose account is gone', function () {
+test('get_activity finds Bastion Support, kinds of action, and people whose account is gone', function () {
     $workspace = Workspace::factory()->create();
     logged($workspace, 'service.deploy', ['user_id' => $workspace->owner_id, 'source' => 'web']);
     logged($workspace, 'service.restart', ['user_id' => $workspace->owner_id]);
@@ -200,7 +200,7 @@ test('get_activity finds ServerOS Support, kinds of action, and people whose acc
 
     $support = $entries(['who' => 'support']);
     expect(array_column($support, 'action'))->toBe(['console.unlock'])
-        ->and($support[0]['who'])->toBe(['id' => null, 'name' => 'ServerOS Support', 'support' => true])
+        ->and($support[0]['who'])->toBe(['id' => null, 'name' => 'Bastion Support', 'support' => true])
         ->and(json_encode($support))->not->toContain('Boss')
         ->and(array_column($entries(['group' => 'deploys']), 'action'))->toBe(['service.deploy'])
         ->and($entries(['group' => 'deploys'])[0]['source'])->toBe('web')

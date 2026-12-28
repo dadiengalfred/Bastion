@@ -17,7 +17,7 @@ use RuntimeException;
  * holding a value: `bao://secret/shop#DB_PASSWORD` is the key DB_PASSWORD of
  * the secret shop in the mount secret.
  *
- * ServerOS never reads the value. As a deploy is sent, each secret is asked
+ * Bastion never reads the value. As a deploy is sent, each secret is asked
  * for wrapped (OpenBaoClient::wrapped), which gives a single-use token, and
  * the machine's daemon unwraps it. Only the reference is ever stored.
  */
@@ -92,7 +92,7 @@ final class SecretReferences
             [$path, $key] = array_pad(explode('#', substr($value, strlen(self::SCHEME)), 2), 2, '');
             $path = trim($path, '/');
             if (preg_match(self::PATH, $path) !== 1 || preg_match(self::KEY, $key) !== 1) {
-                throw new RuntimeException(self::say(':name isn’t a secret reference ServerOS can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.', ['name' => (string) $name]));
+                throw new RuntimeException(self::say(':name isn’t a secret reference Bastion can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.', ['name' => (string) $name]));
             }
             if (strlen($path) > self::MAX_PATH) {
                 throw new RuntimeException(self::say(':name points at a secret path longer than :max characters, which machines can’t take. Use a shorter path.', ['name' => (string) $name, 'max' => (string) self::MAX_PATH]));

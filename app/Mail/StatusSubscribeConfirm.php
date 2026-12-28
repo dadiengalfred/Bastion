@@ -33,7 +33,7 @@ class StatusSubscribeConfirm extends Mailable
                 'paragraphs' => ["Someone, hopefully you, asked for email updates from {$this->pageTitle}. Confirm and we’ll email you when something goes wrong and when it’s fixed."],
                 'button' => ['label' => 'Confirm updates', 'url' => $this->subscriber->confirmUrl()],
                 'note' => 'If it wasn’t you, ignore this email and nothing else will arrive.',
-                'footer' => ["Sent by ServerOS for {$this->pageTitle}."],
+                'footer' => ["Sent by Bastion for {$this->pageTitle}."],
             ]),
         );
     }

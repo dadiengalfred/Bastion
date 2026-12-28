@@ -17,7 +17,7 @@ final class AnthropicProvider extends AiModelProvider
             new ConnectField(
                 key: 'key',
                 label: self::t('API key'),
-                help: self::t('Make one in the Claude Console under API keys. ServerOS lists the key’s models to check it.'),
+                help: self::t('Make one in the Claude Console under API keys. Bastion lists the key’s models to check it.'),
                 link: 'https://platform.claude.com/settings/keys',
                 linkLabel: self::t('Open the Claude Console'),
                 placeholder: 'sk-ant-api03-…',

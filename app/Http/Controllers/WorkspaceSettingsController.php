@@ -227,7 +227,7 @@ class WorkspaceSettingsController extends Controller
                 'getsAlerts' => in_array($membership->role ?? null, ['owner', 'admin'], true),
             ],
             'chatAccounts' => ChatAccountController::props($workspace, $request->user()),
-            // Sample alerts to try on a phone, in the ServerOS app with the phone layout on.
+            // Sample alerts to try on a phone, in the Bastion app with the phone layout on.
             'pushTests' => MobileLayout::enabled($request->user()) ? TestPushes::for($workspace) : null,
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),

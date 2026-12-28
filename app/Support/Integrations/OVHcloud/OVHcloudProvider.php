@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Cache;
  * linked to machines by address, but only read (they're another API).
  * OVHcloud has no action objects for instances, so changes are followed by
  * watching the instance, and flavors and images have an id per region, so
- * ServerOS names them by their name and looks the id up in the region.
+ * Bastion names them by their name and looks the id up in the region.
  */
 final class OVHcloudProvider extends Provider implements LimitsServers, ManagesServers
 {
@@ -97,7 +97,7 @@ final class OVHcloudProvider extends Provider implements LimitsServers, ManagesS
                 key: 'endpoint',
                 label: self::t('OVHcloud account'),
                 secret: false,
-                help: self::t('Make keys opens OVHcloud’s token page with the rights ServerOS needs filled in. Sign in, set Validity to Unlimited and create the keys.'),
+                help: self::t('Make keys opens OVHcloud’s token page with the rights Bastion needs filled in. Sign in, set Validity to Unlimited and create the keys.'),
                 link: self::tokenLink('ovh-eu'),
                 linkLabel: self::t('Make keys'),
                 rules: ['required', 'string', 'in:'.implode(',', array_keys(OVHcloudClient::ENDPOINTS))],
@@ -147,7 +147,7 @@ final class OVHcloudProvider extends Provider implements LimitsServers, ManagesS
     public function describe(Capability $capability): string
     {
         return match ($capability) {
-            Capability::Servers => self::t('Matches the project’s instances, and the account’s dedicated servers, to your machines by IP address, and lists the ones that aren’t in ServerOS yet. Dedicated servers are only listed.'),
+            Capability::Servers => self::t('Matches the project’s instances, and the account’s dedicated servers, to your machines by IP address, and lists the ones that aren’t in Bastion yet. Dedicated servers are only listed.'),
             Capability::Resize => self::t('Moves a linked instance to another model with a disk at least as big, and restarts it. A flex model moves to any other flex model.'),
             Capability::Power => self::t('Restarts a linked instance gently, or hard reboots it, even when its daemon is offline.'),
             default => parent::describe($capability),
@@ -230,7 +230,7 @@ final class OVHcloudProvider extends Provider implements LimitsServers, ManagesS
             return [];
         }
         $linked = $rows->pluck('machine.name')->filter()->sort()->values();
-        $out = [(string) trans_choice(':count dedicated server is listed here. ServerOS only reads it.|:count dedicated servers are listed here. ServerOS only reads them.', $rows->count(), ['count' => $rows->count()])];
+        $out = [(string) trans_choice(':count dedicated server is listed here. Bastion only reads it.|:count dedicated servers are listed here. Bastion only reads them.', $rows->count(), ['count' => $rows->count()])];
         if ($linked->isNotEmpty()) {
             $out[] = (string) trans_choice(':machines is on a dedicated server, so it has no server actions here.|:machines are on dedicated servers, so they have no server actions here.', $linked->count(), ['machines' => $linked->implode(', ')]);
         }
@@ -750,7 +750,7 @@ final class OVHcloudProvider extends Provider implements LimitsServers, ManagesS
     }
 
     /**
-     * What an instance made by ServerOS costs: it's billed by the hour, so a
+     * What an instance made by Bastion costs: it's billed by the hour, so a
      * month is 730 hours of it.
      *
      * @param  array{hourly: string|null, monthly: string|null}  $flavor

@@ -69,7 +69,7 @@ export function defaultHealth(
 ): HealthForm {
     const chosen = path || template.health || '/';
     const checks = template.web && template.health !== null;
-    // ServerOS's setup for a framework with a known route (Laravel's /up) wants a 200.
+    // Bastion's setup for a framework with a known route (Laravel's /up) wants a 200.
     const known = methodOf(template) === 'template' && chosen !== '/';
 
     return {

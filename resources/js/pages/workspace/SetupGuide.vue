@@ -351,7 +351,7 @@ const machinesHref = computed(
                 />
                 <RailRow
                     :title="$t('API keys')"
-                    :description="$t('Automate ServerOS')"
+                    :description="$t('Automate Bastion')"
                     icon="code-fill"
                     :href="onWorkspace(settingsRoutes.api(workspace.slug)).url"
                 />

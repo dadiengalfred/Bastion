@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // What a Slack alert or deploy notice said, so ServerOS can redraw it when it's fixed or someone acts on it from its buttons.
+        // What a Slack alert or deploy notice said, so Bastion can redraw it when it's fixed or someone acts on it from its buttons.
         Schema::create('slack_messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('chat_post_id')->unique()->constrained()->cascadeOnDelete();

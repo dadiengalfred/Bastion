@@ -24,7 +24,7 @@ final class ServerChecks
 
         $checks[] = version_compare(PHP_VERSION, self::MIN_PHP, '>=')
             ? self::ok('php', 'PHP', PHP_VERSION.'.')
-            : self::fail('php', 'PHP', PHP_VERSION.' is too old: ServerOS needs '.self::MIN_PHP.' or newer.', 'Install PHP 8.4 (on Ubuntu, from the ondrej/php PPA), then point the web server at it.');
+            : self::fail('php', 'PHP', PHP_VERSION.' is too old: Bastion needs '.self::MIN_PHP.' or newer.', 'Install PHP 8.4 (on Ubuntu, from the ondrej/php PPA), then point the web server at it.');
 
         $missing = array_values(array_filter(self::EXTENSIONS, fn (string $extension) => ! extension_loaded($extension)));
         $checks[] = $missing === []

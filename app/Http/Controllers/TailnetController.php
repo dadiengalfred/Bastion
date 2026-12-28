@@ -80,7 +80,7 @@ class TailnetController extends Controller
             ->when($request->filled('integration'), fn ($query) => $query->where('integration_id', $request->integer('integration')))
             ->with(['integration', 'machine'])->latest('id')->first();
         if ($device === null) {
-            return response()->json(['error' => __(':name isn’t on a tailnet ServerOS knows about.', ['name' => $machine->name])], 404);
+            return response()->json(['error' => __(':name isn’t on a tailnet Bastion knows about.', ['name' => $machine->name])], 404);
         }
 
         try {

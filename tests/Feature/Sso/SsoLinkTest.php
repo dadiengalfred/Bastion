@@ -99,7 +99,7 @@ test('proving the account with its password links it, signs in through SSO, and 
     expect($line->user_id)->toBe($owner->id)
         ->and($line->subject)->toBe('Acme IdP')
         ->and($line->meta)->toMatchArray(['email' => 'boss@acme.com', 'proof' => 'password'])
-        ->and(ActivityLine::describe($line, true)['verb'])->toBe('linked their ServerOS account to');
+        ->and(ActivityLine::describe($line, true)['verb'])->toBe('linked their Bastion account to');
     $event = AccountEvent::query()->where('user_id', $owner->id)->where('event', 'sso.linked')->sole();
     expect(AccountEventLine::text($event))->toBe('Linked your account to Acme IdP at '.$workspace->name);
     auth()->logout();

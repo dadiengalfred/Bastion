@@ -5,7 +5,7 @@ namespace App\Support\Licensing;
 use Illuminate\Support\Number;
 
 /**
- * What a self-hosted install is offered when it runs without a ServerOS
+ * What a self-hosted install is offered when it runs without a Bastion
  * license: where to buy one and what it costs a year. It all comes from
  * config, so every place that offers a license says the same.
  */

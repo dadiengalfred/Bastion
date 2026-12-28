@@ -236,7 +236,7 @@ const th = 'px-3 py-2.5 text-left text-[12px]/4 font-medium';
             class="border-b border-(--ds-divider) px-5 py-3 text-[13px]/5 text-(--ds-text-muted)"
         >
             <template v-if="!allowed && selfHosted">
-                {{ $t('Your own domains need a ServerOS license.') + ' ' }}
+                {{ $t('Your own domains need the paid edition.') + ' ' }}
                 <Link
                     :href="licenseSettingsPath()"
                     class="text-(--ds-text) underline underline-offset-2"

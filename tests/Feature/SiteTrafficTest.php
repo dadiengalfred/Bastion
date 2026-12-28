@@ -231,7 +231,7 @@ test('the app page and machine settings say whether traffic is counted', functio
     $this->actingAs($workspace->owner)->get($base."/machines/{$machine->id}/settings")
         ->assertOk()
         ->assertInertia(fn ($page) => $page->where('traffic.enabled', false)
-            ->where('traffic.blocked', 'Update the ServerOS daemon on web-1 to v0.1.1-pre.46 or later to count traffic.'));
+            ->where('traffic.blocked', 'Update the Bastion daemon on web-1 to v0.1.1-pre.46 or later to count traffic.'));
 });
 
 test('turning traffic on sends the machine a job, and its answer is kept', function () {
@@ -268,7 +268,7 @@ test('traffic can’t be turned on with an old daemon, without a proxy, or by a 
     $workspace->members()->attach($viewer, ['role' => 'viewer']);
 
     $this->actingAs($workspace->owner)->putJson($base."/machines/{$machine->id}/traffic", ['enabled' => true])
-        ->assertStatus(409)->assertJsonPath('error', 'Update the ServerOS daemon on web-1 to v0.1.1-pre.46 or later to count traffic.');
+        ->assertStatus(409)->assertJsonPath('error', 'Update the Bastion daemon on web-1 to v0.1.1-pre.46 or later to count traffic.');
 
     $machine->forceFill(['daemon_version' => '0.1.1-pre.46', 'proxy' => 'none'])->save();
     $this->actingAs($workspace->owner)->putJson($base."/machines/{$machine->id}/traffic", ['enabled' => true])

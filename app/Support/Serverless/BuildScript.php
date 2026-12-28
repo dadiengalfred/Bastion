@@ -26,7 +26,7 @@ final class BuildScript
             $exports[] = 'export '.$name.'='.escapeshellarg($value);
         }
         $lines = [
-            '# ServerOS serverless build: '.ServerlessApp::labelFor($app->framework, $app->provider).', deploy #'.$deployment->number,
+            '# Bastion serverless build: '.ServerlessApp::labelFor($app->framework, $app->provider).', deploy #'.$deployment->number,
             'set -eu',
             ...$exports,
             self::prelude(),

@@ -68,7 +68,7 @@ final class Schema
     }
 
     /** @return array<string, mixed> */
-    public static function service(string $description = 'The service: its key (like docker:4f2a… or nginx.service), its name, or the label it was given in ServerOS (as list_services shows).'): array
+    public static function service(string $description = 'The service: its key (like docker:4f2a… or nginx.service), its name, or the label it was given in Bastion (as list_services shows).'): array
     {
         return self::string($description, maxLength: 300);
     }

@@ -95,10 +95,10 @@ const zoneStatus = computed<Record<string, string>>(() => ({
                         "
                         >{{
                             zone.managed === 0
-                                ? $t('No records from ServerOS')
+                                ? $t('No records from Bastion')
                                 : zone.managed === 1
-                                  ? $t('1 record from ServerOS')
-                                  : $t(':count records from ServerOS', {
+                                  ? $t('1 record from Bastion')
+                                  : $t(':count records from Bastion', {
                                         count: String(zone.managed),
                                     })
                         }}</span
@@ -111,7 +111,7 @@ const zoneStatus = computed<Record<string, string>>(() => ({
             >
                 {{
                     $t(
-                        'This token can’t see any zones. Give it Zone Read for the zones ServerOS may change.',
+                        'This token can’t see any zones. Give it Zone Read for the zones Bastion may change.',
                     )
                 }}
             </p>
@@ -121,7 +121,7 @@ const zoneStatus = computed<Record<string, string>>(() => ({
     <DashTray
         v-if="account"
         icon="layers-fill"
-        :title="$t('Records ServerOS manages')"
+        :title="$t('Records Bastion manages')"
         :meta="recordsMeta"
         panel-class="py-0.5"
     >
@@ -146,7 +146,7 @@ const zoneStatus = computed<Record<string, string>>(() => ({
                         >{{ record.type }} →
                         <span class="font-ui-mono">{{ record.content }}</span>
                         <template v-if="!record.created">
-                            · {{ $t('was there before ServerOS') }}</template
+                            · {{ $t('was there before Bastion') }}</template
                         ></span
                     >
                 </span>
@@ -191,7 +191,7 @@ const zoneStatus = computed<Record<string, string>>(() => ({
         <p v-else class="px-3.5 py-3 text-[13px]/5 text-fg-muted">
             {{
                 $t(
-                    'None yet. Deploy an app with a domain in one of these zones and ServerOS points it at the machine.',
+                    'None yet. Deploy an app with a domain in one of these zones and Bastion points it at the machine.',
                 )
             }}
         </p>

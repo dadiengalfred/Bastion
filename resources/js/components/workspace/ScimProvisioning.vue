@@ -403,7 +403,7 @@ const code =
                     <li>
                         {{
                             $t(
-                                'In Okta, open the app you use for ServerOS, or make one under Applications. In its General tab, edit App Settings and turn on SCIM provisioning.',
+                                'In Okta, open the app you use for Bastion, or make one under Applications. In its General tab, edit App Settings and turn on SCIM provisioning.',
                             )
                         }}
                     </li>
@@ -456,7 +456,7 @@ const code =
                     <li>
                         {{ $t('In Entra ID, go to') }}
                         <span :class="code">Enterprise applications</span>
-                        {{ $t('and open your ServerOS app, or make one with') }}
+                        {{ $t('and open your Bastion app, or make one with') }}
                         <span :class="code">Create your own application</span>
                         ({{ $t('a non-gallery app') }}).
                     </li>
@@ -494,7 +494,7 @@ const code =
                 >
                     {{
                         $t(
-                            'Deactivating or unassigning someone removes them from :name and stops Google sign-in on your domain letting them back in. Their ServerOS account stays, since they may be in other workspaces. The owner is never removed.',
+                            'Deactivating or unassigning someone removes them from :name and stops Google sign-in on your domain letting them back in. Their Bastion account stays, since they may be in other workspaces. The owner is never removed.',
                             { name: workspaceName },
                         )
                     }}

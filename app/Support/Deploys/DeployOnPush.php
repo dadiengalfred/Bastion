@@ -67,8 +67,8 @@ final class DeployOnPush
         [$owner, $repository] = explode('/', $name, 2);
         if (app(GitHubApp::class)->tokenFor($workspace, $owner, $repository) === null) {
             return GitHubApp::connected($workspace, $owner)
-                ? "The ServerOS app on GitHub can’t see {$name}. Add it to the app’s repositories on GitHub, then turn this on."
-                : "Connect GitHub in Settings › General and give the ServerOS app {$name}, then turn this on. Pushes reach ServerOS through it.";
+                ? "The Bastion app on GitHub can’t see {$name}. Add it to the app’s repositories on GitHub, then turn this on."
+                : "Connect GitHub in Settings › General and give the Bastion app {$name}, then turn this on. Pushes reach Bastion through it.";
         }
 
         return null;

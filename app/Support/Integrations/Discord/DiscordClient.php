@@ -31,10 +31,10 @@ final class DiscordClient extends ProviderClient
                 ['name' => '4 hours', 'value' => 240], ['name' => '8 hours', 'value' => 480], ['name' => '24 hours', 'value' => 1440],
             ]],
         ]],
-        ['name' => 'link', 'type' => 1, 'description' => 'Link your Discord account to your ServerOS account', 'options' => [
-            ['type' => 3, 'name' => 'code', 'description' => 'The code from your profile in ServerOS', 'required' => true, 'max_length' => 20],
+        ['name' => 'link', 'type' => 1, 'description' => 'Link your Discord account to your Bastion account', 'options' => [
+            ['type' => 3, 'name' => 'code', 'description' => 'The code from your profile in Bastion', 'required' => true, 'max_length' => 20],
         ]],
-        ['name' => 'help', 'type' => 1, 'description' => 'What ServerOS can do here'],
+        ['name' => 'help', 'type' => 1, 'description' => 'What Bastion can do here'],
     ];
 
     protected function baseUrl(): string
@@ -70,7 +70,7 @@ final class DiscordClient extends ProviderClient
             10004 => new IntegrationFailed($this->t('The bot isn’t in that server any more. Connect Discord again to add it back.'), IntegrationFailed::CREDENTIALS, $response->status()),
             10008 => new IntegrationFailed($this->t('Discord can’t find that message. It may have been deleted.'), IntegrationFailed::NOT_FOUND, $response->status()),
             default => $response->status() === 401
-                ? new IntegrationFailed($this->t('Discord turned the panel’s bot token down. Whoever runs ServerOS needs to check DISCORD_BOT_TOKEN.'), IntegrationFailed::CREDENTIALS, 401)
+                ? new IntegrationFailed($this->t('Discord turned the panel’s bot token down. Whoever runs Bastion needs to check DISCORD_BOT_TOKEN.'), IntegrationFailed::CREDENTIALS, 401)
                 : null,
         };
     }

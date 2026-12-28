@@ -23,7 +23,7 @@ const props = defineProps<{
     workspaces: { slug: string; name: string }[];
 }>();
 
-const appName = computed(() => String(usePage().props.name ?? 'ServerOS'));
+const appName = computed(() => String(usePage().props.name ?? 'Bastion'));
 const form = useForm({ workspace: props.workspaces[0]?.slug ?? '' });
 const css = ref(props.theme.css);
 const copied = ref(false);

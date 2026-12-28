@@ -327,10 +327,10 @@ class IntegrationAccountController extends Controller
             default => __(':count machines are linked to their servers here.', ['count' => $linked->count()]),
         };
         if ($linked->isNotEmpty()) {
-            $out[] = __('On those machines you can resize, restart, power cycle, take snapshots and delete the server from ServerOS.');
+            $out[] = __('On those machines you can resize, restart, power cycle, take snapshots and delete the server from Bastion.');
         }
         if ($made > 0) {
-            $out[] = trans_choice('ServerOS made :count server here.|ServerOS made :count servers here.', $made, ['count' => $made]);
+            $out[] = trans_choice('Bastion made :count server here.|Bastion made :count servers here.', $made, ['count' => $made]);
         }
 
         return array_map('strval', [...$out, ...$provider->usage($integration)]);
@@ -343,7 +343,7 @@ class IntegrationAccountController extends Controller
         $active = $integration->operations()->whereIn('state', IntegrationOperation::ACTIVE)->count();
         $out = [];
         if ($linked > 0) {
-            $out[] = (string) trans_choice(':count machine loses resizing, restarts and snapshots from ServerOS.|:count machines lose resizing, restarts and snapshots from ServerOS.', $linked, ['count' => $linked]);
+            $out[] = (string) trans_choice(':count machine loses resizing, restarts and snapshots from Bastion.|:count machines lose resizing, restarts and snapshots from Bastion.', $linked, ['count' => $linked]);
         }
         if ($active > 0) {
             $out[] = (string) trans_choice(':count change in progress stops being followed.|:count changes in progress stop being followed.', $active, ['count' => $active]);

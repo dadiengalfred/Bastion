@@ -32,7 +32,7 @@ const host = computed(() => {
         :title="$t('Buy a license')"
         :description="
             $t(
-                'Support from the team for people running ServerOS themselves. Paid once a year, on :host.',
+                'Support from the team for people running Bastion themselves. Paid once a year, on :host.',
                 { host },
             )
         "

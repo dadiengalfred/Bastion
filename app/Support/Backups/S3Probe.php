@@ -16,7 +16,7 @@ class S3Probe
     public function check(array $s): ?string
     {
         $key = trim($s['prefix'].'/.serveros-check', '/');
-        $body = 'ServerOS can write here.';
+        $body = 'Bastion can write here.';
         $host = $s['path_style'] ? $s['endpoint'] : "{$s['bucket']}.{$s['endpoint']}";
         $path = '/'.($s['path_style'] ? $s['bucket'].'/' : '').implode('/', array_map('rawurlencode', explode('/', $key)));
         $headers = $this->sign($s, $host, $path, $body, gmdate('Ymd\THis\Z'));

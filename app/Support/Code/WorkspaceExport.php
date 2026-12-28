@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
 final class WorkspaceExport
 {
     public const array HEADER = [
-        "# Written by ServerOS from what's running now.",
+        "# Written by Bastion from what's running now.",
         '# Change it here, or keep using the panel.',
     ];
 

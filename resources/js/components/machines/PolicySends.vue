@@ -28,7 +28,7 @@ const lists = computed(() => policySends(props.settings));
             :key="line.key"
             class="ds-tile-row flex items-center gap-4 px-4 py-2.5"
             :title="
-                line.sent ? $t('Sent to ServerOS') : $t('Stays on your server')
+                line.sent ? $t('Sent to Bastion') : $t('Stays on your server')
             "
         >
             <span class="flex min-w-0 grow flex-col">

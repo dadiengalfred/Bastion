@@ -140,7 +140,7 @@ final class FakeGitLab
             return $anonymous ? Http::response(['message' => '401 Unauthorized'], 401) : Http::response(['id' => 7, 'username' => 'liam', 'name' => 'Liam']);
         }
         if ($segments === ['personal_access_tokens', 'self']) {
-            return Http::response(['id' => 1, 'name' => 'ServerOS', 'scopes' => $scopes, 'active' => true]);
+            return Http::response(['id' => 1, 'name' => 'Bastion', 'scopes' => $scopes, 'active' => true]);
         }
         if ($segments === ['projects'] && $method === 'GET') {
             $list = array_values(array_map(fn (array $p) => $this->public($p), array_filter($this->projects, fn (array $p) => ! $anonymous)));

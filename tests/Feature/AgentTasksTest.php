@@ -492,7 +492,7 @@ test('merging one agent’s pull request closes the others from the same message
         ->assertInertia(fn (Assert $page) => $page->where('task.agents.0.prState', 'merged')->where('task.agents.1.prState', 'closed'));
 });
 
-test('output that isn’t ServerOS’s can’t pass for its markers', function () {
+test('output that isn’t Bastion’s can’t pass for its markers', function () {
     $script = AgentSpec::script();
 
     expect($script)->toContain("sed 's/::serveros-/:: serveros-/g'")

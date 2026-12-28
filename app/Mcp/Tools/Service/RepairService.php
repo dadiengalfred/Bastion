@@ -24,7 +24,7 @@ final class RepairService extends Tool
     public function description(): string
     {
         return 'Repairs a container Pterodactyl set up whose Wings files are gone (details.needs_repair is "wings" in get_service, and list_issues shows it as service.needs_repair), so Docker will start it again. '
-            .'It is recreated with the same name, image, environment, ports, user, limits, network and data folders, without the /run/wings mounts, and with restart: unless-stopped so it comes back after a reboot. Its key changes (the result has the new one); its name in ServerOS and icon stay. If the new container won’t start, the old one is put back. '
+            .'It is recreated with the same name, image, environment, ports, user, limits, network and data folders, without the /run/wings mounts, and with restart: unless-stopped so it comes back after a reboot. Its key changes (the result has the new one); its name in Bastion and icon stay. If the new container won’t start, the old one is put back. '
             .'Ask the person first. Only for adopted containers, on an online machine. Returns the repair job; pass wait (up to 25 seconds) or follow it with get_job.';
     }
 

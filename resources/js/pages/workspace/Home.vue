@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
                 :href="updateHref"
                 :title="$t('Update available')"
                 :detail="
-                    $t('ServerOS :version is available. You’re on :current.', {
+                    $t('Bastion :version is available. You’re on :current.', {
                         version: panelUpdate.version,
                         current: panelUpdate.current,
                     })
@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
                 :href="updateHref"
                 :title="$t('Update available')"
                 :detail="
-                    $t('ServerOS :version is available. You’re on :current.', {
+                    $t('Bastion :version is available. You’re on :current.', {
                         version: panelUpdate.version,
                         current: panelUpdate.current,
                     })

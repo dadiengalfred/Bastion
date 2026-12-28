@@ -154,7 +154,7 @@ function ssoSpEncryptionKeys(string $name = 'sp'): array
 {
     static $pairs = [];
     if (! isset($pairs[$name])) {
-        $pair = SamlClient::generateKeyPair("ServerOS test {$name}", 2048);
+        $pair = SamlClient::generateKeyPair("Bastion test {$name}", 2048);
         $pairs[$name] = ['cert' => $pair['certificate'], 'key' => $pair['key']];
     }
 

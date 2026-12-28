@@ -223,7 +223,7 @@ test('trigger data reaches a command as variables, never as shell text', functio
     $machine->forceFill(['daemon_version' => 'v0.1.1-pre.30', 'last_seen_at' => now()])->save();
     $this->postJson('/api/hooks/workflows/'.$token, ['ref' => 'main'])->assertStatus(202);
     expect(DaemonJob::query()->where('kind', 'service_exec')->count())->toBe(1)
-        ->and(WorkflowRun::query()->latest('id')->first()->steps['c']['message'])->toContain('Update the ServerOS daemon on web-1');
+        ->and(WorkflowRun::query()->latest('id')->first()->steps['c']['message'])->toContain('Update the Bastion daemon on web-1');
 });
 
 test('events start the workflows waiting on them, once per cooldown', function () {
@@ -360,7 +360,7 @@ test('a step is the workflow’s doing: marked as such, without the IP of whoeve
         ->and($step->user_agent)->toBeNull();
 });
 
-test('stopping a run is recorded, and names ServerOS Support when staff did it', function () {
+test('stopping a run is recorded, and names Bastion Support when staff did it', function () {
     [$workspace, $machine] = flowWorkspace();
     $workflow = flow($workspace, [
         ['t', 'trigger', ['event' => 'manual']],
@@ -376,7 +376,7 @@ test('stopping a run is recorded, and names ServerOS Support when staff did it',
     $entry = Activity::query()->where('action', 'workflow.cancel')->sole();
     expect($entry->impersonation_session_id)->not->toBeNull()
         ->and($entry->meta)->toMatchArray(['run' => $run->id])
-        ->and(collect($run->refresh()->logs)->last()['message'])->toBe('Cancelled by ServerOS Support.');
+        ->and(collect($run->refresh()->logs)->last()['message'])->toBe('Cancelled by Bastion Support.');
 
     $this->post(flowUrl($workspace, "/{$workflow->id}/runs/{$run->id}/cancel"))->assertRedirect();
     expect(Activity::query()->where('action', 'workflow.cancel')->count())->toBe(1);

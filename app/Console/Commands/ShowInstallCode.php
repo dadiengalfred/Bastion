@@ -51,9 +51,9 @@ class ShowInstallCode extends Command
         $url = rtrim((string) config('app.url'), '/').'/install';
         if ($this->option('banner')) {
             $this->line('');
-            $this->line('  ServerOS isn’t set up yet. Open '.$url);
+            $this->line('  Bastion isn’t set up yet. Open '.$url);
             $this->line('  and enter this setup code: '.$value);
-            $this->line('  (see it again with: '.(Installer::docker() ? 'serveros-panel setup-code' : 'php artisan install:code').')');
+            $this->line('  (see it again with: '.(Installer::docker() ? 'bastion setup-code' : 'php artisan install:code').')');
             $this->line('');
 
             return self::SUCCESS;

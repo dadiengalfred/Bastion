@@ -12,7 +12,7 @@ use Throwable;
  * Sends one of the install's backups to an S3 destination, in two steps.
  * send() encrypts it to the recovery key as it's read (PanelBackupCipher)
  * and uploads it, in parts once it's bigger than one part. finish() then
- * removes the oldest beyond the number to keep, and serveros-panel only asks
+ * removes the oldest beyond the number to keep, and bastion only asks
  * for that once the whole backup was read without an error; otherwise it
  * asks discard() to remove what was sent. Only objects this install named
  * are ever removed: {prefix}/serveros-panel/{install id}/{yyyymmdd-hhmmss}.tar.enc.

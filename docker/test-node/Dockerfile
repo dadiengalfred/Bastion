@@ -1,4 +1,4 @@
-# A fresh Ubuntu 24.04 "VPS" for testing ServerOS locally: real systemd (the
+# A fresh Ubuntu 24.04 "VPS" for testing Bastion locally: real systemd (the
 # daemon installs as a systemd service), its own Docker for deploys, and SSH
 # for backup receivers. Built and started by docker/test-node/up.sh.
 FROM ubuntu:24.04

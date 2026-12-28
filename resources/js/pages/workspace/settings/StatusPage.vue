@@ -276,7 +276,7 @@ const focusRing =
                 {{
                     selfHosted
                         ? $t(
-                              'One status page for every machine needs a ServerOS license. Each machine can still have its own, from its Settings.',
+                              'One status page for every machine needs the paid edition. Each machine can still have its own, from its Settings.',
                           )
                         : ' ' +
                           $t(

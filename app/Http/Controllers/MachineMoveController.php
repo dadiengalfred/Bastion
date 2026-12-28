@@ -54,7 +54,7 @@ class MachineMoveController extends Controller
         abort_unless(MachineMoves::enabled($request->user()) && $machine->workspace_id === $workspace->id, 404);
         Gate::authorize('manageMachines', $workspace);
         $to = $this->target($request, $workspace, $machine);
-        // The whole machine, or only the apps ServerOS deployed: without one, whichever the check offers.
+        // The whole machine, or only the apps Bastion deployed: without one, whichever the check offers.
         $mode = $request->validate(['mode' => ['nullable', 'string', Rule::in(['apps', 'machine'])]])['mode'] ?? null;
 
         try {

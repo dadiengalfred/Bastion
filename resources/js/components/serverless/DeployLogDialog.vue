@@ -298,7 +298,7 @@ function copy(text: string): void {
                 v-if="deploy && deploy.notes.length"
                 ref="notesBox"
                 class="flex max-h-32 shrink-0 flex-col gap-0.5 overflow-y-auto rounded-[10px] border-[0.5px] border-edge-tray-panel bg-surface-tray-panel px-3.5 py-2.5 text-[12.5px]/[18px]"
-                :aria-label="$t('What ServerOS did')"
+                :aria-label="$t('What Bastion did')"
             >
                 <li
                     v-for="(note, index) in deploy.notes"

@@ -4,7 +4,7 @@ use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
-// serveros-panel upgrade, run against a stand-in for docker. Its own variables
+// bastion upgrade, run against a stand-in for docker. Its own variables
 // say which images can be pulled (FAKE_DOCKER_REGISTRY), which are on the
 // server (FAKE_DOCKER_LOCAL) and which one the web container runs. Linux only:
 // the script uses GNU sed.

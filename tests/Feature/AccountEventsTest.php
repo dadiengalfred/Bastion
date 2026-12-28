@@ -241,7 +241,7 @@ test('a change made while viewing as someone is theirs as Support, and in the ad
     $this->post(route('profile.avatar.update'), ['avatar' => UploadedFile::fake()->image('me.png')]);
 
     $event = AccountEvent::query()->sole();
-    expect(AccountEvent::forPerson($sam)[0])->toMatchArray(['text' => 'Changed your profile picture', 'by' => 'ServerOS Support', 'ip' => null])
+    expect(AccountEvent::forPerson($sam)[0])->toMatchArray(['text' => 'Changed your profile picture', 'by' => 'Bastion Support', 'ip' => null])
         ->and($event->staff_name)->toBe('Boss')
         ->and($event->impersonation_session_id)->not->toBeNull();
     $copy = AdminAction::query()->where('action', 'viewas.write')->sole();

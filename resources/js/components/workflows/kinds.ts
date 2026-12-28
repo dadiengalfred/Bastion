@@ -122,7 +122,7 @@ export const STEPS: Record<StepKind, StepDefinition> = {
         title: trans('Restart a service'),
         description: trans('Stops it and starts it again.'),
         ports: ['out', 'failed'],
-        help: trans('Restarts a service ServerOS manages.'),
+        help: trans('Restarts a service Bastion manages.'),
     },
     start: {
         kind: 'start',
@@ -177,7 +177,7 @@ export const STEPS: Record<StepKind, StepDefinition> = {
         ink: '#2563eb',
         icon: Archive,
         title: trans('Back up a machine'),
-        description: trans('Every service ServerOS manages on it.'),
+        description: trans('Every service Bastion manages on it.'),
         ports: ['out', 'failed'],
         help: trans('Backs up a machine to its destination now.'),
     },

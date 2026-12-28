@@ -167,7 +167,7 @@ test('/status and /machine answer in the alert chat and to linked members, and n
 
     // A private chat with someone who hasn't linked: no workspace data.
     tgUpdate($workspace, tgMessage('/status', 777, 777, 'private'))->assertOk();
-    expect($telegram->sent('sendMessage')[0]['text'])->toContain('doesn’t get alerts from ServerOS')->not->toContain('db-1');
+    expect($telegram->sent('sendMessage')[0]['text'])->toContain('doesn’t get alerts from Bastion')->not->toContain('db-1');
 
     tgLink($workspace, $workspace->owner, 777);
     $telegram->calls = [];

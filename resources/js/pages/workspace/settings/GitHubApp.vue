@@ -161,7 +161,7 @@ function remove(): void {
     if (
         !window.confirm(
             trans(
-                'Remove this GitHub App from ServerOS? Every workspace’s GitHub connection goes with it, and private repositories can’t be deployed until you set one up again.',
+                'Remove this GitHub App from Bastion? Every workspace’s GitHub connection goes with it, and private repositories can’t be deployed until you set one up again.',
             ),
         )
     ) {
@@ -240,7 +240,7 @@ const textarea =
                     :label="$t('Connect your GitHub account')"
                     :hint="
                         $t(
-                            'Install the app on your account or organisation and choose the repositories ServerOS may read. GitHub then asks you to authorize ServerOS, which confirms you manage that account.',
+                            'Install the app on your account or organisation and choose the repositories Bastion may read. GitHub then asks you to authorize Bastion, which confirms you manage that account.',
                         )
                     "
                 >
@@ -295,7 +295,7 @@ const textarea =
             :title="$t('Set up GitHub')"
             :description="
                 $t(
-                    'ServerOS needs a GitHub App of its own to deploy private repositories and to deploy when you push. You make it once for this install, and every workspace here can use it.',
+                    'Bastion needs a GitHub App of its own to deploy private repositories and to deploy when you push. You make it once for this install, and every workspace here can use it.',
                 )
             "
             :icon="GitBranch"

@@ -66,7 +66,7 @@ final class RunCommand extends Tool
         ServiceWork::requireManaged($service);
         ServiceWork::requireContainer($service);
         if (! $context->user->hasEnabledTwoFactorAuthentication()) {
-            throw new ToolError('Turn on two-factor authentication to use the console: the person can do that in ServerOS under Settings → Security. Commands can’t run until then.');
+            throw new ToolError('Turn on two-factor authentication to use the console: the person can do that in Bastion under Settings → Security. Commands can’t run until then.');
         }
 
         $key = (string) $service['key'];

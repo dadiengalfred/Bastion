@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Pushes from the webhooks ServerOS added to GitLab projects. Each webhook
+ * Pushes from the webhooks Bastion added to GitLab projects. Each webhook
  * has its own address and secret, which GitLab sends back as X-Gitlab-Token.
  */
 class GitLabWebhookController extends Controller

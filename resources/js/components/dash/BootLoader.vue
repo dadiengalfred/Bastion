@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import serverosMark from '@/components/dash/assets/serveros-mark.svg?raw';
 
-// The new dashboard's boot screen (resources/views/app.blade.php, #boot) in small: the ServerOS mark,
+// The new dashboard's boot screen (resources/views/app.blade.php, #boot) in small: the Bastion mark,
 // the row of pixels lighting up in the website's colours, and a line saying what's loading. For a
 // box that's waiting on something slow, like the repositories coming from GitHub.
 

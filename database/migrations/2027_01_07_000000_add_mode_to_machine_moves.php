@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('machine_moves', function (Blueprint $table) {
-            // apps: the apps ServerOS deployed are deployed again on the
+            // apps: the apps Bastion deployed are deployed again on the
             // destination and their data copied. machine: everything on the
             // source is copied to a fresh destination as it is, then the two
             // machines' rows swap their hardware.

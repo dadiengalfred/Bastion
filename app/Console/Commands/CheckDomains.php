@@ -30,7 +30,7 @@ class CheckDomains extends Command
                 continue;
             }
             if ($age > 14 * 24 * 60) {
-                $domain->forceFill(['state' => 'failed', 'error' => $direct ? 'Nothing pointed at this panel for two weeks. Check the DNS records and try again.' : 'Nothing pointed at ServerOS for two weeks. Check the DNS records and try again.'])->save();
+                $domain->forceFill(['state' => 'failed', 'error' => $direct ? 'Nothing pointed at this panel for two weeks. Check the DNS records and try again.' : 'Nothing pointed at Bastion for two weeks. Check the DNS records and try again.'])->save();
                 CustomDomains::forget();
 
                 continue;

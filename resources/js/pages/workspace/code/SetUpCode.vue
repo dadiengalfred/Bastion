@@ -85,7 +85,7 @@ const guide = computed<string[]>(() => {
     const name = props.project.name;
 
     return [
-        trans('# Set up ServerOS for :repo', { repo: repoName.value ?? name }),
+        trans('# Set up Bastion for :repo', { repo: repoName.value ?? name }),
         '',
         trans(
             'Write serveros.yml at the root of the repo. Describe what :project runs today, not what it should run one day.',
@@ -93,7 +93,7 @@ const guide = computed<string[]>(() => {
         ),
         '',
         trans(
-            'Read the live setup with the ServerOS MCP server first. It can see machines and services, but it can’t change them and never returns secret values.',
+            'Read the live setup with the Bastion MCP server first. It can see machines and services, but it can’t change them and never returns secret values.',
         ),
         '',
         trans('Write secrets as :ref, never the values.', {
@@ -102,7 +102,7 @@ const guide = computed<string[]>(() => {
         '',
         trans('## Before you start'),
         '',
-        trans('- Add the ServerOS MCP server to your agent: :url', {
+        trans('- Add the Bastion MCP server to your agent: :url', {
             url: props.mcpUrl,
         }),
         ...(stackLabel.value
@@ -533,7 +533,7 @@ function copyFile(): void {
                     <p class="text-[14px]/[22px] text-fg-tertiary">
                         {{
                             $t(
-                                'ServerOS can’t apply changes from code yet, so merging it changes nothing on your servers.',
+                                'Bastion can’t apply changes from code yet, so merging it changes nothing on your servers.',
                             )
                         }}
                     </p>

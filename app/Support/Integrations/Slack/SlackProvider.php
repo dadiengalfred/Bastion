@@ -55,7 +55,7 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
 
     public function unavailableNote(): string
     {
-        return self::t('Buttons on alerts and /serveros need the ServerOS Slack app, which whoever runs this install sets up. Until then, alerts can go to a Slack webhook.');
+        return self::t('Buttons on alerts and /serveros need the Bastion Slack app, which whoever runs this install sets up. Until then, alerts can go to a Slack webhook.');
     }
 
     public function connectPath(): string
@@ -80,7 +80,7 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
         }
         $token = (string) ($access['access_token'] ?? '');
         if (($access['token_type'] ?? 'bot') !== 'bot' || $token === '') {
-            throw new IntegrationFailed(self::t('Slack didn’t give ServerOS a bot token. Start connecting again.'), IntegrationFailed::CREDENTIALS);
+            throw new IntegrationFailed(self::t('Slack didn’t give Bastion a bot token. Start connecting again.'), IntegrationFailed::CREDENTIALS);
         }
         $account = $this->verify(['bot_token' => $token]);
 
@@ -158,7 +158,7 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
                 ? self::t('Alerts go to #:channel, with buttons to check a monitor now, restart the service behind it and mute it for an hour. A fixed monitor or machine changes its alert to fixed.', ['channel' => $alerts['name']])
                 : self::t('No channel gets alerts yet.'),
             $deploys !== null ? self::t('Each deploy is posted to #:channel, with a button to roll back to the version before.', ['channel' => $deploys['name']]) : null,
-            self::t('/serveros works in any channel of this Slack, for people linked to their ServerOS account.'),
+            self::t('/serveros works in any channel of this Slack, for people linked to their Bastion account.'),
         ]));
     }
 
@@ -172,7 +172,7 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
 
     public function disconnect(Integration $integration): string
     {
-        return self::t('Disconnected :name. The ServerOS app stays in your Slack until you remove it there.', ['name' => $integration->label]);
+        return self::t('Disconnected :name. The Bastion app stays in your Slack until you remove it there.', ['name' => $integration->label]);
     }
 
     /**
@@ -244,7 +244,7 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
             }
             $channel = $channels->get($id);
             if ($channel === null) {
-                throw new IntegrationFailed(self::t('The app can’t see that channel. Private channels show once the app is in them: /invite @ServerOS there.'), IntegrationFailed::NOT_FOUND, null, $purpose);
+                throw new IntegrationFailed(self::t('The app can’t see that channel. Private channels show once the app is in them: /invite @Bastion there.'), IntegrationFailed::NOT_FOUND, null, $purpose);
             }
             $out[$purpose] = ['id' => $channel['id'], 'name' => $channel['name']];
         }
@@ -258,8 +258,8 @@ final class SlackProvider extends Provider implements ConnectsWithOAuth, HasAcco
             ?? throw new IntegrationFailed(self::t('Pick a channel for alerts or deploys first.'), IntegrationFailed::INVALID, null, 'alerts');
         SlackChat::client($integration)->call('chat.postMessage', [
             'channel' => $channel['id'],
-            'text' => 'Test from ServerOS: alerts and deploys for '.$integration->workspace->name.' will arrive here.',
-            'blocks' => [SlackBlocks::section(':wave: '.SlackBlocks::escape('Test from ServerOS: alerts and deploys for '.$integration->workspace->name.' will arrive here, and '.SlackApp::COMMAND.' works in any channel.'))],
+            'text' => 'Test from Bastion: alerts and deploys for '.$integration->workspace->name.' will arrive here.',
+            'blocks' => [SlackBlocks::section(':wave: '.SlackBlocks::escape('Test from Bastion: alerts and deploys for '.$integration->workspace->name.' will arrive here, and '.SlackApp::COMMAND.' works in any channel.'))],
         ]);
 
         return self::t('Posted a test message in #:channel.', ['channel' => $channel['name']]);

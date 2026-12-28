@@ -21,7 +21,7 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
     /** What the account key needs: to find a free name, make the bucket and make its key. */
     public const array REQUIRED = ['listBuckets', 'writeBuckets', 'writeKeys'];
 
-    /** What the account key should have: to delete the keys ServerOS made, and to read how much is stored. */
+    /** What the account key should have: to delete the keys Bastion made, and to read how much is stored. */
     public const array OPTIONAL = ['deleteKeys', 'listFiles'];
 
     /** The daemon only uploads (S3 PutObject), so the bucket's key can only write files. */
@@ -55,7 +55,7 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
             new ConnectField(
                 key: 'application_key',
                 label: self::t('Application key'),
-                help: self::t('In Backblaze, open Application Keys and use the master key, or add a key with access to all buckets and Read and Write. ServerOS makes a separate key for each bucket it sets up, which can only write to that bucket.'),
+                help: self::t('In Backblaze, open Application Keys and use the master key, or add a key with access to all buckets and Read and Write. Bastion makes a separate key for each bucket it sets up, which can only write to that bucket.'),
                 placeholder: self::t('Paste the application key'),
                 rules: ['required', 'string', 'min:20', 'max:100', 'regex:/^\S+$/'],
             ),
@@ -80,7 +80,7 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
         $auth = $client->authorize();
 
         if ($auth['buckets'] !== [] || $auth['namePrefix'] !== null) {
-            throw new IntegrationFailed(self::t('This key only reaches :buckets. Use the master key or a key for all buckets, so ServerOS can make a bucket for backups.', ['buckets' => implode(', ', $auth['buckets']) ?: self::t('part of a bucket')]), IntegrationFailed::PERMISSION, field: 'application_key');
+            throw new IntegrationFailed(self::t('This key only reaches :buckets. Use the master key or a key for all buckets, so Bastion can make a bucket for backups.', ['buckets' => implode(', ', $auth['buckets']) ?: self::t('part of a bucket')]), IntegrationFailed::PERMISSION, field: 'application_key');
         }
         $missing = array_values(array_diff(self::REQUIRED, $auth['capabilities']));
         if ($missing !== []) {
@@ -108,7 +108,7 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
     {
         return array_values(array_filter([
             is_string($integration->meta['region'] ?? null) && $integration->meta['region'] !== '' ? ['label' => self::t('Region'), 'value' => $integration->meta['region']] : null,
-            ['label' => self::t('Buckets ServerOS made'), 'value' => (string) IntegrationBucket::query()->where('integration_id', $integration->id)->count()],
+            ['label' => self::t('Buckets Bastion made'), 'value' => (string) IntegrationBucket::query()->where('integration_id', $integration->id)->count()],
         ]));
     }
 
@@ -157,7 +157,7 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
             'accountId' => $client->accountId(),
             'bucketName' => $bucket->name,
             'bucketType' => 'allPrivate',
-            'bucketInfo' => ['managed-by' => 'ServerOS'],
+            'bucketInfo' => ['managed-by' => 'Bastion'],
             'lifecycleRules' => self::lifecycle($bucket->keepDays),
         ]);
         $region = $client->region();
@@ -271,8 +271,8 @@ final class BackblazeProvider extends Provider implements HasAccountPage, Stores
         $missing = array_filter(explode(',', (string) ($integration->meta['missing'] ?? '')));
 
         return array_values(array_filter([
-            in_array('listFiles', $missing, true) ? self::t('This key can’t list files, so ServerOS can’t show how much is stored. Give it listFiles to see it.') : null,
-            in_array('deleteKeys', $missing, true) ? self::t('This key can’t delete keys, so the keys ServerOS makes stay at Backblaze when a destination goes. Give it deleteKeys to have them deleted.') : null,
+            in_array('listFiles', $missing, true) ? self::t('This key can’t list files, so Bastion can’t show how much is stored. Give it listFiles to see it.') : null,
+            in_array('deleteKeys', $missing, true) ? self::t('This key can’t delete keys, so the keys Bastion makes stay at Backblaze when a destination goes. Give it deleteKeys to have them deleted.') : null,
         ]));
     }
 

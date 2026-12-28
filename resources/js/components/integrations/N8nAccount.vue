@@ -76,10 +76,10 @@ const meta = computed(() => {
     if (!account) return null;
 
     return workflows.value.length === 1
-        ? trans('1 workflow, :ready ServerOS can start', {
+        ? trans('1 workflow, :ready Bastion can start', {
               ready: String(ready.value.length),
           })
-        : trans(':count workflows, :ready ServerOS can start', {
+        : trans(':count workflows, :ready Bastion can start', {
               count: String(workflows.value.length),
               ready: String(ready.value.length),
           });
@@ -285,7 +285,7 @@ const shownExample = computed(
         </template>
     </DashTray>
 
-    <DashTray icon="code-fill" :title="$t('Call ServerOS from n8n')">
+    <DashTray icon="code-fill" :title="$t('Call Bastion from n8n')">
         <template #actions>
             <DashButton
                 v-if="account?.starter"
@@ -309,7 +309,7 @@ const shownExample = computed(
             <p class="text-[13px]/5 text-fg-tertiary">
                 {{
                     $t(
-                        'n8n’s HTTP Request node calls the ServerOS API with an API key. Make one in Settings › API: read-only to look things up, or one that can make changes to run workflows and restart services. In n8n, keep it as a Header Auth credential named Authorization, with Bearer, a space and the key as its value.',
+                        'n8n’s HTTP Request node calls the Bastion API with an API key. Make one in Settings › API: read-only to look things up, or one that can make changes to run workflows and restart services. In n8n, keep it as a Header Auth credential named Authorization, with Bearer, a space and the key as its value.',
                     )
                 }}
                 <Link
@@ -362,7 +362,7 @@ const shownExample = computed(
                     <p class="text-[12px]/4 text-fg-muted">
                         {{
                             $t(
-                                'Copy it, click an empty spot in an n8n workflow and paste. Then pick your ServerOS credential in the node.',
+                                'Copy it, click an empty spot in an n8n workflow and paste. Then pick your Bastion credential in the node.',
                             )
                         }}
                     </p>
@@ -380,7 +380,7 @@ const shownExample = computed(
                 />
                 <span class="flex min-w-0 flex-col gap-0.5">
                     <span class="text-fg-secondary">{{
-                        $t('ServerOS made :name in n8n :when.', {
+                        $t('Bastion made :name in n8n :when.', {
                             name: account.starter.name,
                             when: timeAgo(account.starter.at),
                         })
@@ -389,7 +389,7 @@ const shownExample = computed(
                         account.starter.key
                             ? account.starter.key.lastUsedAt
                                 ? $t(
-                                      'It calls ServerOS with the read-only key :name (:prefix…), last used :when.',
+                                      'It calls Bastion with the read-only key :name (:prefix…), last used :when.',
                                       {
                                           name: account.starter.key.name,
                                           prefix: account.starter.key.prefix,
@@ -399,7 +399,7 @@ const shownExample = computed(
                                       },
                                   )
                                 : $t(
-                                      'It calls ServerOS with the read-only key :name (:prefix…), not used yet. It’s off until you run it.',
+                                      'It calls Bastion with the read-only key :name (:prefix…), not used yet. It’s off until you run it.',
                                       {
                                           name: account.starter.key.name,
                                           prefix: account.starter.key.prefix,
@@ -410,7 +410,7 @@ const shownExample = computed(
                                     'Its API key was revoked. Make a new key in Settings › API and put it in the credential.',
                                 )
                               : $t(
-                                    'Add a Header Auth credential with a ServerOS API key to its HTTP Request node.',
+                                    'Add a Header Auth credential with a Bastion API key to its HTTP Request node.',
                                 )
                     }}</span>
                     <button
@@ -438,7 +438,7 @@ const shownExample = computed(
                 <DialogDescription class="text-[13px]/5 text-fg-tertiary">
                     {{
                         $t(
-                            'ServerOS makes a read-only API key for you, keeps it in n8n as a Header Auth credential, and makes a workflow that lists your machines with it. The workflow stays off until you run it.',
+                            'Bastion makes a read-only API key for you, keeps it in n8n as a Header Auth credential, and makes a workflow that lists your machines with it. The workflow stays off until you run it.',
                         )
                     }}
                 </DialogDescription>

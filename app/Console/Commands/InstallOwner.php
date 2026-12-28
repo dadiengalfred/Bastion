@@ -108,6 +108,6 @@ class InstallOwner extends Command
 
     private static function artisan(): string
     {
-        return Installer::docker() ? 'serveros-panel artisan' : 'php artisan';
+        return Installer::docker() ? 'bastion artisan' : 'php artisan';
     }
 }

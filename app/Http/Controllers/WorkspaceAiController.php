@@ -45,7 +45,7 @@ class WorkspaceAiController extends Controller
                 'accountId' => $accounts->get($provider),
                 'fallbacks' => $canManage && $keys->has($provider) ? AiFeatures::fallbacks($workspace, $provider) : [],
             ])->all()),
-            'agentUses' => $uses['own'] ? AiProviders::PROVIDERS[$uses['provider']]['label'].' · '.$uses['model'] : 'ServerOS',
+            'agentUses' => $uses['own'] ? AiProviders::PROVIDERS[$uses['provider']]['label'].' · '.$uses['model'] : 'Bastion',
             'canManage' => $canManage,
         ];
     }
@@ -188,7 +188,7 @@ class WorkspaceAiController extends Controller
         }
         $started = hrtime(true);
         try {
-            $answer = $ai->complete($target, 'You check that an API key works. Answer in one short sentence.', 'Say hello to ServerOS and name the model you are.', 120);
+            $answer = $ai->complete($target, 'You check that an API key works. Answer in one short sentence.', 'Say hello to Bastion and name the model you are.', 120);
         } catch (RuntimeException $e) {
             Activity::record($workspace, 'ai.test', AiProviders::PROVIDERS[$provider]['label'], null, $request->user(), ['ok' => false, 'model' => $target['model']]);
 

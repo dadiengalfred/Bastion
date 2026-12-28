@@ -122,7 +122,7 @@ final class Firewall
 
         return match (true) {
             $report === null => 'This machine’s daemon doesn’t report its firewall yet. Update it with “sudo serverosd update” to open and close ports from here.',
-            $backend === 'none' => 'No firewall is set for ServerOS to use on this machine. Set firewall to ufw, nftables or iptables in /etc/serveros/daemon.toml.',
+            $backend === 'none' => 'No firewall is set for Bastion to use on this machine. Set firewall to ufw, nftables or iptables in /etc/serveros/daemon.toml.',
             ! ($report['installed'] ?? false) => "{$backend} isn’t installed on this machine, so nothing can close a port.",
             ! ($report['active'] ?? false) => "{$backend} is installed but turned off, so it isn’t blocking anything. Turn it on on the machine, after allowing SSH.",
             default => null,
@@ -137,7 +137,7 @@ final class Firewall
 
         $listening = collect(self::view($machine)['ports'] ?? [])->firstWhere(fn (array $p) => $p['port'] === $port && $p['proto'] === $proto);
         if ($port === 22 || ($listening['ssh'] ?? false)) {
-            return "Port {$port} is SSH. Closing it could lock everyone out of {$machine->name}, so ServerOS won’t.";
+            return "Port {$port} is SSH. Closing it could lock everyone out of {$machine->name}, so Bastion won’t.";
         }
         if (($listening['exposure'] ?? null) === 'docker') {
             return "Port {$port} is published by a Docker container, and Docker’s rules come before the firewall’s. Publish it on 127.0.0.1 instead (“127.0.0.1:{$port}:” and the container’s port, in the compose file’s ports) and redeploy.";

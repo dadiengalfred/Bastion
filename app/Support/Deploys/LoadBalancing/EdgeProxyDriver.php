@@ -16,7 +16,7 @@ use App\Support\Projects\ProjectNetwork;
 use RuntimeException;
 
 /**
- * Dedicated or elected ServerOS edge machines: each chosen project machine
+ * Dedicated or elected Bastion edge machines: each chosen project machine
  * serves the app's domains using its own reverse proxy (Caddy, nginx, Apache
  * or Traefik) and sends requests over the project's WireGuard network to
  * every copy of the app (including copies on the entry machine itself).
@@ -366,7 +366,7 @@ final class EdgeProxyDriver extends LoadBalancerDriver
             return self::t(':machine isn’t reporting right now.', ['machine' => $node->name]);
         }
         if ($node->proxy === 'none') {
-            return self::t(':machine has no ServerOS reverse proxy enabled.', ['machine' => $node->name]);
+            return self::t(':machine has no Bastion reverse proxy enabled.', ['machine' => $node->name]);
         }
         if (! DaemonJobQueue::canRunMultiEntry($node)) {
             return self::t(':machine’s daemon is too old to act as a multi-entry edge proxy. Update it with “sudo serverosd update”.', ['machine' => $node->name]);

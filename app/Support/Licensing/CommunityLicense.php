@@ -30,7 +30,7 @@ final class CommunityLicense
 
     public static function shown(): bool
     {
-        return Edition::selfHosted() && ! app(Extensions::class)->hasSettingsItem('license');
+        return (bool) config('serveros.license.offer', false) && Edition::selfHosted() && ! app(Extensions::class)->hasSettingsItem('license');
     }
 
     /** @return list<string> */

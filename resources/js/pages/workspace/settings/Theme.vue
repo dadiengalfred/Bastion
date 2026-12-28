@@ -428,7 +428,7 @@ function shortDate(iso: string | null): string {
                     :aria-pressed="inUse === template.key"
                     :title="
                         template.description +
-                        (template.credit !== 'ServerOS'
+                        (template.credit !== 'Bastion'
                             ? ` (${template.credit})`
                             : '')
                     "
@@ -785,7 +785,7 @@ function shortDate(iso: string | null): string {
             :title="$t('Standard look')"
             :description="
                 $t(
-                    'Take the published theme off for everyone and go back to how ServerOS looks out of the box.',
+                    'Take the published theme off for everyone and go back to how Bastion looks out of the box.',
                 )
             "
         >

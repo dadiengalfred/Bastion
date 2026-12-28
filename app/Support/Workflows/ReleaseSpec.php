@@ -111,7 +111,7 @@ final class ReleaseSpec
         }
 
         return app(GitHubApp::class)->headCommit($workspace, $owner, $name, $branch)
-            ?? throw new RuntimeException("Couldn’t find the latest commit on {$branch} of {$owner}/{$name}. Check the branch exists and ServerOS’s GitHub App can read the repository.");
+            ?? throw new RuntimeException("Couldn’t find the latest commit on {$branch} of {$owner}/{$name}. Check the branch exists and Bastion’s GitHub App can read the repository.");
     }
 
     /**

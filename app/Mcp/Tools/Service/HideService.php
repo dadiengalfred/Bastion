@@ -20,7 +20,7 @@ final class HideService extends Tool
 
     public function description(): string
     {
-        return 'Hides services from ServerOS’s lists (the services lists, Home’s count, status pages and Needs attention), and stops alerts about them, without touching the machine: they keep running, or stay stopped, as they are. For clearing noise like old stopped containers or system units nobody manages. Pass service, or services for several on one machine. list_services with hidden: true shows what’s hidden; unhide_service brings them back. Ask the person first if it’s not what they asked for.';
+        return 'Hides services from Bastion’s lists (the services lists, Home’s count, status pages and Needs attention), and stops alerts about them, without touching the machine: they keep running, or stay stopped, as they are. For clearing noise like old stopped containers or system units nobody manages. Pass service, or services for several on one machine. list_services with hidden: true shows what’s hidden; unhide_service brings them back. Ask the person first if it’s not what they asked for.';
     }
 
     public function inputSchema(): array

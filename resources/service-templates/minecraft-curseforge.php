@@ -16,7 +16,7 @@ return [
         ['key' => 'CF_API_KEY', 'label' => 'CurseForge API key', 'secret' => true, 'required' => true, 'hint' => 'From console.curseforge.com, under API keys. Keys often contain $: type each $ twice ($$).'],
         ['key' => 'CF_PAGE_URL', 'label' => 'Modpack page', 'required' => true, 'hint' => 'Like https://www.curseforge.com/minecraft/modpacks/all-the-mods-10'],
         ['key' => 'MEMORY', 'label' => 'Memory', 'default' => '6G'],
-        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with ServerOS'],
+        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with Bastion'],
         ['key' => 'MAX_PLAYERS', 'label' => 'Max players', 'default' => '20'],
     ],
     'files' => [

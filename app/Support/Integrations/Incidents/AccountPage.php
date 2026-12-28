@@ -9,7 +9,7 @@ use App\Models\IntegrationIncident;
 use App\Support\Integrations\Provider;
 use App\Support\Integrations\Sentry\SentryProvider;
 
-/** The account page's parts for providers ServerOS sends things to. */
+/** The account page's parts for providers Bastion sends things to. */
 final class AccountPage
 {
     public const int EVENTS = 20;

@@ -61,12 +61,12 @@ test('without a domain the installer uses a name made from the server’s addres
 
     $run = fn (string $call): string => trim((string) shell_exec('bash -c '.escapeshellarg(implode("\n", $functions[0])."\n".$call)));
 
-    expect($run('ip_domain 203.0.113.10'))->toBe('203-0-113-10.sslip.io')
-        ->and($run('ip_domain 2a01:4f8:c17:b8f::2'))->toBe('2a01-4f8-c17-b8f--2.sslip.io')
+    expect($run('ip_domain 203.0.113.10'))->toBe('bastion.203-0-113-10.sslip.io')
+        ->and($run('ip_domain 2a01:4f8:c17:b8f::2'))->toBe('bastion.2a01-4f8-c17-b8f--2.sslip.io')
         ->and($run('is_ipv4 203.0.113.10 && echo yes'))->toBe('yes')
         ->and($run('is_ipv4 panel.example.com || echo no'))->toBe('no')
         ->and($script)->toContain('[ "$IP_DOMAIN" = 1 ] && [ -z "$EMAIL" ]')
-        ->toContain('serveros-panel domain panel.example.com');
+        ->toContain('bastion domain panel.example.com');
 });
 
 test('the docs only run commands in containers the compose file defines', function () {
@@ -82,8 +82,8 @@ test('the panel command moves an install to another domain', function () {
 
     expect($panel)->toContain('domain) domain "$@" ;;')
         ->toContain('set_env SERVEROS_DOMAIN "$name"')
-        ->toContain('serveros-panel domain <name> [email]')
-        ->and(selfHostedFile('docs/self-hosting.md'))->toContain('serveros-panel domain panel.example.com you@example.com');
+        ->toContain('bastion domain <name> [email]')
+        ->and(selfHostedFile('docs/self-hosting.md'))->toContain('bastion domain panel.example.com you@example.com');
 });
 
 /** The installer's shell functions by name, to run on their own. */

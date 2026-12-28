@@ -27,7 +27,7 @@ const slotParts = import.meta.glob<Component>(
                 id="home-empty-title"
                 class="text-center text-[16px]/6 font-medium tracking-[-0.015em] text-fg-primary"
             >
-                {{ $t('Welcome to ServerOS') }}
+                {{ $t('Welcome to Bastion') }}
             </h1>
             <p
                 class="text-center text-[13px]/5 font-medium tracking-[-0.005em] text-pretty text-fg-muted"

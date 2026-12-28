@@ -45,8 +45,8 @@ return [
         'website' => env('SERVEROS_WEBSITE_NAME'),
         'terms_url' => env('SERVEROS_TERMS_URL'),
         'privacy_url' => env('SERVEROS_PRIVACY_URL'),
-        'source_url' => env('SERVEROS_SOURCE_URL', 'https://github.com/serveroshq/panel'),
-        'discord_url' => env('SERVEROS_DISCORD_URL', 'https://discord.gg/serveros'),
+        'source_url' => env('SERVEROS_SOURCE_URL', 'https://github.com/dadiengalfred/Bastion'),
+        'discord_url' => env('SERVEROS_DISCORD_URL'),
         'agent_email' => env('SERVEROS_AGENT_EMAIL'),
     ],
 
@@ -57,31 +57,32 @@ return [
 
     'updates' => [
         'version_file' => base_path('VERSION'),
-        'feed_url' => env('SERVEROS_UPDATE_FEED_URL', 'https://api.github.com/repos/serveroshq/panel/releases?per_page=100'),
+        'feed_url' => env('SERVEROS_UPDATE_FEED_URL', 'https://api.github.com/repos/dadiengalfred/Bastion/releases?per_page=100'),
     ],
 
     // The card on a self-hosted install's home page asking its admins to
-    // donate or get a ServerOS license. SERVEROS_SUPPORT_ASK=false hides it.
+    // donate or get the paid edition. SERVEROS_SUPPORT_ASK=false hides it.
     'support_ask' => [
-        'enabled' => (bool) env('SERVEROS_SUPPORT_ASK', true),
-        'donate_url' => env('SERVEROS_DONATE_URL', 'https://serveros.com/donate'),
+        'enabled' => (bool) env('SERVEROS_SUPPORT_ASK', false),
+        'donate_url' => env('SERVEROS_DONATE_URL', ''),
     ],
 
-    // Where a self-hosted install's admins buy a ServerOS license, and what it
+    // Where a self-hosted install's admins buy the paid edition, and what it
     // costs a year by the machines it covers (prices in pence). Every place
     // the panel offers a license reads these.
     'license' => [
-        'url' => env('SERVEROS_LICENSE_URL', 'https://serveros.com/settings/licenses'),
+        'offer' => (bool) env('SERVEROS_LICENSE_OFFER', false),
+        'url' => env('SERVEROS_LICENSE_URL', ''),
         'currency' => env('SERVEROS_LICENSE_CURRENCY', 'GBP'),
         'prices' => [
-            ['machines' => 10, 'price' => (int) env('SERVEROS_LICENSE_PRICE_10', 19_900)],
-            ['machines' => 50, 'price' => (int) env('SERVEROS_LICENSE_PRICE_50', 99_900)],
-            ['machines' => 250, 'price' => (int) env('SERVEROS_LICENSE_PRICE_250', 399_900)],
+            ['machines' => 10, 'price' => (int) env('SERVEROS_LICENSE_PRICE_10', 0)],
+            ['machines' => 50, 'price' => (int) env('SERVEROS_LICENSE_PRICE_50', 0)],
+            ['machines' => 250, 'price' => (int) env('SERVEROS_LICENSE_PRICE_250', 0)],
         ],
     ],
 
     'telemetry' => [
-        'enabled' => (bool) env('SERVEROS_TELEMETRY', true),
+        'enabled' => (bool) env('SERVEROS_TELEMETRY', false),
         'url' => env('SERVEROS_TELEMETRY_URL', 'https://serveros.com/api/installs/ping'),
     ],
 
@@ -104,4 +105,8 @@ return [
 
     // How long a log search reads before it stops and offers to go on.
     'log_search_budget_ms' => (int) env('SERVEROS_LOG_SEARCH_BUDGET_MS', 2500),
+
+    // Bastion: free app addresses under a name of your own instead of sslip.io,
+    // per machine address, like "213.199.32.40=bastion.duckdns.org" (comma-separated).
+    'apps_domains' => (string) env('BASTION_APPS_DOMAINS', ''),
 ];

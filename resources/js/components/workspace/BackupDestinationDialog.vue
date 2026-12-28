@@ -412,7 +412,7 @@ const labelClass = 'text-[12.5px]/4 text-(--ds-text-muted)';
                                         {{
                                             shortcut.accounts.length
                                                 ? $t(
-                                                      'ServerOS can make the bucket and a key that only reaches it in :account.',
+                                                      'Bastion can make the bucket and a key that only reaches it in :account.',
                                                       {
                                                           account:
                                                               shortcut
@@ -421,7 +421,7 @@ const labelClass = 'text-[12.5px]/4 text-(--ds-text-muted)';
                                                       },
                                                   )
                                                 : $t(
-                                                      'Connect your :provider account and ServerOS makes the bucket and a key that only reaches it.',
+                                                      'Connect your :provider account and Bastion makes the bucket and a key that only reaches it.',
                                                       {
                                                           provider:
                                                               shortcut.name,
@@ -651,7 +651,7 @@ const labelClass = 'text-[12.5px]/4 text-(--ds-text-muted)';
                                 <p
                                     class="text-[12.5px]/4.5 text-(--ds-text-faint)"
                                 >
-                                    {{ $t('ServerOS adds a') }}
+                                    {{ $t('Bastion adds a') }}
                                     <code
                                         class="font-ui-mono text-(--ds-text-muted)"
                                         >serveros-backups</code

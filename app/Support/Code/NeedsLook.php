@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 
 /**
  * The parts of a workspace its files can't describe faithfully, from what
- * the machines report and how the apps were deployed: services ServerOS only
+ * the machines report and how the apps were deployed: services Bastion only
  * found, services it can't tell the kind of, and apps that didn't come from a
  * GitHub repository. Each one is also written as a comment in its file.
  *
@@ -41,14 +41,14 @@ final class NeedsLook
                 $names = self::names($found);
                 $items[] = [
                     'title' => count($found) === 1
-                        ? __(':service on :machine isn’t managed by ServerOS', ['service' => $names[0], 'machine' => $machine->name])
-                        : __(':count services on :machine aren’t managed by ServerOS', ['count' => count($found), 'machine' => $machine->name]),
+                        ? __(':service on :machine isn’t managed by Bastion', ['service' => $names[0], 'machine' => $machine->name])
+                        : __(':count services on :machine aren’t managed by Bastion', ['count' => count($found), 'machine' => $machine->name]),
                     'body' => count($found) === 1
-                        ? __('ServerOS found it but doesn’t control it, so :path only lists it.', ['path' => $path])
-                        : __('ServerOS found :names but doesn’t control them, so :path only lists them.', ['names' => self::join($names), 'path' => $path]),
+                        ? __('Bastion found it but doesn’t control it, so :path only lists it.', ['path' => $path])
+                        : __('Bastion found :names but doesn’t control them, so :path only lists them.', ['names' => self::join($names), 'path' => $path]),
                     'icon' => 'machines-fill',
                     'path' => $path,
-                    'comment' => ['# Needs a look: ServerOS found '.self::join($names).' but doesn’t control '.(count($found) === 1 ? 'it' : 'them').', so this file only lists '.(count($found) === 1 ? 'it' : 'them').'.'],
+                    'comment' => ['# Needs a look: Bastion found '.self::join($names).' but doesn’t control '.(count($found) === 1 ? 'it' : 'them').', so this file only lists '.(count($found) === 1 ? 'it' : 'them').'.'],
                 ];
             }
 

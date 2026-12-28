@@ -29,7 +29,7 @@ final class GetServiceLogs extends Tool
     public function description(): string
     {
         return 'Fetches the latest log lines of a service from its machine (docker logs, journalctl…), oldest first, like the Logs tab on its page. lines is how many (10–5000, default 200); contains keeps only lines with that text (any case). It asks the machine and waits for the answer (wait, default 20 seconds); if the machine is slow, it returns the job instead: call get_job with its id for the lines (result.lines). '
-            .'The service must be adopted by ServerOS (managed: true) and the machine online. For logs ServerOS has collected over time, across services, use the Logs tools instead.';
+            .'The service must be adopted by Bastion (managed: true) and the machine online. For logs Bastion has collected over time, across services, use the Logs tools instead.';
     }
 
     public function inputSchema(): array

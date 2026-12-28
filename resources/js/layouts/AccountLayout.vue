@@ -144,7 +144,7 @@ const focusRing =
                     class="size-4.5 shrink-0 object-contain invert dark:invert-0"
                 />
                 <span class="text-[15px]/4.5 font-semibold tracking-[-0.01em]">
-                    {{ ' ' + $t('ServerOS') + ' ' }}
+                    {{ ' ' + $t('Bastion') + ' ' }}
                 </span>
             </a>
 

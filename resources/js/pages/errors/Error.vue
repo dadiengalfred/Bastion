@@ -48,7 +48,7 @@ const copy: Record<number, { title: string; body: string }> = {
     503: {
         title: trans('Back in a moment'),
         body: trans(
-            'We’re updating ServerOS right now. Your machines and apps keep running. Try again in a minute.',
+            'We’re updating Bastion right now. Your machines and apps keep running. Try again in a minute.',
         ),
     },
 };
@@ -99,7 +99,7 @@ function back(): void {
                     class="size-[22px] object-contain"
                 />
                 <span class="text-[17px] font-semibold tracking-[-0.025em]">
-                    ServerOS
+                    Bastion
                 </span>
             </a>
         </header>

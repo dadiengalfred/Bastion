@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The n8n workflows of an account, and how each one can be started from
- * ServerOS: through the production URL of its Webhook trigger, read from
+ * Bastion: through the production URL of its Webhook trigger, read from
  * the workflow's nodes.
  *
  * @phpstan-type Webhook array{node: string, path: string, url: string|null, method: string|null, answers: bool, auth: string, problem: string|null}
@@ -20,7 +20,7 @@ final class N8nWorkflows
 {
     public const string NODE_TYPE = 'n8n-nodes-base.webhook';
 
-    /** The methods that carry a JSON body, in the order ServerOS prefers them. */
+    /** The methods that carry a JSON body, in the order Bastion prefers them. */
     private const array BODY_METHODS = ['POST', 'PUT', 'PATCH'];
 
     private const int CACHE_SECONDS = 60;
@@ -99,7 +99,7 @@ final class N8nWorkflows
     }
 
     /**
-     * What a workflow is, from its JSON, and the webhook ServerOS would call.
+     * What a workflow is, from its JSON, and the webhook Bastion would call.
      *
      * @param  array<string, mixed>  $workflow
      * @return Listed
@@ -115,7 +115,7 @@ final class N8nWorkflows
         $id = (string) $workflow['id'];
         $webhook = is_array($picked) ? self::webhook($picked, $id, $instance) : null;
         $problem = match (true) {
-            $hooks === [] => self::t('It doesn’t start with a Webhook trigger. Add one in n8n to start it from ServerOS.'),
+            $hooks === [] => self::t('It doesn’t start with a Webhook trigger. Add one in n8n to start it from Bastion.'),
             $enabled === [] => self::t('Its Webhook trigger is turned off in n8n.'),
             $webhook === null => self::t('Its Webhook node :name is gone.', ['name' => (string) $node]),
             default => $webhook['problem'],
@@ -134,7 +134,7 @@ final class N8nWorkflows
     /**
      * A Webhook node's production URL, the way n8n builds it: the path as
      * typed (the node's webhookId when it's empty), after /webhook/. A path
-     * with route parameters needs values ServerOS doesn't have, so it isn't used.
+     * with route parameters needs values Bastion doesn't have, so it isn't used.
      *
      * @param  array<string, mixed>  $node
      * @return Webhook
@@ -158,9 +158,9 @@ final class N8nWorkflows
         $respond = (string) ($parameters['responseMode'] ?? 'onReceived');
 
         $problem = match (true) {
-            $dynamic => self::t('Its webhook path has a route parameter in it. Use a fixed path to start it from ServerOS.'),
+            $dynamic => self::t('Its webhook path has a route parameter in it. Use a fixed path to start it from Bastion.'),
             $method === null => self::t('Its webhook only takes :methods. Set its HTTP Method to POST.', ['methods' => implode(', ', $methods)]),
-            $auth !== 'none' => self::t('Its webhook asks for a login, which ServerOS can’t send. Set its Authentication to None and keep the long random path n8n made.'),
+            $auth !== 'none' => self::t('Its webhook asks for a login, which Bastion can’t send. Set its Authentication to None and keep the long random path n8n made.'),
             default => null,
         };
 
@@ -176,7 +176,7 @@ final class N8nWorkflows
     }
 
     /**
-     * The ServerOS workflows with a step that starts one of this account's n8n workflows.
+     * The Bastion workflows with a step that starts one of this account's n8n workflows.
      *
      * @return list<array{id: int, name: string, enabled: bool, n8n: list<string>}>
      */

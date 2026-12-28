@@ -71,7 +71,7 @@ class InstallController extends Controller
             'current' => $current,
             'progress' => $progress,
             'docker' => Installer::docker(),
-            'codeCommand' => Installer::docker() ? 'serveros-panel setup-code' : 'php artisan install:code',
+            'codeCommand' => Installer::docker() ? 'bastion setup-code' : 'php artisan install:code',
             'guideUrl' => DocsUrl::page('guides', 'self-hosting'),
             ...match ($step) {
                 'check' => ['checks' => $checks->run()],
@@ -596,7 +596,7 @@ class InstallController extends Controller
             'username' => $saved ? ($smtp['username'] ?? null) : null,
             'hasPassword' => $saved && filled($smtp['password'] ?? null),
             'fromAddress' => $saved ? config('mail.from.address') : null,
-            'fromName' => config('mail.from.name') ?: 'ServerOS',
+            'fromName' => config('mail.from.name') ?: 'Bastion',
         ];
     }
 

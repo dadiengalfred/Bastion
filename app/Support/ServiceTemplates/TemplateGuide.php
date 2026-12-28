@@ -95,13 +95,13 @@ final class TemplateGuide
         $name = $this->template->name;
 
         if ($this->template->composeFromRepo()) {
-            return 'Deploy the Docker Compose file in your repository to a VPS you rent: how ServerOS runs it from GitHub, gives it a domain with HTTPS, and how to run it by hand.';
+            return 'Deploy the Docker Compose file in your repository to a VPS you rent: how Bastion runs it from GitHub, gives it a domain with HTTPS, and how to run it by hand.';
         }
         if ($this->template->isApp()) {
-            return "Deploy your {$name} app to a VPS you rent: the Dockerfile it needs, the settings, and how to run it with ServerOS from GitHub or by hand with Docker.";
+            return "Deploy your {$name} app to a VPS you rent: the Dockerfile it needs, the settings, and how to run it with Bastion from GitHub or by hand with Docker.";
         }
 
-        return "Run {$name} on a VPS you rent: the Docker Compose file, the settings it needs, and how to set it up in one click with ServerOS or by hand.";
+        return "Run {$name} on a VPS you rent: the Docker Compose file, the settings it needs, and how to set it up in one click with Bastion or by hand.";
     }
 
     private function intro(): string
@@ -110,7 +110,7 @@ final class TemplateGuide
         $rest = rtrim($this->template->description, '.');
 
         if ($this->template->isApp()) {
-            return "{$rest}. Any Linux server with Docker can run it: a VPS from Hetzner, DigitalOcean, OVH or anyone else, or a computer under your desk. Your code stays in your repository, the server stays on your account, and the app keeps running whatever happens to ServerOS.";
+            return "{$rest}. Any Linux server with Docker can run it: a VPS from Hetzner, DigitalOcean, OVH or anyone else, or a computer under your desk. Your code stays in your repository, the server stays on your account, and the app keeps running whatever happens to Bastion.";
         }
         if ($this->isGame()) {
             return "{$rest}. A rented server keeps the world online when your own computer is off, with nobody's PC paying for it in lag. It runs in Docker on any Linux server, and stays yours: your provider, your bill, your saves.";
@@ -146,17 +146,17 @@ final class TemplateGuide
     private function steps(): array
     {
         $name = $this->template->name;
-        $connect = ['Connect your server', 'Install the ServerOS daemon with one command from the panel. It connects out to ServerOS, so there are no ports to open, and it finds what the server already runs.'];
+        $connect = ['Connect your server', 'Install the Bastion daemon with one command from the panel. It connects out to Bastion, so there are no ports to open, and it finds what the server already runs.'];
 
         if ($this->template->isApp()) {
             return [
                 $connect,
                 ['Deploy from GitHub', $this->template->composeFromRepo()
-                    ? "Open the machine, press Deploy service and choose Custom. Paste your repository's link. ServerOS reads the latest commit, finds the Compose file and the port it publishes."
-                    : "Open the machine, press Deploy service and choose Custom. Paste your repository's link. ServerOS reads the latest commit and works out it's {$name}."],
+                    ? "Open the machine, press Deploy service and choose Custom. Paste your repository's link. Bastion reads the latest commit, finds the Compose file and the port it publishes."
+                    : "Open the machine, press Deploy service and choose Custom. Paste your repository's link. Bastion reads the latest commit and works out it's {$name}."],
                 ['Check the settings', $this->settingsSentence()],
-                ['Add a domain', 'Type the domain you want. ServerOS shows the DNS record to add and sets up HTTPS with Let\'s Encrypt once it points at the machine.'],
-                ['Deploy', 'ServerOS builds it, starts it and checks it answers before sending traffic to it. Turn on deploy on push and every push to your branch goes live the same way.'],
+                ['Add a domain', 'Type the domain you want. Bastion shows the DNS record to add and sets up HTTPS with Let\'s Encrypt once it points at the machine.'],
+                ['Deploy', 'Bastion builds it, starts it and checks it answers before sending traffic to it. Turn on deploy on push and every push to your branch goes live the same way.'],
             ];
         }
 
@@ -166,7 +166,7 @@ final class TemplateGuide
             ['Check the settings', $this->settingsSentence()],
         ];
         if ($this->template->web) {
-            $steps[] = ['Add a domain', 'Type the domain you want. ServerOS shows the DNS record to add and sets up HTTPS with Let\'s Encrypt once it points at the machine.'];
+            $steps[] = ['Add a domain', 'Type the domain you want. Bastion shows the DNS record to add and sets up HTTPS with Let\'s Encrypt once it points at the machine.'];
         }
         $steps[] = ['Deploy', $this->isGame()
             ? 'Press Deploy and follow it on the machine\'s Deployments tab. The server shows up with its CPU and memory, and you can restart it, read its logs and back up its world from the panel.'
@@ -204,7 +204,7 @@ final class TemplateGuide
             return 'Add this Dockerfile to your project, build the image on the server, and run it with your settings in a .env file. It listens on the machine only, so put a reverse proxy like Caddy or nginx in front of it for your domain and HTTPS.';
         }
 
-        $text = 'Install Docker, make a folder with these files, and start it with Docker Compose. The Compose file is the one ServerOS runs, and the .env file fills in what the panel would.';
+        $text = 'Install Docker, make a folder with these files, and start it with Docker Compose. The Compose file is the one Bastion runs, and the .env file fills in what the panel would.';
         if ($this->template->web && $this->isPrivate()) {
             $text .= ' It listens on the machine only, so put a reverse proxy like Caddy or nginx in front of it for your domain and HTTPS.';
         } elseif ($this->isGame()) {
@@ -382,16 +382,16 @@ final class TemplateGuide
             $faq[] = ['Do my containers get the settings?', 'Settings you add in the deploy dialog fill in ${NAME} in the Compose file, the same as a .env file beside it. Pass them on under a service\'s environment, like `DATABASE_URL: ${DATABASE_URL}`.'];
         }
         $faq[] = match (true) {
-            $this->template->composeFromRepo() => ['How do I update it?', 'Push to your repository. With deploy on push turned on, ServerOS fetches the new commit and runs docker compose up again, which recreates the containers that changed, so they restart briefly. By hand, run `git pull` then `docker compose up -d --build`.'],
-            $this->template->isApp() => ['How do I update it?', 'Push to your repository. With deploy on push turned on, ServerOS builds the new commit, checks it answers and only then switches traffic to it, so a broken build never goes live. By hand, pull your code, build the image again and recreate the container.'],
-            default => ["How do I update {$name}?", 'Run `docker compose pull` then `docker compose up -d` in its folder. If the image is pinned to a version in the Compose file, change the tag first. ServerOS takes a snapshot of a service\'s data before each deploy, so an update that goes wrong can be undone.'],
+            $this->template->composeFromRepo() => ['How do I update it?', 'Push to your repository. With deploy on push turned on, Bastion fetches the new commit and runs docker compose up again, which recreates the containers that changed, so they restart briefly. By hand, run `git pull` then `docker compose up -d --build`.'],
+            $this->template->isApp() => ['How do I update it?', 'Push to your repository. With deploy on push turned on, Bastion builds the new commit, checks it answers and only then switches traffic to it, so a broken build never goes live. By hand, pull your code, build the image again and recreate the container.'],
+            default => ["How do I update {$name}?", 'Run `docker compose pull` then `docker compose up -d` in its folder. If the image is pinned to a version in the Compose file, change the tag first. Bastion takes a snapshot of a service\'s data before each deploy, so an update that goes wrong can be undone.'],
         };
 
         if ($volumes !== []) {
-            $faq[] = ["How do I back up {$name}?", 'Copy its volumes somewhere other than the server, on a schedule. ServerOS Backups do that for every service it runs: daily or weekly, to an S3 bucket or another of your machines, with restores from the panel.'];
+            $faq[] = ["How do I back up {$name}?", 'Copy its volumes somewhere other than the server, on a schedule. Bastion Backups do that for every service it runs: daily or weekly, to an S3 bucket or another of your machines, with restores from the panel.'];
         }
 
-        $faq[] = ['Does ServerOS host it for me?', 'No. It runs on a server you rent from any provider, on your account. ServerOS is the panel: it deploys it, watches it, backs it up and shows its logs, and if you stop using ServerOS it keeps running.'];
+        $faq[] = ['Does Bastion host it for me?', 'No. It runs on a server you rent from any provider, on your account. Bastion is the panel: it deploys it, watches it, backs it up and shows its logs, and if you stop using Bastion it keeps running.'];
 
         return $faq;
     }
@@ -405,7 +405,7 @@ final class TemplateGuide
         }
         if ($this->isPrivate()) {
             return $this->template->web
-                ? "Port {$port}, on the machine only. Visitors reach it through a reverse proxy on your domain with HTTPS, which ServerOS sets up when you add one. You can change the port if something else uses it."
+                ? "Port {$port}, on the machine only. Visitors reach it through a reverse proxy on your domain with HTTPS, which Bastion sets up when you add one. You can change the port if something else uses it."
                 : "Port {$port}, on the machine only, so it isn't reachable from the internet. Apps on the same machine connect to it there, and apps in Docker through Docker's bridge address.";
         }
 

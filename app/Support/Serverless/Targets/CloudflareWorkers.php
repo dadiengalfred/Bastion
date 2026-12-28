@@ -67,7 +67,7 @@ final class CloudflareWorkers implements Target
     {
         $version = is_string($output['version_id'] ?? null) ? $output['version_id'] : null;
         if ($version === null) {
-            throw new ServerlessFailed(__('wrangler finished without saying which version it uploaded, so ServerOS can’t tell what’s live.'));
+            throw new ServerlessFailed(__('wrangler finished without saying which version it uploaded, so Bastion can’t tell what’s live.'));
         }
         $url = is_string($output['url'] ?? null) && str_starts_with($output['url'], 'https://') ? $output['url'] : $this->workersDevUrl($app);
         $deployment->forceFill(['version' => $version])->save();
@@ -94,7 +94,7 @@ final class CloudflareWorkers implements Target
         $this->call(fn () => $this->client($integration)->post($this->scriptPath($app, $integration).'/deployments', [
             'strategy' => 'percentage',
             'versions' => [['version_id' => $to->version, 'percentage' => 100]],
-            'annotations' => ['workers/message' => 'ServerOS: back to deploy #'.$to->number],
+            'annotations' => ['workers/message' => 'Bastion: back to deploy #'.$to->number],
         ]));
     }
 

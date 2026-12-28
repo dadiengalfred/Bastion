@@ -76,11 +76,11 @@ def main() -> int:
             errors.append(f"spot check failed for {key!r}: {zh[key]!r} != {expected!r}")
 
     for key in (
-        "To update from here, run serveros-panel upgrade && serveros-panel schedule on the server once.",
+        "To update from here, run bastion upgrade && bastion schedule on the server once.",
         "The update didn’t finish. See /var/log/serveros-panel-update.log on the server.",
     ):
         if key in zh:
-            if "serveros-panel" in key and "serveros-panel" not in zh[key]:
+            if "bastion" in key and "bastion" not in zh[key]:
                 errors.append(f"command missing in translation of {key!r}")
             if "/var/log/serveros-panel-update.log" in key and "/var/log/serveros-panel-update.log" not in zh[key]:
                 errors.append(f"path missing in translation of {key!r}")

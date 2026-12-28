@@ -172,7 +172,7 @@ test('with no Slack app on the install, the Slack row keeps webhook alerts and s
 
     $items = collect($this->actingAs($workspace->owner)->get($workspace->url('/integrations'))->assertOk()->viewData('page')['props']['integrations'])->keyBy('key');
     expect($items['slack']['action'])->toBe(['label' => 'Connect', 'alerts' => true])
-        ->and($items['slack']['note'])->toContain('ServerOS Slack app');
+        ->and($items['slack']['note'])->toContain('Bastion Slack app');
 
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/oauth/slack'))->assertRedirect($workspace->url('/integrations'));
     slackCommand('status')->assertNotFound();
@@ -256,7 +256,7 @@ test('the account page lists the channels the app can see, and saving picks one 
 
     $this->actingAs($workspace->owner)->post($workspace->url("/integrations/{$integration->id}/channels/test"))->assertSessionHas('inertia.flash_data.toast.type', 'success');
     expect($slack->posted()[0]['channel'])->toBe('G0PRIVATE')
-        ->and($slack->posted()[0]['text'])->toContain('Test from ServerOS');
+        ->and($slack->posted()[0]['text'])->toContain('Test from Bastion');
 });
 
 test('a monitor going down posts Block Kit with Check now, Mute and Open, and coming back changes that message to fixed', function () {
@@ -302,7 +302,7 @@ test('a deploy failing goes to the deploys channel, not alerts, and a channel th
     app(ChatTargets::class)->deliver(new ChatAlert($workspace, 'machine.disk', 'web-1’s disk is 91% full', ['It’s nearly out of space.'], $workspace->url('/machines/'.$machine->id), true, 'Open the machine', ['machine' => ['id' => $machine->id, 'name' => 'web-1']]));
     $failed = ChatPost::query()->sole();
     expect($failed->state)->toBe(ChatPost::FAILED)
-        ->and($failed->error)->toContain('/invite @ServerOS');
+        ->and($failed->error)->toContain('/invite @Bastion');
 });
 
 test('a button press is checked against the signing secret and its time', function () {
@@ -499,7 +499,7 @@ test('/serveros answers help at once, and status and machine through response_ur
     expect(FakeSlack::text(collect($slack->responses)->last()['body']))->toContain('There’s no “reboot” command');
 
     slackSigned('commands', ['team_id' => 'T0OTHER01', 'user_id' => 'U0SAM0001', 'text' => 'status', 'response_url' => 'https://hooks.slack.com/commands/x/1/y'])->assertOk();
-    expect(FakeSlack::text(collect($slack->responses)->last()['body']))->toContain('isn’t connected to a ServerOS workspace');
+    expect(FakeSlack::text(collect($slack->responses)->last()['body']))->toContain('isn’t connected to a Bastion workspace');
 });
 
 test('/serveros deploy finds the latest commit, asks first, and deploys it as the member when confirmed', function () {

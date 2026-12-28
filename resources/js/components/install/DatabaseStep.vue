@@ -135,7 +135,7 @@ function checkAgain(): void {
         :title="$t('Database')"
         :description="
             $t(
-                'Where ServerOS keeps your workspaces, machines and everything else.',
+                'Where Bastion keeps your workspaces, machines and everything else.',
             )
         "
     />
@@ -202,7 +202,7 @@ function checkAgain(): void {
                     {{
                         ' ' +
                         $t(
-                            'Next, ServerOS sets up its tables (:count steps). It takes a minute or so.',
+                            'Next, Bastion sets up its tables (:count steps). It takes a minute or so.',
                             { count: String(status.pending) },
                         )
                     }}
@@ -267,7 +267,7 @@ function checkAgain(): void {
                     {{
                         docker
                             ? $t(
-                                  'The install sets the database itself. See what the db container says: serveros-panel logs db',
+                                  'The install sets the database itself. See what the db container says: bastion logs db',
                               )
                             : $t(
                                   'The database settings come from outside the panel, so fix them there (DB_* settings), then check again.',

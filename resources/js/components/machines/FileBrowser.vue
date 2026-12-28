@@ -1290,7 +1290,7 @@ const focusRing =
                         {{
                             ' ' +
                             $t(
-                                'ServerOS can only reach the folders of services it runs or has adopted. Opening, saving and deleting files need two-factor; saves and deletes go in the activity log.',
+                                'Bastion can only reach the folders of services it runs or has adopted. Opening, saving and deleting files need two-factor; saves and deletes go in the activity log.',
                             ) +
                             ' '
                         }}

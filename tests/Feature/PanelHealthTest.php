@@ -248,8 +248,8 @@ test('each host warning reaches only install admins once a day, even with an exp
     $this->artisan('panel:check-health')->assertFailed();
 
     $warnings = [
-        'panel.disk_full' => 'ServerOS is running out of disk 90% full',
-        'panel.scheduler_stopped' => 'ServerOS has no recent scheduler heartbeat',
+        'panel.disk_full' => 'Bastion is running out of disk 90% full',
+        'panel.scheduler_stopped' => 'Bastion has no recent scheduler heartbeat',
     ];
     foreach ($warnings as $action => $sentence) {
         $entries = Activity::query()->where('action', $action)->get();
@@ -351,7 +351,7 @@ test('a busy worker gets 45 minutes and is only assessed while the scheduler is 
     $this->artisan('panel:check-health')->expectsOutputToContain('No recent queue worker heartbeat.')->assertFailed();
     $this->artisan('panel:check-health')->assertFailed();
     $warning = Activity::query()->where('action', 'panel.worker_stopped')->sole();
-    expect(ActivityLine::sentence($warning))->toBe('ServerOS has no recent queue worker heartbeat');
+    expect(ActivityLine::sentence($warning))->toBe('Bastion has no recent queue worker heartbeat');
 
     (new RecordQueueHeartbeat)->handle();
     $this->artisan('panel:check-health')->assertSuccessful();
@@ -573,7 +573,7 @@ test('gateway problems warn only install admins once a day and fail the check', 
     Workspace::factory()->create();
     $this->artisan('panel:check-health')->assertSuccessful();
     expect(PanelHealth::gateway()['status'])->toBe('ok');
-    $this->certs->gateway = $days === null ? null : ['expiresAt' => now()->addDays($days)->getTimestamp(), 'issuer' => 'ServerOS', 'matchesHost' => $status !== 'mismatch'];
+    $this->certs->gateway = $days === null ? null : ['expiresAt' => now()->addDays($days)->getTimestamp(), 'issuer' => 'Bastion', 'matchesHost' => $status !== 'mismatch'];
     $this->certs->answer['matchesHost'] = false;
 
     $this->artisan('panel:check-health')->expectsOutputToContain("Gateway panel.example.com:8443: {$status}")->assertFailed();

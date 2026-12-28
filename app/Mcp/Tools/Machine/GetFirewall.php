@@ -21,7 +21,7 @@ final class GetFirewall extends Tool
 
     public function description(): string
     {
-        return 'Shows the machine’s firewall (ufw, nftables or iptables), whether it is on and blocks by default, its rules, and each port listening beyond the machine itself with its exposure: open (anyone on the internet can connect), restricted (only some addresses), blocked, docker (published by a Docker container, which the firewall doesn’t filter) or unknown (rules ServerOS can’t read may decide). what names a database or cache that usually shouldn’t face the internet; ssh marks SSH, which close_port refuses. unavailable says why ports can’t be closed on it, if they can’t. From the last scan (scannedAt): rescan_machine refreshes it. Older daemons don’t report the firewall (supported is false): every port bound beyond loopback then has exposure null and may be reachable.';
+        return 'Shows the machine’s firewall (ufw, nftables or iptables), whether it is on and blocks by default, its rules, and each port listening beyond the machine itself with its exposure: open (anyone on the internet can connect), restricted (only some addresses), blocked, docker (published by a Docker container, which the firewall doesn’t filter) or unknown (rules Bastion can’t read may decide). what names a database or cache that usually shouldn’t face the internet; ssh marks SSH, which close_port refuses. unavailable says why ports can’t be closed on it, if they can’t. From the last scan (scannedAt): rescan_machine refreshes it. Older daemons don’t report the firewall (supported is false): every port bound beyond loopback then has exposure null and may be reachable.';
     }
 
     public function inputSchema(): array

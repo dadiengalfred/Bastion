@@ -101,10 +101,10 @@ const outcome = computed(() => {
                   });
         default:
             return by
-                ? trans(':name approved it. ServerOS is adding the key.', {
+                ? trans(':name approved it. Bastion is adding the key.', {
                       name: by,
                   })
-                : trans('ServerOS is adding the key.');
+                : trans('Bastion is adding the key.');
     }
 });
 
@@ -216,7 +216,7 @@ function decide(action: 'approve' | 'decline'): void {
             />
             <span
                 class="text-[15px]/5 font-medium tracking-[-0.005em] text-fg-primary"
-                >ServerOS</span
+                >Bastion</span
             >
         </div>
 

@@ -97,7 +97,7 @@ test('a public key’s fingerprint is the one ssh-keygen shows, and anything els
         ->and(SshAccess::parseKey("-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA"))->toBeNull();
 });
 
-test('the Access tab lists the keys ServerOS added, the machine’s SSH settings and failed sign-ins', function () {
+test('the Access tab lists the keys Bastion added, the machine’s SSH settings and failed sign-ins', function () {
     [$workspace, $machine, $url, $member] = sshMachine();
     sshRow($machine, $member, MAYA_KEY, ['added_at' => now()->subHour()]);
     sshRow($machine, null, SAM_KEY, ['expires_at' => now()->addDays(30)]);
@@ -349,7 +349,7 @@ test('people can withdraw their own request or remove their own key, but not som
         ->and(Activity::query()->where('action', 'machine.ssh_access.withdraw')->exists())->toBeTrue();
 });
 
-test('remove everyone takes off every key ServerOS added and drops waiting requests', function () {
+test('remove everyone takes off every key Bastion added and drops waiting requests', function () {
     [$workspace, $machine, $url, $member, $admin] = sshMachine();
     $active = sshRow($machine, $member, MAYA_KEY);
     $waiting = sshRow($machine, $admin, SAM_KEY, ['state' => MachineSshAccess::REQUESTED]);

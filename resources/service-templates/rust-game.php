@@ -12,8 +12,8 @@ return [
     'health' => null,
     'notes' => 'Uses UDP port 28015 for players, TCP port 28016 for web RCON and TCP port 28082 for the Rust+ app, open to the internet. Needs an x86 (amd64) machine with about 12 GB of RAM and 20 GB of disk, and the first start downloads the game and builds the map, so give it a while.',
     'env' => [
-        ['key' => 'RUST_SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS Rust'],
-        ['key' => 'RUST_SERVER_DESCRIPTION', 'label' => 'Description', 'default' => 'Hosted with ServerOS'],
+        ['key' => 'RUST_SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion Rust'],
+        ['key' => 'RUST_SERVER_DESCRIPTION', 'label' => 'Description', 'default' => 'Hosted with Bastion'],
         ['key' => 'RUST_SERVER_MAXPLAYERS', 'label' => 'Max players', 'default' => '50'],
         ['key' => 'RUST_SERVER_WORLDSIZE', 'label' => 'Map size', 'default' => '3500', 'hint' => '1000 to 6000.'],
         ['key' => 'RUST_SERVER_SEED', 'label' => 'Map seed', 'default' => '12345'],

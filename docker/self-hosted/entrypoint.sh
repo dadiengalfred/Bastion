@@ -9,7 +9,7 @@
 #   gateway    the gateway the daemons connect to (port 8443)
 #   gateway-certificate
 #              a new certificate for the gateway if its own runs out within
-#              30 days; prints "issued" when it made one (serveros-panel
+#              30 days; prints "issued" when it made one (bastion
 #              nightly then restarts the gateway onto it), "current" if not
 #
 # Anything else runs as given, e.g. `php artisan about`.
@@ -102,7 +102,7 @@ case "$role" in
         daemon_certificates
         php artisan storage:link --no-interaction >/dev/null 2>&1 || true
         optimize
-        log "ServerOS $(cat VERSION 2>/dev/null || echo dev) is starting on https://${SERVEROS_DOMAIN:-localhost}"
+        log "Bastion $(cat VERSION 2>/dev/null || echo dev) is starting on https://${SERVEROS_DOMAIN:-localhost}"
         if [ -n "${ACME_EMAIL:-}" ]; then export ACME_EMAIL_OPTION="email ${ACME_EMAIL}"; fi
         if [ "${SERVEROS_TUNNEL:-}" = cloudflare ]; then
             export SERVEROS_HTTP=serve

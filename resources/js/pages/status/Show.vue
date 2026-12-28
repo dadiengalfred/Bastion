@@ -931,7 +931,7 @@ const updated = computed(() => {
                 class="mt-10 flex flex-col items-center gap-2 text-[14px]/5 text-(--sp-muted)"
             >
                 <a :href="poweredByUrl" class="hover:text-(--sp-strong)">{{
-                    $t('Powered by ServerOS')
+                    $t('Powered by Bastion')
                 }}</a>
                 <a
                     :href="jsonUrl"

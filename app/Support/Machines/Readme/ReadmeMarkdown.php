@@ -26,8 +26,8 @@ final class ReadmeMarkdown
         $machine = $facts['machine'];
         $lines = ['# '.$machine['name'], ''];
         $lines[] = '_'.($at === null
-            ? $t('Written by ServerOS from what’s running now.')
-            : $t('Written by ServerOS from what’s running now, :date UTC.', ['date' => $at->utc()->format('j M Y H:i')])).'_';
+            ? $t('Written by Bastion from what’s running now.')
+            : $t('Written by Bastion from what’s running now, :date UTC.', ['date' => $at->utc()->format('j M Y H:i')])).'_';
         $lines[] = '';
         $lines[] = self::text($words['intro']);
         $lines[] = '';
@@ -69,7 +69,7 @@ final class ReadmeMarkdown
         $lines[] = '## '.$t('Where data lives');
         $lines[] = '';
         if ($facts['data'] === []) {
-            $lines[] = $t('ServerOS didn’t find any data on this machine.');
+            $lines[] = $t('Bastion didn’t find any data on this machine.');
         } else {
             $lines[] = '| '.$t('What').' | '.$t('Where').' | '.$t('Size').' | '.$t('Backup').' |';
             $lines[] = '| --- | --- | --- | --- |';
@@ -82,7 +82,7 @@ final class ReadmeMarkdown
         $lines[] = '## '.$t('What’s risky');
         $lines[] = '';
         if ($facts['risks'] === []) {
-            $lines[] = $t('Nothing that ServerOS can see.');
+            $lines[] = $t('Nothing that Bastion can see.');
         }
         foreach ($facts['risks'] as $risk) {
             $lines[] = '- '.($risk['severity'] === 'urgent' ? '**'.$t('Urgent').':** ' : '').'**'.rtrim($risk['title'], '.').'.** '.$risk['detail'];

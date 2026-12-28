@@ -44,7 +44,7 @@ abstract class AwsTarget implements Target
     {
         return (string) json_encode([
             'Version' => '2012-10-17',
-            'Statement' => [['Sid' => 'ServerOSServerless', 'Effect' => 'Allow', 'Action' => self::ACTIONS, 'Resource' => '*']],
+            'Statement' => [['Sid' => 'BastionServerless', 'Effect' => 'Allow', 'Action' => self::ACTIONS, 'Resource' => '*']],
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 

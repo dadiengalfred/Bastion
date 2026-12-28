@@ -150,13 +150,13 @@ test('signatures and digests weaker than SHA-256 are refused', function (string 
 
     ssoSamlPost($this, $connection, ssoSamlResponse($connection, ['inResponseTo' => $requestId, 'sigAlg' => $signature, 'digestAlg' => $digest]), $relay)
         ->assertRedirect(ssoRoot('/login'))
-        ->assertSessionHas('oauth_error', fn (string $message) => str_contains($message, 'signs the sign-in with an algorithm ServerOS doesn’t accept'));
+        ->assertSessionHas('oauth_error', fn (string $message) => str_contains($message, 'signs the sign-in with an algorithm Bastion doesn’t accept'));
     $this->assertGuest();
 
     [$requestId, $relay] = ssoSamlStart($this, $workspace);
     ssoSamlPost($this, $connection, ssoSamlResponse($connection, ['inResponseTo' => $requestId, 'sigAlg' => $signature, 'digestAlg' => $digest, 'encrypt' => ssoSpEncryptionKeys()['cert']]), $relay)
         ->assertRedirect(ssoRoot('/login'))
-        ->assertSessionHas('oauth_error', fn (string $message) => str_contains($message, 'algorithm ServerOS doesn’t accept'));
+        ->assertSessionHas('oauth_error', fn (string $message) => str_contains($message, 'algorithm Bastion doesn’t accept'));
 
     [$requestId, $relay] = ssoSamlStart($this, $workspace);
     WorkspaceSsoConnection::forWorkspace($workspace)->update(['want_assertions_signed' => false]);

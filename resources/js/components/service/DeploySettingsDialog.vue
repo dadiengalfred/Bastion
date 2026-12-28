@@ -373,7 +373,7 @@ const row = 'flex items-start justify-between gap-4 py-3';
                                         'None found in its settings. Pick one if it keeps its data there.',
                                     )
                                   : $t(
-                                        'No database ServerOS manages on this machine.',
+                                        'No database Bastion manages on this machine.',
                                     )
                         }}</span>
                     </span>

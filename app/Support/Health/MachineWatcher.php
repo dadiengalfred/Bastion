@@ -79,7 +79,7 @@ class MachineWatcher
             Activity::system($machine->workspace_id, 'machine.offline', $machine->name, $machine);
             $this->alerts->notify($machine->workspace, 'machine.offline', "{$machine->name} stopped reporting", [
                 "Nothing from it since {$machine->last_seen_at->diffForHumans()}.",
-                'It may be down or unreachable, or the ServerOS daemon stopped. Check it in your provider’s console; if it’s running, restart the daemon with “systemctl restart serverosd”.',
+                'It may be down or unreachable, or the Bastion daemon stopped. Check it in your provider’s console; if it’s running, restart the daemon with “systemctl restart serverosd”.',
             ], $url, true, 'Open the machine', ['machine' => ['id' => $machine->id, 'name' => $machine->name]]);
             app(IncidentRouter::class)->machineOffline($machine);
             $sent++;

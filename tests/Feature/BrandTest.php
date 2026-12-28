@@ -14,8 +14,8 @@ function brandFooter(): string
 
 function unbranded(): void
 {
-    config()->set('serveros.brand', array_fill_keys(['company', 'address', 'website', 'terms_url', 'privacy_url', 'agent_email'], null) + ['source_url' => 'https://github.com/serveroshq/panel']);
-    config()->set('app.name', 'ServerOS');
+    config()->set('serveros.brand', array_fill_keys(['company', 'address', 'website', 'terms_url', 'privacy_url', 'agent_email'], null) + ['source_url' => 'https://github.com/dadiengalfred/Bastion']);
+    config()->set('app.name', 'Bastion');
     config()->set('app.url', 'https://panel.example.com');
     config()->set('app.domain', 'panel.example.com');
     config()->set('serveros.mail_links', null);
@@ -26,9 +26,9 @@ test('an install that names nobody shows no company or terms, and signs its emai
     unbranded();
 
     $this->get(route('login'))->assertInertia(fn (Assert $page) => $page
-        ->where('brand', ['company' => null, 'terms' => null, 'privacy' => null, 'source' => 'https://github.com/serveroshq/panel', 'discord' => null]));
+        ->where('brand', ['company' => null, 'terms' => null, 'privacy' => null, 'source' => 'https://github.com/dadiengalfred/Bastion', 'discord' => null]));
 
-    expect(brandFooter())->toContain('<a href="https://panel.example.com" style="color:#8A8A84; text-decoration:underline;">panel.example.com</a>')->toContain('&copy; '.now()->year.' ServerOS</p>')
+    expect(brandFooter())->toContain('<a href="https://panel.example.com" style="color:#8A8A84; text-decoration:underline;">panel.example.com</a>')->toContain('&copy; '.now()->year.' Bastion</p>')
         ->not->toContain('ServerOS Cloud Ltd')
         ->not->toContain('serveros.com');
 

@@ -504,11 +504,11 @@ const storageStarters = computed(() =>
         title: trans(':provider, set up for you', { provider: shortcut.name }),
         description: shortcut.accounts.length
             ? trans(
-                  'ServerOS makes a private bucket and a key for it in :account',
+                  'Bastion makes a private bucket and a key for it in :account',
                   { account: shortcut.accounts[0].label },
               )
             : trans(
-                  'Connect an account and ServerOS makes the bucket and its key',
+                  'Connect an account and Bastion makes the bucket and its key',
               ),
         href: shortcut.accounts[0]?.href ?? shortcut.connect,
     })),
@@ -877,7 +877,7 @@ const starterKinds = computed(() => [
                 <DialogDescription>
                     {{
                         $t(
-                            'Its data on :name goes back to how it was :value. Anything written since is replaced. ServerOS takes a snapshot first, so you can undo this from the history.',
+                            'Its data on :name goes back to how it was :value. Anything written since is replaced. Bastion takes a snapshot first, so you can undo this from the history.',
                             {
                                 name: String(restoring?.machine ?? ''),
                                 value: restoring

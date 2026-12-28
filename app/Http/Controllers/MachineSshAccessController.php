@@ -66,7 +66,7 @@ class MachineSshAccessController extends Controller
             if (filled($person['key'] ?? null)) {
                 $key = SshAccess::parseKey((string) $person['key']);
                 if ($key === null) {
-                    $errors["people.{$i}.key"] = 'That isn’t a public key ServerOS can add. Paste one line from a .pub file, like ~/.ssh/id_ed25519.pub.';
+                    $errors["people.{$i}.key"] = 'That isn’t a public key Bastion can add. Paste one line from a .pub file, like ~/.ssh/id_ed25519.pub.';
 
                     continue;
                 }
@@ -141,7 +141,7 @@ class MachineSshAccessController extends Controller
 
         $key = SshAccess::parseKey($data['key']);
         if ($key === null) {
-            throw ValidationException::withMessages(['key' => 'That isn’t a public key ServerOS can add. Paste one line from a .pub file, like ~/.ssh/id_ed25519.pub.']);
+            throw ValidationException::withMessages(['key' => 'That isn’t a public key Bastion can add. Paste one line from a .pub file, like ~/.ssh/id_ed25519.pub.']);
         }
         if (SshAccess::taken($machine, $key['fingerprint'], $login)) {
             throw ValidationException::withMessages(['key' => "That key already has access to {$machine->name}."]);
@@ -325,7 +325,7 @@ class MachineSshAccessController extends Controller
             ->with(['machine', 'user'])
             ->get();
         if ($rows->isEmpty()) {
-            throw ValidationException::withMessages(['access' => "Nobody has access to {$machine->name} through ServerOS."]);
+            throw ValidationException::withMessages(['access' => "Nobody has access to {$machine->name} through Bastion."]);
         }
 
         foreach ($rows as $access) {

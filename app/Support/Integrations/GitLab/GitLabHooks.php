@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
- * The webhooks ServerOS keeps on GitLab projects: one per project while any
+ * The webhooks Bastion keeps on GitLab projects: one per project while any
  * of its apps deploys each push, none once no app does.
  */
 final class GitLabHooks
@@ -59,8 +59,8 @@ final class GitLabHooks
                 $made = $client->post($project.'/hooks', [
                     'url' => self::url($uuid),
                     'token' => $secret,
-                    'name' => 'ServerOS',
-                    'description' => 'Deploys pushes to the apps ServerOS made from this project.',
+                    'name' => 'Bastion',
+                    'description' => 'Deploys pushes to the apps Bastion made from this project.',
                     'push_events' => true,
                     'tag_push_events' => false,
                     'merge_requests_events' => false,

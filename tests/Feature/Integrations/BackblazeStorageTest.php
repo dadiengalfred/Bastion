@@ -140,7 +140,7 @@ test('setting up backups makes a private bucket, a key that can only write there
             'accountId' => FakeB2::ACCOUNT,
             'bucketName' => 'serveros-acme-backups',
             'bucketType' => 'allPrivate',
-            'bucketInfo' => ['managed-by' => 'ServerOS'],
+            'bucketInfo' => ['managed-by' => 'Bastion'],
             'lifecycleRules' => [['fileNamePrefix' => '', 'daysFromUploadingToHiding' => null, 'daysFromHidingToDeleting' => 1]],
         ])
         ->and($this->b2->bodyOf('b2_create_key'))->toBe([
@@ -332,7 +332,7 @@ test('disconnecting keeps the bucket, its key and the backups going unless the k
     $keyId = IntegrationBucket::query()->sole()->key_id;
 
     $page = $this->get($workspace->url('/integrations/'.$integration->id))->viewData('page')['props'];
-    expect($page['dependents'])->toBe(['web-1 backs up to serveros-acme-backups. It keeps backing up there after you disconnect, unless you also delete the keys ServerOS made.'])
+    expect($page['dependents'])->toBe(['web-1 backs up to serveros-acme-backups. It keeps backing up there after you disconnect, unless you also delete the keys Bastion made.'])
         ->and($page['disconnectChoices'][0]['key'])->toBe('keys');
 
     $this->delete($workspace->url('/integrations/'.$integration->id))->assertSessionHasErrors('confirm');
@@ -347,7 +347,7 @@ test('disconnecting keeps the bucket, its key and the backups going unless the k
         ->and(collect($this->b2->calls)->where('path', 'b2_delete_key')->count())->toBe(0);
 });
 
-test('disconnecting with the keys ticked deletes only the keys ServerOS made and their destinations', function () {
+test('disconnecting with the keys ticked deletes only the keys Bastion made and their destinations', function () {
     $workspace = b2Workspace();
     $integration = b2Account($workspace);
     $web = Machine::factory()->for($workspace)->create(['name' => 'web-1']);
@@ -367,7 +367,7 @@ test('disconnecting with the keys ticked deletes only the keys ServerOS made and
         ->and(Activity::query()->where('action', 'integration.disconnect')->sole()->meta['also'])->toBe('keys');
 });
 
-test('removing the destination on the Backups page deletes the key ServerOS made and leaves the bucket', function () {
+test('removing the destination on the Backups page deletes the key Bastion made and leaves the bucket', function () {
     $workspace = b2Workspace();
     $integration = b2Account($workspace);
     b2SetUp($workspace, $integration)->assertSessionHasNoErrors();
@@ -390,7 +390,7 @@ test('a key that can’t delete keys leaves the bucket recorded with what to do'
     $this->delete($workspace->url('/backup-destinations/'.$bucket->backup_destination_id))->assertRedirect();
 
     expect($bucket->fresh())->toMatchArray(['state' => 'failed', 'backup_destination_id' => null])
-        ->and($bucket->fresh()->error)->toStartWith('ServerOS couldn’t delete the key it made for this bucket')
+        ->and($bucket->fresh()->error)->toStartWith('Bastion couldn’t delete the key it made for this bucket')
         ->and($this->b2->keys)->toHaveKey($bucket->key_id);
 });
 

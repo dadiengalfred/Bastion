@@ -38,11 +38,11 @@ function dismiss(): void {
     <section
         v-if="shown"
         class="ds-tile relative flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center"
-        :aria-label="$t('Support ServerOS')"
+        :aria-label="$t('Support Bastion')"
     >
         <div class="min-w-0 flex-1 pr-6 sm:pr-0">
             <h2 class="text-[14px]/5 font-medium">
-                {{ $t('Enjoying ServerOS? Help keep it going.') }}
+                {{ $t('Enjoying Bastion? Help keep it going.') }}
             </h2>
             <p class="mt-0.5 text-[13px]/5 text-(--ds-text-muted)">
                 {{

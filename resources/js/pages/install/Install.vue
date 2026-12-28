@@ -60,7 +60,7 @@ const header = computed(() =>
 </script>
 
 <template>
-    <Head :title="$t('Set up ServerOS')" />
+    <Head :title="$t('Set up Bastion')" />
     <div
         class="ds-root flex min-h-svh flex-col bg-surface-main font-ui text-fg-primary antialiased"
     >
@@ -74,7 +74,7 @@ const header = computed(() =>
                     v-html="serverosMark"
                 />
                 <span class="text-[17px]/5 font-semibold tracking-[-0.02em]"
-                    >ServerOS</span
+                    >Bastion</span
                 >
             </span>
 

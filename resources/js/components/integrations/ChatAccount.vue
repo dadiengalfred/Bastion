@@ -213,10 +213,10 @@ const discordCommands = computed(() => [
     {
         text: 'link',
         help: trans(
-            'Links your Discord account, with the code from your ServerOS profile',
+            'Links your Discord account, with the code from your Bastion profile',
         ),
     },
-    { text: 'help', help: trans('What ServerOS can do here') },
+    { text: 'help', help: trans('What Bastion can do here') },
 ]);
 
 const commands = computed(() =>
@@ -333,7 +333,7 @@ const rowHelp = 'text-[12px]/4 tracking-[-0.005em] text-fg-muted';
                                 class="text-[12px]/4 text-status-pending"
                                 >{{
                                     $t(
-                                        'The app isn’t in #:channel yet. Type /invite @ServerOS there, or posts won’t arrive.',
+                                        'The app isn’t in #:channel yet. Type /invite @Bastion there, or posts won’t arrive.',
                                         {
                                             channel:
                                                 outside(picker[purpose]) ?? '',
@@ -435,7 +435,7 @@ const rowHelp = 'text-[12px]/4 tracking-[-0.005em] text-fg-muted';
                               'Buttons and commands run as the person who uses them. A Slack account whose email is a member’s verified email links itself the first time; anyone else gets a one-time link to sign in.',
                           )
                         : $t(
-                              'Buttons and commands run as the person who uses them. The first time, Slack sends them a one-time link to sign in to ServerOS and link their account.',
+                              'Buttons and commands run as the person who uses them. The first time, Slack sends them a one-time link to sign in to Bastion and link their account.',
                           )
                 }}
             </p>
@@ -517,7 +517,7 @@ const rowHelp = 'text-[12px]/4 tracking-[-0.005em] text-fg-muted';
             >
                 {{
                     $t(
-                        'Buttons and commands run as the person who uses them. Each member links their Discord account once, with /link and the code from their ServerOS profile.',
+                        'Buttons and commands run as the person who uses them. Each member links their Discord account once, with /link and the code from their Bastion profile.',
                     )
                 }}
             </p>

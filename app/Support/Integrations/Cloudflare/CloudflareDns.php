@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * DNS on autopilot: an app's domains whose zone is in a connected Cloudflare
- * account point at its machine, and the records ServerOS made go again when
+ * account point at its machine, and the records Bastion made go again when
  * the app lets go of them. Records it didn't make are never deleted.
  *
  * @phpstan-import-type Zone from CloudflareProvider
@@ -33,7 +33,7 @@ final class CloudflareDns
 {
     public const string PROVIDER = 'cloudflare';
 
-    public const string COMMENT = 'Managed by ServerOS';
+    public const string COMMENT = 'Managed by Bastion';
 
     private const array KINDS = ['A', 'AAAA', 'CNAME'];
 
@@ -206,7 +206,7 @@ final class CloudflareDns
     }
 
     /**
-     * Turns Cloudflare's proxy on or off for one of ServerOS's records.
+     * Turns Cloudflare's proxy on or off for one of Bastion's records.
      *
      * @throws IntegrationFailed
      */
@@ -289,7 +289,7 @@ final class CloudflareDns
 
     /**
      * What the domain check adds when the hostname's zone is in a connected
-     * account: whose zone it is, and the record ServerOS keeps there.
+     * account: whose zone it is, and the record Bastion keeps there.
      *
      * @return array{account: string, zone: string, canPoint: bool, forced: bool, record: RecordProps|null}|null
      */
@@ -353,7 +353,7 @@ final class CloudflareDns
     }
 
     /**
-     * The account page: its zones with how many records ServerOS keeps in
+     * The account page: its zones with how many records Bastion keeps in
      * each, and those records.
      *
      * @return array{zones: list<array{id: string, name: string, status: string, managed: int}>, records: list<RecordProps>, error: string|null}
@@ -429,7 +429,7 @@ final class CloudflareDns
 
         $target = self::target($machine);
         if ($target === null) {
-            $row->forceFill(['status' => IntegrationDnsRecord::FAILED, 'error' => self::t('ServerOS doesn’t know a public address for :machine to point :host at.', ['machine' => $machine->name, 'host' => $hostname]), 'synced_at' => now()])->save();
+            $row->forceFill(['status' => IntegrationDnsRecord::FAILED, 'error' => self::t('Bastion doesn’t know a public address for :machine to point :host at.', ['machine' => $machine->name, 'host' => $hostname]), 'synced_at' => now()])->save();
 
             return $row;
         }

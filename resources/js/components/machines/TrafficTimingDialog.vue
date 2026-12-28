@@ -33,7 +33,7 @@ type Plan = {
 
 /**
  * timing: a copy of the log with response times (nginx, Apache). add: a
- * log of ServerOS's own for a site that writes none. remove: takes out the
+ * log of Bastion's own for a site that writes none. remove: takes out the
  * lines either added.
  */
 export type TrafficChange = 'timing' | 'add' | 'remove';
@@ -103,7 +103,7 @@ const copy = computed(() => {
         return {
             title: trans('Start logging this site'),
             intro: trans(
-                ':server writes no access log for :site, so there’s nothing to count. ServerOS can add a log of its own to this site’s config, which it reads and empties. Nothing else changes.',
+                ':server writes no access log for :site, so there’s nothing to count. Bastion can add a log of its own to this site’s config, which it reads and empties. Nothing else changes.',
                 { server, site },
             ),
             one: trans('It adds this line and changes nothing else:'),
@@ -111,16 +111,16 @@ const copy = computed(() => {
             button: trans('Add the lines'),
             busy: trans('Adding them…'),
             done: trans(
-                'ServerOS logs :site now. Visits show up within a couple of minutes.',
+                'Bastion logs :site now. Visits show up within a couple of minutes.',
                 { site },
             ),
         };
     }
     if (props.mode === 'remove') {
         return {
-            title: trans('Take out ServerOS’s lines'),
+            title: trans('Take out Bastion’s lines'),
             intro: trans(
-                'This takes the lines ServerOS added out of :site’s config, and nothing else. ServerOS stops counting what they logged.',
+                'This takes the lines Bastion added out of :site’s config, and nothing else. Bastion stops counting what they logged.',
                 { site },
             ),
             one: trans('It takes out this line and changes nothing else:'),
@@ -129,7 +129,7 @@ const copy = computed(() => {
             ),
             button: trans('Take them out'),
             busy: trans('Taking them out…'),
-            done: trans('ServerOS’s lines are out of :site’s config.', {
+            done: trans('Bastion’s lines are out of :site’s config.', {
                 site,
             }),
         };
@@ -138,7 +138,7 @@ const copy = computed(() => {
     return {
         title: trans('Record response times'),
         intro: trans(
-            'The access log of :site doesn’t say how long requests took. ServerOS can add a second access log with times, which it reads instead. Your current log keeps working as it does now.',
+            'The access log of :site doesn’t say how long requests took. Bastion can add a second access log with times, which it reads instead. Your current log keeps working as it does now.',
             { site },
         ),
         one: trans('It adds this line and changes nothing else:'),
@@ -157,13 +157,13 @@ const safety = computed(() => {
     if (!p) return '';
     if (!p.check && p.verify) {
         return trans(
-            'Each file is backed up on the machine first. Then ServerOS runs :reload and checks it comes back up. If it doesn’t, every file goes back as it was.',
+            'Each file is backed up on the machine first. Then Bastion runs :reload and checks it comes back up. If it doesn’t, every file goes back as it was.',
             { reload: p.reload },
         );
     }
 
     return trans(
-        'Each file is backed up on the machine first. Then ServerOS runs :check, and if that fails, every file goes back as it was. If it passes, it runs :reload.',
+        'Each file is backed up on the machine first. Then Bastion runs :check, and if that fails, every file goes back as it was. If it passes, it runs :reload.',
         { check: p.check, reload: p.reload },
     );
 });
@@ -356,7 +356,7 @@ watch(open, (isOpen) => {
                         >
                     </div>
                     <span class="text-xs text-(--ds-text-faint)">{{
-                        change.new ? $t('Written by ServerOS') : change.at
+                        change.new ? $t('Written by Bastion') : change.at
                     }}</span>
                     <pre
                         class="overflow-x-auto rounded-md border border-(--ds-border) bg-(--ds-field) px-3 py-2 font-ui-mono text-[12px]/5 text-(--ds-text-secondary)"

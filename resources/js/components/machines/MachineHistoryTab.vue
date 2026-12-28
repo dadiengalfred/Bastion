@@ -157,7 +157,7 @@ const TONES: Record<Entry['tone'], string> = {
 };
 
 function who(entry: Entry): string {
-    return entry.user?.name ?? 'ServerOS';
+    return entry.user?.name ?? 'Bastion';
 }
 
 function time(at: string): string {

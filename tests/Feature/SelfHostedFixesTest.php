@@ -108,15 +108,15 @@ test('locked paid features on a self-hosted install say they need a license, not
 
     expect($workspace->hasFeature(Feature::CustomDomains))->toBeFalse();
     $this->actingAs($workspace->owner)->post(fixesUrl($workspace, '/settings/domains'), ['purpose' => 'dashboard', 'hostname' => 'ops.acme.test'])
-        ->assertSessionHasErrors(['hostname' => 'Your own domains need a ServerOS license.']);
+        ->assertSessionHasErrors(['hostname' => 'Your own domains need the paid edition.']);
     $this->actingAs($workspace->owner)->put(fixesUrl($workspace, '/settings/status-page'), ['enabled' => true, 'public' => true, 'slug' => 'acme-fleet', 'title' => 'Acme', 'description' => null, 'notice' => null, 'notice_kind' => null, 'show_uptime' => true, 'machines' => null])
-        ->assertSessionHasErrors(['enabled' => 'One status page for every machine needs a ServerOS license.']);
+        ->assertSessionHasErrors(['enabled' => 'One status page for every machine needs the paid edition.']);
     $this->actingAs($workspace->owner)->post(fixesUrl($workspace, '/settings/roles'), ['name' => 'Ops', 'permissions' => ['manage-machines']])
         ->assertSessionHasNoErrors();
     expect($workspace->customRoles()->count())->toBe(1);
 
     $text = json_encode(mcpCall($workspace, mcpKey($workspace), 'get_fleet_status_page')['data']);
-    expect($text)->toContain('needs a ServerOS license')->not->toContain('Scale');
+    expect($text)->toContain('needs the paid edition')->not->toContain('Scale');
 });
 
 test('the machine and monitor limits on a self-hosted install say what applies there', function () {

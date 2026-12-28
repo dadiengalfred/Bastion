@@ -288,7 +288,7 @@ export function methodLabel(method: BuildMethod): string {
         dockerfile: trans('Dockerfile'),
         compose: trans('Compose file'),
         image: trans('Prebuilt image'),
-        template: trans('ServerOS’s Dockerfile'),
+        template: trans('Bastion’s Dockerfile'),
     }[method];
 }
 

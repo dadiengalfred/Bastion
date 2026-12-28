@@ -24,7 +24,7 @@ final class ListMonitors extends Tool
 
     public function description(): string
     {
-        return 'Lists the workspace’s uptime monitors (URLs and ports ServerOS checks from outside your machines), sorted by name like the Monitors page. Each has its id, name, type (http or tcp), target (the URL, or host:port), status (up; down; pending = no result yet or one failed check not yet confirmed, see error; paused), since when, the last check’s time, response time and error, uptime over the last 7 and 30 days (percent, null before any check), check interval, the machine it’s linked to, the HTTPS certificate’s expiry, and alerts: enabled, muted (by mute_monitor or because its machine is in maintenance) and until when. '
+        return 'Lists the workspace’s uptime monitors (URLs and ports Bastion checks from outside your machines), sorted by name like the Monitors page. Each has its id, name, type (http or tcp), target (the URL, or host:port), status (up; down; pending = no result yet or one failed check not yet confirmed, see error; paused), since when, the last check’s time, response time and error, uptime over the last 7 and 30 days (percent, null before any check), check interval, the machine it’s linked to, the HTTPS certificate’s expiry, and alerts: enabled, muted (by mute_monitor or because its machine is in maintenance) and until when. '
             .'Filter by status, type, machine, or query (matches name, URL or host); muted true lists only monitors whose alerts are held. Paged with limit (default 50) and offset. `plan` says how many monitors the plan allows and the shortest interval. Use get_monitor for one monitor’s history and incidents.';
     }
 

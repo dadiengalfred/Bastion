@@ -20,7 +20,7 @@ function marketingSignUp(array $extra = []): User
     return User::query()->where('email', 'test@example.com')->sole();
 }
 
-test('signing up says no to ServerOS emails unless the box is ticked', function () {
+test('signing up says no to Bastion emails unless the box is ticked', function () {
     $user = marketingSignUp();
 
     expect($user->marketing_emails_at)->toBeNull()
@@ -129,5 +129,5 @@ test('the account history says what changed', function () {
     $this->actingAs($user)->put('/settings/profile/marketing-emails', ['on' => true]);
 
     $event = AccountEvent::query()->where('user_id', $user->id)->sole();
-    expect(AccountEventLine::text($event))->toBe('Turned on emails about ServerOS updates and offers');
+    expect(AccountEventLine::text($event))->toBe('Turned on emails about Bastion updates and offers');
 });

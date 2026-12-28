@@ -325,7 +325,7 @@ test('run_backup backs up the managed services like Back up now', function () {
     $asleep->forceFill(['backup_destination_id' => $r2->id])->save();
     $theirs = backupLogMachine(Workspace::factory()->create(), 'theirs');
 
-    expect(mcpCall($workspace, $key, 'run_backup', ['machine' => 'bare'])['text'])->toContain('Nothing on it is managed by ServerOS yet.')
+    expect(mcpCall($workspace, $key, 'run_backup', ['machine' => 'bare'])['text'])->toContain('Nothing on it is managed by Bastion yet.')
         ->and(mcpCall($workspace, $key, 'run_backup', ['machine' => 'asleep'])['text'])->toContain('asleep is offline')
         ->and(mcpCall($workspace, $key, 'run_backup', ['machine' => (string) $theirs->id])['text'])->toContain('No machine')
         ->and(Backup::query()->count())->toBe(1);

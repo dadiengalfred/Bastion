@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  * @property array<string, string> $credentials
  * @property string $fingerprint a keyed hash of the credentials, so one account isn't connected twice
  * @property array<string, mixed>|null $meta what the provider said about the account when it was last checked
- * @property array<string, mixed>|null $settings the choices made for it in ServerOS, like what pages it
+ * @property array<string, mixed>|null $settings the choices made for it in Bastion, like what pages it
  * @property string $status connected or failing
  * @property CarbonImmutable|null $last_checked_at
  * @property string|null $last_error

@@ -44,10 +44,10 @@ const props = defineProps<{
     canDeploy: boolean;
     /** For the server agent: pick a machine, not a container. */
     machineOnly?: boolean;
-    /** ServerOS's own machines, offered above the workspace's. */
+    /** Bastion's own machines, offered above the workspace's. */
     hosting?: Hosting | null;
     hosted?: boolean;
-    /** The workspace's own machines need Pro for agents; ServerOS's don't. */
+    /** The workspace's own machines need Pro for agents; Bastion's don't. */
     ownLocked?: boolean;
 }>();
 
@@ -59,7 +59,7 @@ const emit = defineEmits<{
 const page = usePage<{ workspace: { slug: string } }>();
 const billingHref = computed(() => workspacePath('/billing'));
 
-// With ServerOS offered, the picker is wide: its card on the left, the
+// With Bastion offered, the picker is wide: its card on the left, the
 // workspace's own machines on the right.
 const wide = computed(() => !!props.hosting && !props.machineOnly);
 
@@ -88,7 +88,7 @@ async function buy(): Promise<void> {
     }
 }
 
-// What a task on ServerOS's machines gets, like a plan's list on /pricing.
+// What a task on Bastion's machines gets, like a plan's list on /pricing.
 const features = computed(() =>
     props.hosting
         ? [
@@ -298,18 +298,18 @@ watch(
                 class="min-h-0 flex-1 overflow-y-auto"
                 :class="{ 'md:flex md:overflow-hidden': wide }"
             >
-                <!-- ServerOS's own machines: first, because they need nothing set up. Styled like the featured plan on /pricing. -->
+                <!-- Bastion's own machines: first, because they need nothing set up. Styled like the featured plan on /pricing. -->
                 <section
                     v-if="hosting && !machineOnly"
                     class="mx-5 mb-5 rounded-[17px] bg-[linear-gradient(180deg,#0A1250_0%,#1621D1_60%,#3D5EF0_100%)] p-[5px] shadow-[0_24px_60px_-24px_rgb(2_3_14/.7)] md:mr-0 md:w-[380px] md:shrink-0 md:self-start"
-                    :aria-label="$t('ServerOS’s machines')"
+                    :aria-label="$t('Bastion’s machines')"
                 >
                     <div class="flex flex-col overflow-hidden rounded-[12px]">
                         <div class="bg-(--ds-card) p-5">
                             <h4
                                 class="flex h-7 items-center gap-2 text-[15px]/5 font-semibold text-(--ds-text-strong)"
                             >
-                                ServerOS
+                                Bastion
                                 <span
                                     class="inline-flex h-[22px] items-center rounded-full bg-[#2B45E3]/10 px-2 text-[12px]/4 font-normal text-[#1F3BD6] dark:bg-[#6C88FF]/15 dark:text-[#A9B8FF]"
                                     >{{ $t('New') }}</span
@@ -427,8 +427,8 @@ watch(
                                         />
                                         {{
                                             hosted
-                                                ? $t('Running on ServerOS')
-                                                : $t('Use ServerOS')
+                                                ? $t('Running on Bastion')
+                                                : $t('Use Bastion')
                                         }}
                                     </button>
                                     <button

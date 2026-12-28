@@ -11,7 +11,7 @@ use RuntimeException;
 
 /**
  * Reads the code repository's open pull requests through the workspace's
- * GitHub App: the ones that change ServerOS's files, what they change, who
+ * GitHub App: the ones that change Bastion's files, what they change, who
  * reviewed them and their checks when GitHub shares them. Every answer is
  * kept for a minute, and a failed one for a few seconds.
  *
@@ -193,7 +193,7 @@ final class CodeGitHub
     }
 
     /**
-     * Check runs on the pull request's commit. ServerOS's GitHub App doesn't
+     * Check runs on the pull request's commit. Bastion's GitHub App doesn't
      * ask to read checks, so GitHub usually turns this down: that's null.
      *
      * @param  Repository  $repository
@@ -252,7 +252,7 @@ final class CodeGitHub
     private function client(Workspace $workspace, array $repository): PendingRequest
     {
         $token = $this->github->reviewTokenFor($workspace, $repository['owner'], $repository['name'])
-            ?? throw new RuntimeException(__('ServerOS’s GitHub App can’t read :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
+            ?? throw new RuntimeException(__('Bastion’s GitHub App can’t read :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
 
         return $this->github->rest($token)->connectTimeout(3);
     }

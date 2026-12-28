@@ -31,7 +31,7 @@ final class FakeR2
     /** @var array<string, list<array<string, mixed>>> lifecycle rules by jurisdiction and name */
     public array $lifecycle = [];
 
-    /** @var array<string, array{kind: string, name: string, policies: list<array<string, mixed>>, value: string}> tokens ServerOS made, by id */
+    /** @var array<string, array{kind: string, name: string, policies: list<array<string, mixed>>, value: string}> tokens Bastion made, by id */
     public array $made = [];
 
     /** @var array<string, string> S3 keys made by hand: access key id => bucket */

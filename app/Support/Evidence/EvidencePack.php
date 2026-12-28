@@ -22,7 +22,7 @@ use RuntimeException;
 use ZipArchive;
 
 /**
- * Evidence for a SOC 2 or ISO 27001 audit, from what ServerOS already records: how fast security
+ * Evidence for a SOC 2 or ISO 27001 audit, from what Bastion already records: how fast security
  * fixes went on, who can reach the workspace and its machines (and the reviews of that), every
  * change and deploy, and the backups and restores. A summary to read, and the rows behind it as
  * CSV, in one ZIP with a manifest of SHA-256 hashes so a file changed later shows.
@@ -370,7 +370,7 @@ final class EvidencePack
 
         $restores = $this->activity()->whereIn('action', ['backup.restore', 'backup.restore_done', 'backup.restore_failed'])->orderBy('id')->get()->map(fn (Activity $a) => [
             $a->created_at->utc()->format('Y-m-d H:i:s'), $a->machine_name ?? '', (string) $a->subject, 'Restore',
-            $a->action === 'backup.restore' ? ($a->actor_name ?? 'A person') : 'ServerOS',
+            $a->action === 'backup.restore' ? ($a->actor_name ?? 'A person') : 'Bastion',
             match ($a->action) {
                 'backup.restore' => 'started', 'backup.restore_done' => 'succeeded', default => 'failed'
             },
@@ -397,7 +397,7 @@ final class EvidencePack
                 $line = ActivityLine::describe($a, true);
                 fputcsv($out, array_map(self::cell(...), [
                     $a->created_at->utc()->format('Y-m-d H:i:s'),
-                    ActivityLine::actor($a)['name'] ?? 'ServerOS',
+                    ActivityLine::actor($a)['name'] ?? 'Bastion',
                     $a->user->email ?? $a->actor_email ?? '',
                     $a->source ?? '',
                     $a->action,

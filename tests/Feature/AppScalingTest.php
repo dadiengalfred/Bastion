@@ -189,7 +189,7 @@ test('apps that aren’t safe to copy are refused, and so is an older daemon', f
 })->with([
     'volumes' => [['volumes' => [['name' => 'uploads', 'path' => '/app/uploads']]], null, 'This app keeps data in volumes, and copies would share it. Keep the data in a database or object storage instead.'],
     'no health check' => [['health' => null], null, 'This app has no health check, so a new copy can’t be told to be up before it gets requests. Add one in its deploy settings.'],
-    'no domain' => [['domains' => []], null, 'Copies share requests through ServerOS’s reverse proxy, so the app needs a domain it serves.'],
+    'no domain' => [['domains' => []], null, 'Copies share requests through Bastion’s reverse proxy, so the app needs a domain it serves.'],
     'compose' => [['compose_file' => 'compose.yaml'], null, 'This app runs from a Compose file. Set replicas there instead.'],
     'database' => [['repo' => '', 'build' => ['method' => 'image', 'image' => 'postgres:17']], null, 'This app is a database. Copies of it would each keep their own data, so it runs as one.'],
     'old daemon' => [[], '0.1.1-pre.53', 'web-1’s daemon is too old to run an app as several copies. It updates itself, or run “sudo serverosd update” on the server.'],

@@ -125,7 +125,7 @@ final class PanelBackupCipher
         $head = self::read($in, strlen(self::MAGIC) + self::ID_BYTES + $sealedLength + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
         if (! str_starts_with($head, self::MAGIC) || strlen($head) < strlen(self::MAGIC) + self::ID_BYTES + $sealedLength + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES) {
             sodium_memzero($pair);
-            throw new RuntimeException('This isn’t an encrypted ServerOS backup.');
+            throw new RuntimeException('This isn’t an encrypted Bastion backup.');
         }
         $id = substr($head, strlen(self::MAGIC), self::ID_BYTES);
         $sealed = substr($head, strlen(self::MAGIC) + self::ID_BYTES, $sealedLength);

@@ -140,7 +140,7 @@ test('an operation is followed until the machine joins, or says why it failed', 
         ->assertJsonPath('data.operation.steps', [
             ['key' => 'create', 'label' => 'Make the server', 'state' => 'done'],
             ['key' => 'boot', 'label' => 'Start it', 'state' => 'current'],
-            ['key' => 'install', 'label' => 'Install ServerOS and join', 'state' => 'todo'],
+            ['key' => 'install', 'label' => 'Install Bastion and join', 'state' => 'todo'],
         ])
         ->assertJsonPath('data.machineId', null);
 
@@ -224,7 +224,7 @@ test('setup profiles are listed with their fields, and the panel has none of its
     ]]);
 });
 
-test('a setup profile runs after the ServerOS install with its values quoted, and they’re never kept', function () {
+test('a setup profile runs after the Bastion install with its values quoted, and they’re never kept', function () {
     agentProfile();
     $secret = "it's $(reboot); \"hunter2\" é";
 
@@ -291,7 +291,7 @@ test('deleting a machine’s cloud server needs its name, deletes it at the prov
 test('a machine with no cloud server, or one being changed, isn’t deleted', function () {
     $plain = Machine::factory()->for($this->workspace)->create(['name' => 'plain']);
     cloudApi('DELETE', "machines/{$plain->id}/cloud-server", ['confirm' => 'plain'])->assertUnprocessable()
-        ->assertJsonPath('error.message', 'plain isn’t linked to a cloud server that can be deleted from here. remove_machine takes it off ServerOS and leaves its server running.');
+        ->assertJsonPath('error.message', 'plain isn’t linked to a cloud server that can be deleted from here. remove_machine takes it off Bastion and leaves its server running.');
 
     $machine = cloudMachine();
     $this->account->operations()->create(['kind' => 'resize', 'machine_id' => $machine->id, 'server_id' => '42', 'state' => 'running', 'step' => 'stop']);

@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses TCP and UDP port 27015, open to the internet. Needs an x86 (amd64) machine with about 60 GB of disk and 2 GB of RAM, and the first start downloads the game, so give it a while. Without a Steam game server token it only takes direct connections and stays off the server browser.',
     'env' => [
-        ['key' => 'CS2_SERVERNAME', 'label' => 'Server name', 'default' => 'ServerOS CS2', 'hint' => 'Write a / as \\/.'],
+        ['key' => 'CS2_SERVERNAME', 'label' => 'Server name', 'default' => 'Bastion CS2', 'hint' => 'Write a / as \\/.'],
         ['key' => 'SRCDS_TOKEN', 'label' => 'Steam game server token', 'secret' => true, 'hint' => 'From steamcommunity.com/dev/managegameservers, with app ID 730. Leave empty for a private server.'],
         ['key' => 'CS2_PW', 'label' => 'Join password', 'hint' => 'Leave empty for an open server.'],
         ['key' => 'CS2_RCONPW', 'label' => 'RCON password', 'default' => '{random:24}', 'secret' => true],

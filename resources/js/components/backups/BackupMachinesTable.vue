@@ -521,7 +521,7 @@ const machineHref = (id: number) => workspacePath(`/machines/${id}`);
                             machine.services
                                 ? undefined
                                 : $t(
-                                      'Only services ServerOS manages are backed up. Deploy or adopt one first.',
+                                      'Only services Bastion manages are backed up. Deploy or adopt one first.',
                                   )
                         "
                         >{{ servicesLabel(machine.services) }}</span
@@ -776,7 +776,7 @@ const machineHref = (id: number) => workspacePath(`/machines/${id}`);
                     >
                         {{
                             $t(
-                                'Only services ServerOS manages are backed up. Deploy or adopt one first.',
+                                'Only services Bastion manages are backed up. Deploy or adopt one first.',
                             )
                         }}
                     </td>

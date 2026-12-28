@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
  * @property int|null $integration_id the Docker Hub account, null once it's disconnected
  * @property string $repository namespace/name, like acme/web
  * @property string $tag
- * @property string|null $digest the image ServerOS last deployed
+ * @property string|null $digest the image Bastion last deployed
  * @property bool $redeploy_on_push
  * @property int|null $push_user_id who turned it on, whom push deploys run as
  * @property string|null $hook_key sha256 of the address's secret

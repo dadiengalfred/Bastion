@@ -375,7 +375,7 @@ class AiProviders
     private function call(array $ai, string $system, string $user, int $maxTokens, bool $json): Response
     {
         if ($ai['key'] === '' && ! ($ai['own'] && $ai['provider'] === 'ollama')) {
-            throw new RuntimeException('The agent isn’t set up on this ServerOS: there’s no model key.');
+            throw new RuntimeException('The agent isn’t set up on this Bastion: there’s no model key.');
         }
         $who = self::who($ai, 'the model');
 

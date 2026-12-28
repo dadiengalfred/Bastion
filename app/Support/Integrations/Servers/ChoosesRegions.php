@@ -7,7 +7,7 @@ use App\Support\Integrations\IntegrationFailed;
 
 /**
  * A provider whose servers are listed one region at a time (AWS). The
- * account page lets people pick the regions ServerOS looks in, kept in the
+ * account page lets people pick the regions Bastion looks in, kept in the
  * account's settings as "regions"; the default region is always one.
  *
  * @throws IntegrationFailed

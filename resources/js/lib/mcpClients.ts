@@ -28,10 +28,10 @@ export const MCP_CLIENTS: McpClient[] = [
                 'In Claude, open Settings › Connectors and choose Add custom connector.',
             ),
             trans(
-                'Name it ServerOS and paste the server URL. Leave the OAuth fields empty.',
+                'Name it Bastion and paste the server URL. Leave the OAuth fields empty.',
             ),
             trans(
-                'Choose Connect. ServerOS opens: check the workspace and what Claude may do, then approve.',
+                'Choose Connect. Bastion opens: check the workspace and what Claude may do, then approve.',
             ),
         ],
     },
@@ -46,10 +46,10 @@ export const MCP_CLIENTS: McpClient[] = [
                 'In ChatGPT, open Settings › Apps & Connectors › Advanced settings and turn on Developer mode.',
             ),
             trans(
-                'Back in Apps & Connectors, choose Create. Name it ServerOS, paste the server URL and pick OAuth.',
+                'Back in Apps & Connectors, choose Create. Name it Bastion, paste the server URL and pick OAuth.',
             ),
             trans(
-                'Approve the connection when ServerOS asks, then turn ServerOS on in a chat from the tools menu.',
+                'Approve the connection when Bastion asks, then turn Bastion on in a chat from the tools menu.',
             ),
         ],
     },
@@ -82,7 +82,7 @@ export const MCP_CLIENTS: McpClient[] = [
                 'In the Codex app, open Plugins › MCPs and add a custom MCP. Choose Streamable HTTP, not STDIO.',
             ),
             trans(
-                'Name it serveros and paste the server URL. Save, then choose Authenticate and approve it in ServerOS.',
+                'Name it serveros and paste the server URL. Save, then choose Authenticate and approve it in Bastion.',
             ),
             trans('In the Codex CLI, run the command below instead.'),
         ],
@@ -103,7 +103,7 @@ export const MCP_CLIENTS: McpClient[] = [
                 'Add this to ~/.cursor/mcp.json (or .cursor/mcp.json in a project).',
             ),
             trans(
-                'Open Cursor Settings › MCP: ServerOS asks you to log in. Approve it in the browser.',
+                'Open Cursor Settings › MCP: Bastion asks you to log in. Approve it in the browser.',
             ),
         ],
         snippetLabel: 'mcp.json',
@@ -127,7 +127,7 @@ export const MCP_CLIENTS: McpClient[] = [
                 'Add this to .vscode/mcp.json in your project (or run MCP: Add Server).',
             ),
             trans(
-                'Choose Start above the server, sign in when VS Code asks, and approve it in ServerOS.',
+                'Choose Start above the server, sign in when VS Code asks, and approve it in Bastion.',
             ),
         ],
         snippetLabel: '.vscode/mcp.json',

@@ -74,7 +74,7 @@ test('a View as is kept from start to the way back', function () {
     expect(Activity::query()->count())->toBe(0);
 });
 
-test('a restart while viewing as someone reads as ServerOS Support to them, and names the admin to us', function () {
+test('a restart while viewing as someone reads as Bastion Support to them, and names the admin to us', function () {
     [$boss, $workspace, $machine, $actions] = viewAsSetup();
     $sam = $workspace->owner;
 
@@ -91,8 +91,8 @@ test('a restart while viewing as someone reads as ServerOS Support to them, and 
 
     $job = DaemonJob::query()->sole();
     expect($job->impersonation_session_id)->toBe($session->id)
-        ->and($job->startedByName())->toBe('ServerOS Support')
-        ->and($job->command['actor']['name'])->toBe('ServerOS Support');
+        ->and($job->startedByName())->toBe('Bastion Support')
+        ->and($job->command['actor']['name'])->toBe('Bastion Support');
 
     $copy = AdminAction::query()->where('action', 'viewas.write')->sole();
     expect($copy->admin_id)->toBe($boss->id)
@@ -104,7 +104,7 @@ test('a restart while viewing as someone reads as ServerOS Support to them, and 
 
     $page = $this->actingAs($sam)->get($workspace->url().'/activity');
     $page->assertInertia(fn (Assert $p) => $p
-        ->where('entries.0.user', ['name' => 'ServerOS Support', 'avatar' => null, 'support' => true])
+        ->where('entries.0.user', ['name' => 'Bastion Support', 'avatar' => null, 'support' => true])
         ->where('entries.0.verb', 'restarted'));
     expect($page->getContent())->not->toContain('Boss')->not->toContain('boss@serveros.com');
 
@@ -112,7 +112,7 @@ test('a restart while viewing as someone reads as ServerOS Support to them, and 
     $this->get($workspace->url().'/activity?who=system')->assertInertia(fn (Assert $p) => $p->has('entries', 0));
 
     $csv = $this->get($workspace->url().'/activity/export')->streamedContent();
-    expect($csv)->toContain('ServerOS Support')->not->toContain('Boss')->not->toContain('boss@serveros.com');
+    expect($csv)->toContain('Bastion Support')->not->toContain('Boss')->not->toContain('boss@serveros.com');
 });
 
 test('what Sam does themselves is still theirs', function () {
@@ -281,7 +281,7 @@ test('the end of a View as is noted even when the account was deleted meanwhile'
         ->and($ended->meta)->toMatchArray(['as' => 'Sam', 'how' => 'returned']);
 });
 
-test('an invitation sent while viewing as someone comes from ServerOS Support', function () {
+test('an invitation sent while viewing as someone comes from Bastion Support', function () {
     [$boss, $workspace] = viewAsSetup();
     Notification::fake();
 
@@ -290,11 +290,11 @@ test('an invitation sent while viewing as someone comes from ServerOS Support', 
 
     $invitation = WorkspaceInvitation::query()->sole();
     expect($invitation->impersonation_session_id)->not->toBeNull()
-        ->and($invitation->inviterName())->toBe('ServerOS Support');
+        ->and($invitation->inviterName())->toBe('Bastion Support');
     Notification::assertSentOnDemand(WorkspaceInvitationSent::class, function (WorkspaceInvitationSent $n) {
         $mail = $n->toMail(new AnonymousNotifiable);
 
-        return str_contains(implode(' ', $mail->introLines), 'ServerOS Support invited you') && ! str_contains(implode(' ', $mail->introLines), 'Sam');
+        return str_contains(implode(' ', $mail->introLines), 'Bastion Support invited you') && ! str_contains(implode(' ', $mail->introLines), 'Sam');
     });
 });
 
@@ -326,7 +326,7 @@ test('staff history is kept two years, and a session something is still credited
     expect(AdminAction::query()->pluck('action')->all())->toBe(['system.test_mail', 'viewas.write'])
         ->and(ImpersonationSession::query()->pluck('id')->all())->toEqualCanonicalizing([$credited->id, $byActivity->id, $byEvent->id, $byInvitation->id, $byAction->id])
         ->and(ImpersonationView::query()->count())->toBe(0)
-        ->and(DaemonJob::query()->sole()->startedByName())->toBe('ServerOS Support');
+        ->and(DaemonJob::query()->sole()->startedByName())->toBe('Bastion Support');
 });
 
 test('the admin log reads in English whatever language the admin browses in', function () {

@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses UDP ports 2456 and 2457, open to the internet.',
     'env' => [
-        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS Valheim'],
+        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion Valheim'],
         ['key' => 'WORLD_NAME', 'label' => 'World name', 'default' => 'Dedicated'],
         ['key' => 'SERVER_PASS', 'label' => 'Server password', 'default' => '{random:10}', 'secret' => true, 'hint' => 'At least 5 characters, and not part of the server name.'],
         ['key' => 'SERVER_PUBLIC', 'label' => 'List publicly', 'default' => 'false'],

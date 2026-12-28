@@ -30,7 +30,7 @@ final class InviteMember extends Tool
 
     public function description(): string
     {
-        return 'Invites someone to the workspace by email: ServerOS emails them a link to join (it expires after 7 days), and they get the role when they accept, once they’ve signed in or signed up with that address. '
+        return 'Invites someone to the workspace by email: Bastion emails them a link to join (it expires after 7 days), and they get the role when they accept, once they’ve signed in or signed up with that address. '
             .'Inviting an address that already has a pending invite refreshes its link and role and emails it again. `role` is admin, member or viewer, or one of the workspace’s own roles (list_roles shows them and what each can do). People already in the workspace can’t be invited. '
             .'An admin can change settings and invite or remove people, so check the email address and role with the person first. Returns the pending invite; the link itself is only in the email.';
     }

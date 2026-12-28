@@ -200,7 +200,7 @@ final class WorkflowView
             if ($found === null) {
                 $add($id, "No service with the key “{$service}” in {$machine['name']}’s latest scan. Use a key from choices.machines[].services.");
             } elseif ($kind !== 'branch' && ! $found['managed']) {
-                $add($id, "{$found['name']} isn’t managed by ServerOS yet, so this step would fail; adopt it first.");
+                $add($id, "{$found['name']} isn’t managed by Bastion yet, so this step would fail; adopt it first.");
             } elseif ($kind === 'command' && ! $found['container']) {
                 $add($id, "Commands run inside containers; {$found['name']} isn’t one.");
             }

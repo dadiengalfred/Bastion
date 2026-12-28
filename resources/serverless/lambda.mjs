@@ -1,4 +1,4 @@
-// ServerOS: runs a Next.js standalone server inside AWS Lambda. The server
+// Bastion: runs a Next.js standalone server inside AWS Lambda. The server
 // starts once per instance on a local port; each request from the function
 // URL (or CloudFront in front of it) is passed to it and the answer back.
 import http from 'node:http';

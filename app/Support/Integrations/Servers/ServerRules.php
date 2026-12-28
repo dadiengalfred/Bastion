@@ -12,7 +12,7 @@ namespace App\Support\Integrations\Servers;
  * and stopChangesIp says a stop gives the server a new public IPv4 address,
  * unless its address is fixed (Server::$fixedIp). rootPassword is false
  * where there's no root password to reset at the provider (AWS), so SSH
- * keys are the only way in besides the ServerOS terminal.
+ * keys are the only way in besides the Bastion terminal.
  */
 final readonly class ServerRules
 {

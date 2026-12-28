@@ -60,7 +60,7 @@ final class N8nStep
         $name = $listed['name'];
         $webhook = $listed['webhook'];
         if ($listed['problem'] !== null || $webhook === null || $webhook['url'] === null || $webhook['method'] === null) {
-            return ['state' => 'failed', 'message' => "{$name}: ".($listed['problem'] ?? 'it has no webhook ServerOS can call.')];
+            return ['state' => 'failed', 'message' => "{$name}: ".($listed['problem'] ?? 'it has no webhook Bastion can call.')];
         }
         if (! $listed['active']) {
             return ['state' => 'failed', 'message' => "{$name} is off in n8n, so its webhook doesn’t answer. Turn it on from the step, or in n8n."];
@@ -231,7 +231,7 @@ final class N8nStep
         $start = hrtime(true);
         try {
             $response = Http::timeout($seconds)->connectTimeout(5)
-                ->withHeaders(['User-Agent' => 'ServerOS-Workflows/1.0'])
+                ->withHeaders(['User-Agent' => 'Bastion-Workflows/1.0'])
                 ->withOptions($options)
                 ->acceptJson()
                 ->send($method, $url, ['json' => $payload]);

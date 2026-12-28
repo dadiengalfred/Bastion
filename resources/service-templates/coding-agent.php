@@ -10,12 +10,12 @@ return [
     'web' => false,
     'port_editable' => false,
     'health' => null,
-    'notes' => 'Add a Run agent step to a workflow and choose this container. Connect your Anthropic or OpenAI key in Settings › AI and MCP and it’s handed to each run; or set ANTHROPIC_API_KEY or OPENAI_API_KEY here. Private repositories clone through ServerOS’s GitHub App, or set GH_TOKEN. The first start installs the agents and a headless Chromium for them to check their work in, which takes a few minutes; each restart updates them.',
+    'notes' => 'Add a Run agent step to a workflow and choose this container. Connect your Anthropic or OpenAI key in Settings › AI and MCP and it’s handed to each run; or set ANTHROPIC_API_KEY or OPENAI_API_KEY here. Private repositories clone through Bastion’s GitHub App, or set GH_TOKEN. The first start installs the agents and a headless Chromium for them to check their work in, which takes a few minutes; each restart updates them.',
     'env' => [
         ['key' => 'ANTHROPIC_API_KEY', 'label' => 'Anthropic API key (optional)', 'hint' => 'For Claude Code. Not needed if the workspace’s key is connected in Settings › AI and MCP.', 'secret' => true],
         ['key' => 'OPENAI_API_KEY', 'label' => 'OpenAI API key (optional)', 'hint' => 'For Codex. Not needed if the workspace’s key is connected in Settings › AI and MCP.', 'secret' => true],
         ['key' => 'OLLAMA_URL', 'label' => 'Ollama address (optional)', 'hint' => 'For OpenCode on a local model, so nothing leaves the machine. Defaults to Ollama on this machine, http://host.docker.internal:11434: start Ollama with OLLAMA_HOST=0.0.0.0 so containers can reach it, and keep port 11434 closed in the firewall.'],
-        ['key' => 'GH_TOKEN', 'label' => 'GitHub token (optional)', 'hint' => 'Only if ServerOS’s GitHub App can’t reach the repository: a fine-grained token with contents and pull requests read and write.', 'secret' => true],
+        ['key' => 'GH_TOKEN', 'label' => 'GitHub token (optional)', 'hint' => 'Only if Bastion’s GitHub App can’t reach the repository: a fine-grained token with contents and pull requests read and write.', 'secret' => true],
     ],
     'files' => [
         'compose.yaml' => <<<'YAML'

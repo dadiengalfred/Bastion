@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install ServerOS on your own server, with Docker:
+# Install Bastion on your own server, with Docker:
 #
-#   curl -fsSL https://serveros.com/panel.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash
 #
 # It asks for the domain and your email, or takes them as options:
 #
-#   curl -fsSL https://serveros.com/panel.sh | sudo bash -s -- --domain=panel.example.com --email=you@example.com
+#   curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash -s -- --domain=panel.example.com --email=you@example.com
 #
 # or from a checkout: sudo bash docker/self-hosted/install.sh --domain=... --email=...
 #
@@ -25,8 +25,8 @@
 # No domain yet? Leave --domain out where nobody can be asked (a server
 # template's first boot, say), press Enter when it asks, or give the
 # server's IP address. The panel then answers on a name made from the
-# address, like 203-0-113-10.sslip.io, which always points at it. Move to
-# your own domain later with: serveros-panel domain panel.example.com
+# address, like bastion.203-0-113-10.sslip.io, which always points at it. Move to
+# your own domain later with: bastion domain panel.example.com
 #
 # Behind a Cloudflare Tunnel instead (--tunnel-token), ports 80 and 443
 # stay closed: cloudflared carries the panel's traffic and Cloudflare does
@@ -69,7 +69,7 @@
 #                      disk, Docker, ports, address) and change nothing
 #
 # Running it again keeps your settings and data, and brings the install up
-# to date. Afterwards, serveros-panel does upgrades and backups.
+# to date. Afterwards, bastion does upgrades and backups.
 set -euo pipefail
 
 DOMAIN="${SERVEROS_DOMAIN:-}"
@@ -258,7 +258,7 @@ if [ "$LOCAL" = 1 ]; then
         || fail "Docker needs root here: run it with sudo, or add yourself to the docker group."
 else
     [ "$(id -u)" -eq 0 ] || fail "run it as root (with sudo)."
-    [ "$OS" = "Linux" ] || fail "ServerOS self-hosting runs on Linux. To try it on this computer, add --local."
+    [ "$OS" = "Linux" ] || fail "Bastion self-hosting runs on Linux. To try it on this computer, add --local."
 fi
 
 # Docker installed via snap runs confined and cannot read outside /home (e.g. /opt/serveros).
@@ -323,7 +323,7 @@ TUNNEL=0
 
 # The name sslip.io answers for an address: 203.0.113.10 is
 # 203-0-113-10.sslip.io.
-ip_domain() { printf '%s.sslip.io' "$(printf '%s' "$1" | tr '.:' '--')"; }
+ip_domain() { printf 'bastion.%s.sslip.io' "$(printf '%s' "$1" | tr '.:' '--')"; }
 
 # This server's address on its own network: the one it reaches the default
 # route from, so not a Docker bridge's.
@@ -408,7 +408,7 @@ if [ ! -f "$DIR/compose.yaml" ]; then
         address="$web_address"
         [ "$port" != "${gateway_port##*:}" ] || address="$BIND"
         if owner="$(port_owner "$port" "$address")"; then
-            fail "port $port is already in use${address:+ on $address}${owner:+ ($owner)}. ServerOS needs $(printf '%s' "$ports" | sed 's/ /, /g')${BIND:+ on $BIND}."
+            fail "port $port is already in use${address:+ on $address}${owner:+ ($owner)}. Bastion needs $(printf '%s' "$ports" | sed 's/ /, /g')${BIND:+ on $BIND}."
         fi
     done
 fi
@@ -470,7 +470,7 @@ if [ ! -f .env ]; then
     say "Writing $DIR/.env"
     umask 077
     cat > .env <<EOF
-# ServerOS, self-hosted. Change a setting, then: docker compose up -d
+# Bastion, self-hosted. Change a setting, then: docker compose up -d
 SERVEROS_DOMAIN=$DOMAIN
 ACME_EMAIL=$EMAIL
 SERVEROS_IMAGE=$IMAGE
@@ -494,12 +494,12 @@ DAEMON_RELEASE_PUBKEY=5245716675785d7bf5dc36d783fa5c690c705da4d542082f398e3e7954
 # MAIL_USERNAME=
 # MAIL_PASSWORD=
 # MAIL_FROM_ADDRESS=serveros@example.com
-# MAIL_FROM_NAME=ServerOS
+# MAIL_FROM_NAME=Bastion
 
 # Once a day the panel sends serveros.com an anonymous ping: a random id for
 # this install, its version, whether it's licensed and how many workspaces,
 # people and machines it has. Nothing that says who or where you are.
-# See exactly what it sends: serveros-panel artisan install:ping --show
+# See exactly what it sends: bastion artisan install:ping --show
 # Turn it off:
 # SERVEROS_TELEMETRY=false
 EOF
@@ -579,7 +579,7 @@ if ! docker pull "$IMAGE"; then
     docker image inspect "$IMAGE" >/dev/null 2>&1 || fail "couldn't pull $IMAGE, and there's no image by that name here."
     warn "couldn't pull $IMAGE: using the one already here."
 fi
-# The compose file and the serveros-panel command come from the image, so
+# The compose file and the bastion command come from the image, so
 # they always match the version that runs.
 image_compose="$(docker run --rm --entrypoint cat "$IMAGE" /app/docker/self-hosted/compose.yaml)"
 # An image from before tunnels (1.1.0 and older) has no cloudflared and can't
@@ -595,42 +595,43 @@ if [ -n "$BIND" ]; then
     bind_settings
 fi
 printf '%s\n' "$image_compose" > compose.yaml
-# The serveros-panel command, on the PATH when this user may write there.
+# The bastion command, on the PATH when this user may write there.
 PANEL_BIN=/usr/local/bin/serveros-panel
 if [ "$LOCAL" = 1 ] && ! { [ -d /usr/local/bin ] && [ -w /usr/local/bin ]; }; then
     PANEL_BIN="$DIR/serveros-panel"
 fi
 docker run --rm --entrypoint cat "$IMAGE" /app/docker/self-hosted/serveros-panel > "$PANEL_BIN"
 chmod 755 "$PANEL_BIN"
+ln -sf "$(basename "$PANEL_BIN")" "$(dirname "$PANEL_BIN")/bastion"
 # Only a compose file that gives Redis the password can have one.
 if grep -q requirepass compose.yaml && ! grep -q '^REDIS_PASSWORD=.' .env; then
     sed_in '/^REDIS_PASSWORD=/d' .env
     printf 'REDIS_PASSWORD=%s\n' "$(random 24)" >> .env
 fi
 
-say "Starting ServerOS"
+say "Starting Bastion"
 docker compose up -d --remove-orphans
 
 tries=0
 until docker compose exec -T web curl -fsS http://127.0.0.1:8081/up >/dev/null 2>&1; do
     tries=$((tries + 1))
-    [ "$tries" -lt 150 ] || fail "the panel didn't start in 5 minutes. See what happened: serveros-panel logs web"
+    [ "$tries" -lt 150 ] || fail "the panel didn't start in 5 minutes. See what happened: bastion logs web"
     sleep 2
 done
 docker compose exec -T web php artisan daemon:sync-releases --no-interaction >/dev/null 2>&1 \
     || warn "couldn't fetch the daemon releases from serveros.com yet. The panel tries again every hour; until then, machines can't connect."
 
-# Every night (serveros-panel nightly): a new certificate for the gateway
+# Every night (bastion nightly): a new certificate for the gateway
 # a month before its own runs out, then a backup of the database and
 # storage, the last 14 kept. Written each time, so running the script
 # again brings the schedule up to date.
 if [ "$LOCAL" = 1 ]; then
-    : # A panel to try out: backups by hand (serveros-panel backup).
+    : # A panel to try out: backups by hand (bastion backup).
 elif grep -q '^    schedule) schedule ;;' "$PANEL_BIN"; then
     SERVEROS_DIR="$DIR" "$PANEL_BIN" schedule
 elif [ -d /etc/cron.d ]; then
     cat > /etc/cron.d/serveros-panel <<EOF
-# ServerOS: the gateway's certificate checked, then a backup into $DIR/backups (serveros-panel nightly).
+# Bastion: the gateway's certificate checked, then a backup into $DIR/backups (bastion nightly).
 SERVEROS_DIR=$DIR
 17 3 * * * root /usr/local/bin/serveros-panel nightly >> /var/log/serveros-panel-nightly.log 2>&1
 EOF
@@ -643,7 +644,7 @@ if [ -n "$code" ]; then
 
       $code
 
-  (see it again with: serveros-panel setup-code)"
+  (see it again with: bastion setup-code)"
 else
     next="Open https://$DOMAIN and sign in."
 fi
@@ -653,7 +654,7 @@ if [ "$LOCAL" = 1 ]; then
     [ "${HTTPS_PORT:-443}" = 443 ] || url="https://$DOMAIN:${HTTPS_PORT##*:}"
     cat <<EOF
 
-  ServerOS is running on this computer.
+  Bastion is running on this computer.
 
   Open $url (in Chrome or Firefox: Safari doesn't open
   .localhost subdomains) and enter this setup code:
@@ -668,7 +669,7 @@ if [ "$LOCAL" = 1 ]; then
   and add serveros-root.crt to your keychain (Mac) or your system's
   certificates (Linux).
 
-  This panel is for trying ServerOS. Machines on the internet can't connect
+  This panel is for trying Bastion. Machines on the internet can't connect
   to it; to manage real servers, install it on a server with a domain.
 
   Stop it:    cd $DIR && docker compose down
@@ -687,7 +688,7 @@ if [ "$IP_DOMAIN" = 1 ]; then
   To use your own domain, point an A record for it at this server, then
   (best before you connect machines):
 
-      serveros-panel domain panel.example.com you@example.com"
+      bastion domain panel.example.com you@example.com"
 else
     direct_note="  Make sure DNS has $DOMAIN pointing here, and that ports 80, 443 and
   8443 are open to the internet."
@@ -695,7 +696,7 @@ fi
 
 cat <<EOF
 
-  ServerOS is running.
+  Bastion is running.
 
   $next
 
@@ -722,10 +723,10 @@ DIRECT_EOF
 fi)
 
   Settings:   $DIR/.env (email, for one), then: cd $DIR && docker compose up -d
-  Upgrades:   serveros-panel upgrade
-  Backups:    serveros-panel backup (every night at 03:17 too, into $DIR/backups;
+  Upgrades:   bastion upgrade
+  Backups:    bastion backup (every night at 03:17 too, into $DIR/backups;
               change when in Settings › General)
   Gateway:    its certificate is renewed a month before it runs out (checked every night)
-  Help:       serveros-panel help
+  Help:       bastion help
 
 EOF

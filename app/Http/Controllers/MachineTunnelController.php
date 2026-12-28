@@ -66,7 +66,7 @@ class MachineTunnelController extends Controller
     private function send(Workspace $workspace, Machine $machine, DaemonJobQueue $queue, Request $request, array $job): JsonResponse
     {
         if (! CloudflareTunnel::supported($machine)) {
-            return response()->json(['error' => __('Update the ServerOS daemon on :name to :version or later first.', ['name' => $machine->name, 'version' => config('daemon.tunnel_since')])], 409);
+            return response()->json(['error' => __('Update the Bastion daemon on :name to :version or later first.', ['name' => $machine->name, 'version' => config('daemon.tunnel_since')])], 409);
         }
         if (CloudflareTunnel::changing($machine) !== null) {
             return response()->json(['error' => __('The tunnel is already being changed on this machine. Try again in a moment.')], 409);

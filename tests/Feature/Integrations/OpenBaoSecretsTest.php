@@ -1223,7 +1223,7 @@ test('a deploy that can’t get its secrets is refused with the reason, and noth
             secretsAccount($w);
         }),
         ['DB_PASSWORD' => 'bao://secret/shop#DB_PASSWORD'],
-        'This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.',
+        'This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.',
     ],
     'a reference outside the connected mount' => [
         fn (Workspace $w) => secretsAccount($w),
@@ -1233,7 +1233,7 @@ test('a deploy that can’t get its secrets is refused with the reason, and noth
     'a reference that isn’t one' => [
         fn (Workspace $w) => secretsAccount($w),
         ['DB_PASSWORD' => 'bao://secret/shop'],
-        'DB_PASSWORD isn’t a secret reference ServerOS can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
+        'DB_PASSWORD isn’t a secret reference Bastion can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
     ],
     'a reference with a newline at the end' => [
         fn (Workspace $w) => secretsAccount($w),
@@ -1243,7 +1243,7 @@ test('a deploy that can’t get its secrets is refused with the reason, and noth
     'a reference with a newline before its key' => [
         fn (Workspace $w) => secretsAccount($w),
         ['DB_PASSWORD' => "bao://secret/shop\n#DB_PASSWORD"],
-        'DB_PASSWORD isn’t a secret reference ServerOS can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
+        'DB_PASSWORD isn’t a secret reference Bastion can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
     ],
     'a reference pasted with a space in front' => [
         fn (Workspace $w) => secretsAccount($w),
@@ -1258,7 +1258,7 @@ test('a deploy that can’t get its secrets is refused with the reason, and noth
     'a key longer than machines take' => [
         fn (Workspace $w) => secretsAccount($w),
         ['DB_PASSWORD' => 'bao://secret/shop#'.str_repeat('k', 129)],
-        'DB_PASSWORD isn’t a secret reference ServerOS can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
+        'DB_PASSWORD isn’t a secret reference Bastion can read. Write it like bao://secret/shop#DB_PASSWORD: the mount, the secret, then the key.',
     ],
     'a path longer than machines take' => [
         fn (Workspace $w) => secretsAccount($w),
@@ -1370,7 +1370,7 @@ test('a daemon says in its hello whether deploys can carry secrets, and one that
     $hello([]);
     expect($machine->refresh()->deploy_secrets)->toBeFalse()
         ->and(fn () => secretsDeploy($machine, ['DB_PASSWORD' => 'bao://secret/shop#DB_PASSWORD']))
-        ->toThrow(RuntimeException::class, 'This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.')
+        ->toThrow(RuntimeException::class, 'This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.')
         ->and(secretsSent())->toHaveCount(1);
 });
 
@@ -1426,12 +1426,12 @@ test('a machine that isn’t sent secrets is told which side to update, once the
         ->and(secretsSent())->toBe([]);
 })->with([
     // The daemon says deploy_secrets from 0.1.1-pre.60, so one at or past it lost it on the way: the gateway is older.
-    'a daemon that says it, through a gateway that drops it' => ['0.1.1-pre.60', '0.1.1-pre.61', 'This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and ServerOS is older and leaves that out. Update the gateway, then deploy again.'],
+    'a daemon that says it, through a gateway that drops it' => ['0.1.1-pre.60', '0.1.1-pre.61', 'This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and Bastion is older and leaves that out. Update the gateway, then deploy again.'],
     'a daemon older than that' => ['0.1.1-pre.60', '0.1.1-pre.59', 'This machine’s daemon can’t fetch secrets from OpenBao yet. Update it, then deploy again.'],
-    'a daemon version the panel can’t read' => ['0.1.1-pre.60', 'nightly', 'This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
+    'a daemon version the panel can’t read' => ['0.1.1-pre.60', 'nightly', 'This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
     // Built from source, it may be from before the capability or after it: only a release number says.
-    'a build made on the machine' => ['0.1.1-pre.60', '0.1.1-pre.61-local', 'This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
-    'no release known to say it yet' => [null, '0.1.1-pre.61', 'This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
+    'a build made on the machine' => ['0.1.1-pre.60', '0.1.1-pre.61-local', 'This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
+    'no release known to say it yet' => [null, '0.1.1-pre.61', 'This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.'],
 ]);
 
 test('unless told otherwise, the panel takes v0.1.1-pre.59 as the first daemon release that says deploy_secrets', function (string $version, string $message) {
@@ -1444,7 +1444,7 @@ test('unless told otherwise, the panel takes v0.1.1-pre.59 as the first daemon r
     expect(fn () => secretsDeploy($machine, ['DB_PASSWORD' => 'bao://secret/shop#DB_PASSWORD']))->toThrow(RuntimeException::class, $message);
 })->with([
     'the release before' => ['v0.1.1-pre.58', 'This machine’s daemon can’t fetch secrets from OpenBao yet. Update it, then deploy again.'],
-    'that release' => ['v0.1.1-pre.59', 'This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and ServerOS is older and leaves that out. Update the gateway, then deploy again.'],
+    'that release' => ['v0.1.1-pre.59', 'This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and Bastion is older and leaves that out. Update the gateway, then deploy again.'],
 ]);
 
 test('a token turned down with time left is in the activity log by app, machine and setting, never said to be used, and other events are left alone', function () {
@@ -1508,7 +1508,7 @@ test('a mismatch keeps only a path the panel could have sent and a reason it kno
 
     $entry = Activity::query()->sole();
     expect($entry->meta)->toBe(['host' => 'bao.example.com:8200', 'settings' => ['API_KEY'], ...$kept])
-        ->and(ActivityLine::describe($entry, true)['after'])->toBe('(API_KEY from OpenBao at bao.example.com:8200): its one-time token wasn’t made for the path ServerOS read, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.');
+        ->and(ActivityLine::describe($entry, true)['after'])->toBe('(API_KEY from OpenBao at bao.example.com:8200): its one-time token wasn’t made for the path Bastion read, so it wasn’t unwrapped. Have an OpenBao operator look for its wrap in the audit log.');
 })->with([
     'neither' => [[], []],
     'a reason it doesn’t know' => [['reason' => 'someone_else', 'path' => 'secret/data/shop'], ['path' => 'secret/data/shop']],
@@ -1747,7 +1747,7 @@ test('a proxy that drops the wrap header gets the deploy refused, and the plain 
     Exceptions::fake();
 
     expect(fn () => secretsDeploy(secretsMachine($workspace), ['DB_PASSWORD' => 'bao://secret/shop#DB_PASSWORD']))
-        ->toThrow(RuntimeException::class, 'OpenBao answered without a one-time token for the secret. Check nothing between ServerOS and OpenBao drops the X-Vault-Wrap-TTL header.');
+        ->toThrow(RuntimeException::class, 'OpenBao answered without a one-time token for the secret. Check nothing between Bastion and OpenBao drops the X-Vault-Wrap-TTL header.');
 
     // OpenBao did answer with the value: the panel read it and threw it away.
     expect(collect($bao->calls)->where('path', 'secret/data/shop')->count())->toBe(1)

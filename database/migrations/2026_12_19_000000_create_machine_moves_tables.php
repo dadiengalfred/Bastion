@@ -43,7 +43,7 @@ return new class extends Migration
             // switch-over and handed to the destination once it has the
             // domains: {state, apps: {name: push}, hooks: [id], docker_hub: [id]}
             $table->json('handover')->nullable();
-            // Ports ServerOS opened on the source, opened on the destination too: [{rule, state, job, error}]
+            // Ports Bastion opened on the source, opened on the destination too: [{rule, state, job, error}]
             $table->json('firewall')->nullable();
             // The source's Cloudflare Tunnel, moved at the switch-over and
             // back on a rollback: {state, job, tries, error}

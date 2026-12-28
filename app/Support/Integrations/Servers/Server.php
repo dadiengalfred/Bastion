@@ -3,7 +3,7 @@
 namespace App\Support\Integrations\Servers;
 
 /**
- * A server at a provider, in ServerOS's words. Status is one of running,
+ * A server at a provider, in Bastion's words. Status is one of running,
  * starting, stopping, off, deleting or other. fixedIp is true when its
  * public IPv4 address stays through a stop (an Elastic IP at AWS), and null
  * where the provider never changes it.

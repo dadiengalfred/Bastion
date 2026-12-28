@@ -18,7 +18,7 @@ return [
         ['key' => 'APP_DEBUG', 'label' => 'Debug mode', 'default' => 'false'],
         ['key' => 'APP_URL', 'label' => 'App URL', 'default' => '{url}'],
         ['key' => 'DATABASE_URL', 'label' => 'Database URL', 'default' => '', 'secret' => true, 'hint' => 'A Postgres service, like postgres://user:password@host:5432/database.'],
-        ['key' => 'LOG_CHANNEL', 'label' => 'Logs', 'default' => 'stderr', 'hint' => 'stderr puts Laravel’s errors in the container’s output, where ServerOS’s Logs page (and Ask AI) can read them.'],
+        ['key' => 'LOG_CHANNEL', 'label' => 'Logs', 'default' => 'stderr', 'hint' => 'stderr puts Laravel’s errors in the container’s output, where Bastion’s Logs page (and Ask AI) can read them.'],
     ],
     'files' => [
         '.serveros/Dockerfile' => <<<'DOCKERFILE'

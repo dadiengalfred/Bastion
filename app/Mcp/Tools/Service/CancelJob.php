@@ -24,7 +24,7 @@ final class CancelJob extends Tool
 
     public function description(): string
     {
-        return 'Stops a queued or running job, like “Stop waiting” on the machine page: ServerOS marks it cancelled and asks the machine to cancel it too (a deploy that hasn’t switched over yet stops there, and the live version keeps serving). If the machine finishes it anyway, how it went is still recorded. Use it for stuck or unwanted jobs, not to undo something that finished; a cancelled deploy can then be retried with retry_job.';
+        return 'Stops a queued or running job, like “Stop waiting” on the machine page: Bastion marks it cancelled and asks the machine to cancel it too (a deploy that hasn’t switched over yet stops there, and the live version keeps serving). If the machine finishes it anyway, how it went is still recorded. Use it for stuck or unwanted jobs, not to undo something that finished; a cancelled deploy can then be retried with retry_job.';
     }
 
     public function inputSchema(): array
@@ -54,7 +54,7 @@ final class CancelJob extends Tool
         return [
             'job' => ServiceView::job($context, $job, 10),
             'wasStale' => $wasStale,
-            'note' => ($job->error['message'] ?? null) === DaemonJob::STOPPED ? 'ServerOS stopped waiting on it and asked the machine to cancel it.' : 'ServerOS stopped waiting on it. The machine couldn’t be reached to cancel it.',
+            'note' => ($job->error['message'] ?? null) === DaemonJob::STOPPED ? 'Bastion stopped waiting on it and asked the machine to cancel it.' : 'Bastion stopped waiting on it. The machine couldn’t be reached to cancel it.',
         ];
     }
 }
