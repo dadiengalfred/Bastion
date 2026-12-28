@@ -394,7 +394,7 @@ const fieldClass =
                         <span class="text-fg-tertiary">{{
                             plainHttp
                                 ? $t(
-                                      'ServerOS connects to OpenBao only over https, so it no longer signs in here or fetches secrets for deploys. Give OpenBao’s https:// address and paste the secret ID or token again: it’s only sent once the new address answers over https, and the account keeps its allowed paths.',
+                                      'Bastion connects to OpenBao only over https, so it no longer signs in here or fetches secrets for deploys. Give OpenBao’s https:// address and paste the secret ID or token again: it’s only sent once the new address answers over https, and the account keeps its allowed paths.',
                                   )
                                 : integration.lastError
                         }}</span>
@@ -478,7 +478,7 @@ const fieldClass =
                                             <span
                                                 :title="
                                                     $t(
-                                                        'ServerOS lists it and links it to its machine, but doesn’t change it at :provider.',
+                                                        'Bastion lists it and links it to its machine, but doesn’t change it at :provider.',
                                                         {
                                                             provider:
                                                                 integration.providerName,
@@ -544,7 +544,7 @@ const fieldClass =
                                     <span
                                         v-else
                                         class="text-[12px]/4 text-fg-muted"
-                                        >{{ $t('Not in ServerOS') }}</span
+                                        >{{ $t('Not in Bastion') }}</span
                                     >
                                 </span>
                             </li>
@@ -857,14 +857,14 @@ const fieldClass =
                             {{
                                 hasHooks
                                     ? $t(
-                                          'ServerOS forgets the token and takes its webhooks off :provider. Nothing else changes there.',
+                                          'Bastion forgets the token and takes its webhooks off :provider. Nothing else changes there.',
                                           {
                                               provider:
                                                   integration.providerName,
                                           },
                                       )
                                     : $t(
-                                          'ServerOS forgets the token. Nothing changes at :provider.',
+                                          'Bastion forgets the token. Nothing changes at :provider.',
                                           {
                                               provider:
                                                   integration.providerName,
@@ -909,7 +909,7 @@ const fieldClass =
                     <DialogDescription class="text-[13px]/5 text-fg-tertiary">
                         {{
                             $t(
-                                'Only ServerOS uses this name. It doesn’t change at :provider.',
+                                'Only Bastion uses this name. It doesn’t change at :provider.',
                                 { provider: integration.providerName },
                             )
                         }}
@@ -963,11 +963,11 @@ const fieldClass =
                         {{
                             disconnectForm.choices.length
                                 ? $t(
-                                      'ServerOS forgets the token and takes back what you ticked below. Nothing else changes at :provider.',
+                                      'Bastion forgets the token and takes back what you ticked below. Nothing else changes at :provider.',
                                       { provider: integration.providerName },
                                   )
                                 : $t(
-                                      'ServerOS forgets the token and stops showing this account. Your servers keep running, and nothing changes at :provider.',
+                                      'Bastion forgets the token and stops showing this account. Your servers keep running, and nothing changes at :provider.',
                                       { provider: integration.providerName },
                                   )
                         }}

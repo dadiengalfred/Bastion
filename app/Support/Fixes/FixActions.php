@@ -16,7 +16,7 @@ final class FixActions
         'start' => 'Start a stopped managed service',
         'stop' => 'Stop a managed service',
         'reload' => 'Reload a managed service’s configuration',
-        'repair' => 'Recreate a managed service from how ServerOS deployed it',
+        'repair' => 'Recreate a managed service from how Bastion deployed it',
         'command' => 'Run a shell command inside a managed container',
         'workflow' => 'Run a workflow people allowed for agents',
     ];

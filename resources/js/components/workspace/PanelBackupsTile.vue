@@ -90,7 +90,7 @@ const select =
         icon="zip-fill"
         :title="$t('Backups')"
         :description="
-            $t('When the server backs up ServerOS, and how many it keeps.')
+            $t('When the server backs up Bastion, and how many it keeps.')
         "
         :padded="false"
     >

@@ -3,7 +3,7 @@
 namespace App\Support\Integrations\Servers;
 
 /**
- * The cloud-init a server made from ServerOS starts with: Docker, then the
+ * The cloud-init a server made from Bastion starts with: Docker, then the
  * panel's install command, so the machine joins on its own, then the lines
  * of a package's setup profile (SetupProfile), if one was picked.
  */

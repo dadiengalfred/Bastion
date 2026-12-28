@@ -10,7 +10,7 @@ use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * What an import would do with each Dokploy service: the ServerOS app it
+ * What an import would do with each Dokploy service: the Bastion app it
  * becomes, and whether it's ready to move, needs something first (a git
  * connection, a server joined, a domain freed), or can't move yet. It reads
  * the snapshot and the workspace and changes nothing.
@@ -126,19 +126,19 @@ final class DokployPreview
         $notes = [];
 
         if ($service['server'] !== null && ! isset($this->joined[$service['server']])) {
-            $needs[] = $this->t('Runs on the :platform server :name. Join it to ServerOS first.', ['name' => $this->serverNames[$service['server']] ?? $service['server'], 'platform' => $this->platform]);
+            $needs[] = $this->t('Runs on the :platform server :name. Join it to Bastion first.', ['name' => $this->serverNames[$service['server']] ?? $service['server'], 'platform' => $this->platform]);
         }
 
         if ($kind === 'application' || $kind === 'compose') {
             $git = match ($service['source']) {
-                'github' => $this->hasGitHub($service['repo']) ? null : [self::INPUT, $this->t('Connect GitHub for :owner so ServerOS can build it.', ['owner' => strtok((string) $service['repo'], '/') ?: 'this repository'])],
-                'gitlab' => $this->gitlab ? null : [self::INPUT, $this->t('Connect GitLab so ServerOS can build it.')],
+                'github' => $this->hasGitHub($service['repo']) ? null : [self::INPUT, $this->t('Connect GitHub for :owner so Bastion can build it.', ['owner' => strtok((string) $service['repo'], '/') ?: 'this repository'])],
+                'gitlab' => $this->gitlab ? null : [self::INPUT, $this->t('Connect GitLab so Bastion can build it.')],
                 'gitea' => [self::SKIP, $this->t('Apps from Gitea can’t be imported yet.')],
                 'bitbucket' => [self::SKIP, $this->t('Apps from Bitbucket can’t be imported yet.')],
                 // Over https it may well be public; over SSH it needs a key.
                 'git' => str_starts_with((string) $service['repo'], 'http')
-                    ? ['warn', $this->t('If :repo is private, add a ServerOS deploy key to it.', ['repo' => self::bare($service['repo'])])]
-                    : [self::INPUT, $this->t('Add a ServerOS deploy key to :repo.', ['repo' => self::bare($service['repo']) ?? 'its repository'])],
+                    ? ['warn', $this->t('If :repo is private, add a Bastion deploy key to it.', ['repo' => self::bare($service['repo'])])]
+                    : [self::INPUT, $this->t('Add a Bastion deploy key to :repo.', ['repo' => self::bare($service['repo']) ?? 'its repository'])],
                 'drop' => [self::INPUT, $this->t('It was deployed from an uploaded file. Upload its code again.')],
                 // Coolify: a Dockerfile written into it, with no repository to build from.
                 'inline' => [self::SKIP, $this->t('It builds from a Dockerfile kept in :platform, not a repository. Put the Dockerfile in a repository, then read it again.', ['platform' => $this->platform])],
@@ -146,7 +146,7 @@ final class DokployPreview
             };
             $owner = explode('/', (string) $service['repo'])[0];
             if ($service['source'] === 'github' && $git === null && ($this->githubAccounts[strtolower($owner)] ?? false) === true) {
-                $notes[] = ['tone' => 'warn', 'text' => $this->t('ServerOS’s GitHub app sees only chosen repositories of :owner. Check :repo is one of them.', ['owner' => $owner, 'repo' => (string) $service['repo']])];
+                $notes[] = ['tone' => 'warn', 'text' => $this->t('Bastion’s GitHub app sees only chosen repositories of :owner. Check :repo is one of them.', ['owner' => $owner, 'repo' => (string) $service['repo']])];
             }
             if ($git !== null && $git[0] === self::SKIP) {
                 $blocked[] = $git[1];
@@ -156,7 +156,7 @@ final class DokployPreview
                 $notes[] = ['tone' => 'warn', 'text' => $git[1]];
             }
             if ($service['registry']) {
-                $needs[] = $this->t('Sign in to its image registry again in ServerOS.');
+                $needs[] = $this->t('Sign in to its image registry again in Bastion.');
             }
         }
         if ($kind === 'application' && $service['build'] !== null && isset(self::BUILDERS[$service['build']])) {
@@ -183,12 +183,12 @@ final class DokployPreview
         // A database here runs its engine's official image on Dokploy's tag; an image with more in it (pgvector,
         // PostGIS) or from elsewhere may hold data that image can't load.
         if (isset(DokployMove::DATABASES[$kind]) && $service['image'] !== null && DokployMove::officialTag($service) === null) {
-            $needs[] = $this->t('It runs :image, not the official :engine image ServerOS uses, so its data might not load here. Move it yourself, or use the official image in :platform and read it again.', ['image' => $service['image'], 'engine' => self::DATABASES[$kind], 'platform' => $this->platform]);
+            $needs[] = $this->t('It runs :image, not the official :engine image Bastion uses, so its data might not load here. Move it yourself, or use the official image in :platform and read it again.', ['image' => $service['image'], 'engine' => self::DATABASES[$kind], 'platform' => $this->platform]);
         }
         if ($kind === 'libsql') {
-            $notes[] = ['tone' => 'warn', 'text' => $this->t('Runs from its image, since ServerOS has no LibSQL template.')];
+            $notes[] = ['tone' => 'warn', 'text' => $this->t('Runs from its image, since Bastion has no LibSQL template.')];
         }
-        // ServerOS's ClickHouse publishes its HTTP port; Coolify's address for it is the native one.
+        // Bastion's ClickHouse publishes its HTTP port; Coolify's address for it is the native one.
         if ($kind === 'clickhouse') {
             $notes[] = ['tone' => 'warn', 'text' => $this->t('It takes HTTP on port 8123 here. Apps that use its native port 9000 need pointing at it once it’s moved.')];
         }
@@ -212,7 +212,7 @@ final class DokployPreview
             $published[] = $service['externalPort'];
         }
         if ($published !== []) {
-            $notes[] = ['tone' => 'warn', 'text' => $this->t('Its open port :ports isn’t opened on ServerOS. Apps in the project still reach it.', ['ports' => implode(', ', $published)])];
+            $notes[] = ['tone' => 'warn', 'text' => $this->t('Its open port :ports isn’t opened on Bastion. Apps in the project still reach it.', ['ports' => implode(', ', $published)])];
         }
         if ($service['redirects'] > 0 || $service['security'] > 0) {
             $notes[] = ['tone' => 'warn', 'text' => $this->t('Set up its redirects and basic auth again after it moves.')];
@@ -301,7 +301,7 @@ final class DokployPreview
     }
 
     /**
-     * The app name it takes on ServerOS: its Dokploy name, made one ServerOS
+     * The app name it takes on Bastion: its Dokploy name, made one Bastion
      * accepts, with a number on the end when the machine or this import
      * already has it.
      */
@@ -460,7 +460,7 @@ final class DokployPreview
             $waits[] = self::t('Its Compose file uses :what, which :platform’s copy also uses, and two copies on the same files can corrupt them. Give it volumes of its own in :platform, then read it again.', ['what' => implode(', ', $data['shared']), 'platform' => $platform]);
         }
         if ($data['wiped'] !== []) {
-            $waits[] = self::t('Its Compose file keeps files in :paths, in the folder ServerOS empties on every deploy. Give it a named volume in :platform, then read it again.', ['paths' => implode(', ', $data['wiped']), 'platform' => $platform]);
+            $waits[] = self::t('Its Compose file keeps files in :paths, in the folder Bastion empties on every deploy. Give it a named volume in :platform, then read it again.', ['paths' => implode(', ', $data['wiped']), 'platform' => $platform]);
         }
         if ($data['outside'] !== []) {
             $waits[] = self::t('Its Compose file mounts :paths, outside its own folder on the machine, where other apps keep their files. Give it a named volume in :platform, then read it again.', ['paths' => implode(', ', $data['outside']), 'platform' => $platform]);

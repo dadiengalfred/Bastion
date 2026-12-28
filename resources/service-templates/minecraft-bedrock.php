@@ -13,7 +13,7 @@ return [
     'notes' => 'UDP, open to the internet. Players add it with this machine’s IP and port.',
     'env' => [
         ['key' => 'EULA', 'label' => 'I accept the Minecraft EULA (minecraft.net/eula)', 'accept' => true, 'required' => true],
-        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS Bedrock'],
+        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion Bedrock'],
         ['key' => 'GAMEMODE', 'label' => 'Game mode', 'default' => 'survival'],
         ['key' => 'DIFFICULTY', 'label' => 'Difficulty', 'default' => 'normal'],
     ],

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One thing an import made in ServerOS, keyed by what it came from in
+ * One thing an import made in Bastion, keyed by what it came from in
  * Dokploy, so running the import again picks up only what isn't done: a
  * project (`project:<id>`), an environment (`environment:<id>`), or a
  * service (`<kind>:<id>`) and the deploy that moves it.
@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $data_job_id the job copying its data (adopting Dokploy's container first)
  * @property string|null $data_note what the copy said: its row check, or why it failed
  * @property CarbonImmutable|null $data_at when its data last copied
- * @property string|null $data_adopted the Dokploy container ServerOS adopted to copy from, until the machine says it let go of it
+ * @property string|null $data_adopted the Dokploy container Bastion adopted to copy from, until the machine says it let go of it
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Import $import

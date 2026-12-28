@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Calling ServerOS from n8n: the API's address, two HTTP Request nodes to
- * paste into n8n, and a starter workflow ServerOS makes there through the
+ * Calling Bastion from n8n: the API's address, two HTTP Request nodes to
+ * paste into n8n, and a starter workflow Bastion makes there through the
  * n8n API. The starter gets its own read-only API key, kept in n8n as a
  * Header Auth credential (never shown here), and stays inactive until
  * someone runs it.
@@ -47,7 +47,7 @@ final class N8nStarter
         ] : null;
     }
 
-    /** The API key ServerOS made for the starter workflow, while it's still good. */
+    /** The API key Bastion made for the starter workflow, while it's still good. */
     public static function key(Integration $integration): ?McpToken
     {
         $id = (int) ($integration->setting('starter')['key'] ?? 0);
@@ -82,14 +82,14 @@ final class N8nStarter
                 'title' => self::t('List your machines'),
                 'description' => self::t('GET /machines answers with every machine, whether it’s online, and its CPU, memory and disk.'),
                 'access' => 'read',
-                'json' => $node('List ServerOS machines', ['url' => "{$base}/machines"]),
+                'json' => $node('List Bastion machines', ['url' => "{$base}/machines"]),
             ],
             [
                 'key' => 'run',
-                'title' => $workflow === null ? self::t('Run a ServerOS workflow') : self::t('Run :name', ['name' => $workflow->name]),
-                'description' => self::t('POST /workflows/{id}/runs runs a ServerOS workflow now, like its Run button. It needs a key that can make changes.'),
+                'title' => $workflow === null ? self::t('Run a Bastion workflow') : self::t('Run :name', ['name' => $workflow->name]),
+                'description' => self::t('POST /workflows/{id}/runs runs a Bastion workflow now, like its Run button. It needs a key that can make changes.'),
                 'access' => 'write',
-                'json' => $node('Run a ServerOS workflow', [
+                'json' => $node('Run a Bastion workflow', [
                     'method' => 'POST',
                     'url' => $base.'/workflows/'.($workflow === null ? '{workflow}' : $workflow->id).'/runs',
                     'sendBody' => true,
@@ -115,8 +115,8 @@ final class N8nStarter
         $workspace = $integration->workspace;
         $instance = N8nWorkflows::instance($integration);
         $client = N8nWorkflows::client($integration);
-        $name = self::t('ServerOS: list machines');
-        $credentialName = self::t('ServerOS API (:workspace)', ['workspace' => $workspace->name]);
+        $name = self::t('Bastion: list machines');
+        $credentialName = self::t('Bastion API (:workspace)', ['workspace' => $workspace->name]);
 
         $old = self::key($integration);
         $keys = McpToken::query()->where('workspace_id', $workspace->id)->where('user_id', $user->id)->where('audience', McpToken::API)->active()->count();
@@ -186,7 +186,7 @@ final class N8nStarter
         $base = self::apiBase();
         $http = [
             'id' => (string) Str::uuid(),
-            'name' => 'List ServerOS machines',
+            'name' => 'List Bastion machines',
             'type' => self::HTTP_NODE,
             'typeVersion' => self::HTTP_VERSION,
             'position' => [260, 0],
@@ -222,12 +222,12 @@ final class N8nStarter
                     'parameters' => [
                         'width' => 520,
                         'height' => 200,
-                        'content' => self::t("## Made by ServerOS\nIt lists your machines from the ServerOS API (:base). The key is read-only: make one that can make changes in Settings › API to run workflows or restart services.", ['base' => $base]),
+                        'content' => self::t("## Made by Bastion\nIt lists your machines from the Bastion API (:base). The key is read-only: make one that can make changes in Settings › API to run workflows or restart services.", ['base' => $base]),
                     ],
                 ],
             ],
             'connections' => [
-                'Start' => ['main' => [[['node' => 'List ServerOS machines', 'type' => 'main', 'index' => 0]]]],
+                'Start' => ['main' => [[['node' => 'List Bastion machines', 'type' => 'main', 'index' => 0]]]],
             ],
             'settings' => ['executionOrder' => 'v1'],
         ];

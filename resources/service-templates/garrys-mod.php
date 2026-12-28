@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses TCP and UDP port 27015 and UDP port 27005, open to the internet, so it can’t share a machine with another Source server on 27015 like Counter-Strike 2. Needs an x86 (amd64) machine. Addons and gamemodes go in the addons and gamemodes folders of the data volume.',
     'env' => [
-        ['key' => 'HOSTNAME', 'label' => 'Server name', 'default' => 'ServerOS Garry’s Mod'],
+        ['key' => 'HOSTNAME', 'label' => 'Server name', 'default' => 'Bastion Garry’s Mod'],
         ['key' => 'GAMEMODE', 'label' => 'Gamemode', 'default' => 'sandbox', 'hint' => 'sandbox, terrortown, darkrp and so on, if installed.'],
         ['key' => 'MAP', 'label' => 'Map', 'default' => 'gm_construct'],
         ['key' => 'MAXPLAYERS', 'label' => 'Max players', 'default' => '16'],

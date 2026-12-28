@@ -15,7 +15,7 @@ return [
         ['key' => 'EULA', 'label' => 'I accept the Minecraft EULA (minecraft.net/eula)', 'accept' => true, 'required' => true],
         ['key' => 'MODRINTH_MODPACK', 'label' => 'Modpack', 'required' => true, 'hint' => 'The modpack’s slug or page address, like fabulously-optimized or https://modrinth.com/modpack/cobblemon-fabric'],
         ['key' => 'MEMORY', 'label' => 'Memory', 'default' => '4G'],
-        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with ServerOS'],
+        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with Bastion'],
         ['key' => 'MAX_PLAYERS', 'label' => 'Max players', 'default' => '20'],
     ],
     'files' => [

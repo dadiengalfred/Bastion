@@ -10,18 +10,18 @@ use Illuminate\Http\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
-const WHATS_NEW_FEED = 'https://api.github.com/repos/serveroshq/panel/releases?per_page=100';
+const WHATS_NEW_FEED = 'https://api.github.com/repos/dadiengalfred/Bastion/releases?per_page=100';
 
 function whatsNewRelease(string $tag, array $more = []): array
 {
     return [
         'tag_name' => $tag,
         'name' => $tag,
-        'html_url' => "https://github.com/serveroshq/panel/releases/tag/{$tag}",
+        'html_url' => "https://github.com/dadiengalfred/Bastion/releases/tag/{$tag}",
         'published_at' => '2026-12-01T09:00:00Z',
         'draft' => false,
         'prerelease' => false,
-        'body' => "## What's Changed\n* Add backups to S3 by @someone in https://github.com/serveroshq/panel/pull/1\n* Fix the login redirect by @someone in https://github.com/serveroshq/panel/pull/2\n\n**Full Changelog**: https://github.com/serveroshq/panel/compare/v1.0.0...v1.1.0",
+        'body' => "## What's Changed\n* Add backups to S3 by @someone in https://github.com/dadiengalfred/Bastion/pull/1\n* Fix the login redirect by @someone in https://github.com/dadiengalfred/Bastion/pull/2\n\n**Full Changelog**: https://github.com/dadiengalfred/Bastion/compare/v1.0.0...v1.1.0",
         ...$more,
     ];
 }
@@ -54,11 +54,11 @@ test('a self-hosted install lists its newest GitHub releases in What’s new, fr
                 'linkUrl' => null,
                 'linkLabel' => null,
                 'publishedAt' => '2026-12-01T09:00:00Z',
-                'url' => 'https://github.com/serveroshq/panel/releases/tag/v1.2.0',
+                'url' => 'https://github.com/dadiengalfred/Bastion/releases/tag/v1.2.0',
                 'new' => false,
             ])
-            ->where('changelog.latest.1.title', 'ServerOS 1.0.11')
-            ->where('changelog.latest.1.url', 'https://github.com/serveroshq/panel/releases/tag/v1.0.11')
+            ->where('changelog.latest.1.title', 'Bastion 1.0.11')
+            ->where('changelog.latest.1.url', 'https://github.com/dadiengalfred/Bastion/releases/tag/v1.0.11')
             ->where('changelog.latest.9.slug', '1.0.3'));
 });
 
@@ -130,10 +130,10 @@ test('a release excerpt is short plain text', function () {
 });
 
 test('an excerpt of a release in this repo’s own format has no author handles or upgrade steps', function () {
-    $body = "## Changes\n\n- Self-hosted image: PHP 8.4.29, by @someone\n\n## Upgrading\n\nClick Update in Settings › General.\n\nEverything in this release: https://github.com/serveroshq/panel/compare/v1...v2";
+    $body = "## Changes\n\n- Self-hosted image: PHP 8.4.29, by @someone\n\n## Upgrading\n\nClick Update in Settings › General.\n\nEverything in this release: https://github.com/dadiengalfred/Bastion/compare/v1...v2";
 
     expect(ReleaseNotes::excerpt($body))->toBe('Self-hosted image: PHP 8.4.29.')
-        ->and(ReleaseNotes::excerpt("- Import from Coolify (#257), by @a-b\n- Save views (#262), by @c and @d\n- Fix login by @e in https://github.com/serveroshq/panel/pull/1\n\n## New Contributors\n* @f made their first contribution"))
+        ->and(ReleaseNotes::excerpt("- Import from Coolify (#257), by @a-b\n- Save views (#262), by @c and @d\n- Fix login by @e in https://github.com/dadiengalfred/Bastion/pull/1\n\n## New Contributors\n* @f made their first contribution"))
         ->toBe('Import from Coolify (#257). Save views (#262). Fix login.');
 });
 
@@ -156,10 +156,10 @@ test('What’s new only links to github.com, whatever a custom feed says', funct
     PanelUpdates::check();
 
     expect(array_column(PanelUpdates::whatsNew(), 'url'))->toBe([
-        'https://github.com/serveroshq/panel/releases',
-        'https://github.com/serveroshq/panel/releases',
-        'https://github.com/serveroshq/panel/releases',
-        'https://github.com/serveroshq/panel/releases/tag/v1.0.0',
+        'https://github.com/dadiengalfred/Bastion/releases',
+        'https://github.com/dadiengalfred/Bastion/releases',
+        'https://github.com/dadiengalfred/Bastion/releases',
+        'https://github.com/dadiengalfred/Bastion/releases/tag/v1.0.0',
     ]);
 });
 

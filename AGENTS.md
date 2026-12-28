@@ -10,7 +10,7 @@ say in the description if AI wrote a large part of it.
   (`resources/js/pages`, `resources/js/components`).
 - Vite+ (`vp`) builds, lints and formats the frontend. Tailwind 4.
 - Pest for tests, PHPStan (Larastan, level 7), Pint.
-- Machines run the ServerOS daemon ([serveroshq/daemon](https://github.com/serveroshq/daemon));
+- Machines run the Bastion daemon ([serveroshq/daemon](https://github.com/serveroshq/daemon));
   the panel talks to it through the gateway (`app/Support/DaemonGatewayClient.php`).
 
 ## Commands

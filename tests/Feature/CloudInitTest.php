@@ -11,7 +11,7 @@ test('a new server’s install script deletes itself however the install ends, s
         ->and(strpos($data, 'set -e'))->toBeLessThan(strpos($data, '--token=SECRET'));
 });
 
-test('a setup block runs after the ServerOS install, in the first start and in a server that’s already up', function () {
+test('a setup block runs after the Bastion install, in the first start and in a server that’s already up', function () {
     $setup = "echo one\ncat <<'END'\n  indented: yes\n\nEND";
     $lines = explode("\n", rtrim(Yaml::parse(CloudInit::userData('web-1', 'install-serveros', $setup))['write_files'][0]['content']));
 

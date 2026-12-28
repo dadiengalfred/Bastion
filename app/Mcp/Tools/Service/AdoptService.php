@@ -24,7 +24,7 @@ final class AdoptService extends Tool
 
     public function description(): string
     {
-        return 'Adopts a service ServerOS discovered but doesn’t control yet (managed: false in list_services), so it can be started, stopped, restarted and reloaded, its logs read and (for containers) commands run in it. Adopting changes nothing about the service itself; it takes effect at the machine’s next scan, a few seconds after the job. The machine must be online. Returns the adopt job; pass wait (up to 25 seconds) or follow it with get_job.';
+        return 'Adopts a service Bastion discovered but doesn’t control yet (managed: false in list_services), so it can be started, stopped, restarted and reloaded, its logs read and (for containers) commands run in it. Adopting changes nothing about the service itself; it takes effect at the machine’s next scan, a few seconds after the job. The machine must be online. Returns the adopt job; pass wait (up to 25 seconds) or follow it with get_job.';
     }
 
     public function inputSchema(): array
@@ -51,7 +51,7 @@ final class AdoptService extends Tool
         $data = $this->validate($arguments, [...ServiceWork::serviceArguments(), 'wait' => ServiceWork::waitRules()]);
         [$machine, $service] = ServiceWork::find($context, $data);
         if ($service['managed']) {
-            throw new ToolError("{$service['display']} is already adopted: ServerOS controls it. Nothing to do.");
+            throw new ToolError("{$service['display']} is already adopted: Bastion controls it. Nothing to do.");
         }
 
         $key = (string) $service['key'];

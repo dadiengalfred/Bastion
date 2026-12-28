@@ -18,7 +18,7 @@ final class StopService extends ServiceAction
 
     public function description(): string
     {
-        return 'Stops a service on a machine (docker stop, systemctl stop…). It stays down, and whatever depends on it stops working, until it is started again (start_service). Ask the person first, then pass confirm set to the service’s name exactly as list_services shows it (name, or foundAs). The service must be adopted by ServerOS (managed: true) and the machine online. Runs as a job: pass wait (up to 25 seconds) or follow it with get_job.';
+        return 'Stops a service on a machine (docker stop, systemctl stop…). It stays down, and whatever depends on it stops working, until it is started again (start_service). Ask the person first, then pass confirm set to the service’s name exactly as list_services shows it (name, or foundAs). The service must be adopted by Bastion (managed: true) and the machine online. Runs as a job: pass wait (up to 25 seconds) or follow it with get_job.';
     }
 
     public function inputSchema(): array

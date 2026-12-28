@@ -200,7 +200,7 @@ test('a deploy with a domain in a connected zone adds an A record pointing at th
 
     $zone = $cloudflare->zoneId('example.com');
     expect($cloudflare->writes())->toBe(["POST zones/{$zone}/dns_records", "POST zones/{$zone}/dns_records"])
-        ->and($cloudflare->bodyOf('POST', "zones/{$zone}/dns_records"))->toBe(['type' => 'A', 'name' => '*.shop.example.com', 'content' => '203.0.113.7', 'ttl' => 1, 'proxied' => false, 'comment' => 'Managed by ServerOS'])
+        ->and($cloudflare->bodyOf('POST', "zones/{$zone}/dns_records"))->toBe(['type' => 'A', 'name' => '*.shop.example.com', 'content' => '203.0.113.7', 'ttl' => 1, 'proxied' => false, 'comment' => 'Managed by Bastion'])
         ->and($cloudflare->recordsNamed('shop.example.com')[0])->toMatchArray(['type' => 'A', 'content' => '203.0.113.7', 'proxied' => false]);
 
     $row = IntegrationDnsRecord::query()->where('hostname', 'shop.example.com')->sole();
@@ -208,7 +208,7 @@ test('a deploy with a domain in a connected zone adds an A record pointing at th
         ->toBe(['service' => 'shop', 'type' => 'A', 'content' => '203.0.113.7', 'proxied' => false, 'created_record' => true, 'status' => 'active'])
         ->and(IntegrationDnsRecord::query()->count())->toBe(2);
 
-    expect(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_point')->first()))->toBe('ServerOS pointed shop.example.com at shop through Cloudflare on web-1');
+    expect(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_point')->first()))->toBe('Bastion pointed shop.example.com at shop through Cloudflare on web-1');
 
     $before = count($cloudflare->calls);
     cflareDeploy($machine, ['shop.example.com', '*.shop.example.com']);
@@ -246,7 +246,7 @@ test('a record pointing somewhere else is taken over but never deleted, and one 
     expect($cloudflare->called('DELETE'))->toBe([])
         ->and($cloudflare->recordsNamed('shop.example.com'))->toHaveCount(1)
         ->and(IntegrationDnsRecord::query()->count())->toBe(0)
-        ->and(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_remove')->first()))->toBe('ServerOS stopped managing the Cloudflare record for api.example.com of shop on web-1');
+        ->and(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_remove')->first()))->toBe('Bastion stopped managing the Cloudflare record for api.example.com of shop on web-1');
 });
 
 test('a CNAME in the way, or several A records, is reported next to the domain instead of being changed', function () {
@@ -265,7 +265,7 @@ test('a CNAME in the way, or several A records, is reported next to the domain i
         ->and(IntegrationDnsRecord::query()->where('hostname', 'www.example.com')->value('error'))->toBe('There are 2 A records for www.example.com at Cloudflare. Keep one there, then try again.');
 });
 
-test('a new domain moves the record over once the deploy works, deleting only the record ServerOS made', function () {
+test('a new domain moves the record over once the deploy works, deleting only the record Bastion made', function () {
     [$workspace, $machine, $cloudflare] = cflareSetup();
     $cloudflare->zone('example.com');
     cflareAccount($workspace);
@@ -282,7 +282,7 @@ test('a new domain moves the record over once the deploy works, deleting only th
     expect($cloudflare->called('DELETE'))->toBe(["DELETE zones/{$zone}/dns_records/{$oldId}"])
         ->and($cloudflare->recordsNamed('shop.example.com'))->toBe([])
         ->and(IntegrationDnsRecord::query()->pluck('hostname')->all())->toBe(['store.example.com'])
-        ->and(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_remove')->sole()))->toBe('ServerOS removed the Cloudflare record for shop.example.com from shop on web-1');
+        ->and(ActivityLine::sentence(Activity::query()->where('action', 'app.dns_remove')->sole()))->toBe('Bastion removed the Cloudflare record for shop.example.com from shop on web-1');
 });
 
 test('a deploy that fails gives back the domain it was adding, and keeps the live one', function () {
@@ -300,7 +300,7 @@ test('a deploy that fails gives back the domain it was adding, and keeps the liv
         ->and($cloudflare->recordsNamed('shop.example.com'))->toHaveCount(1);
 });
 
-test('removing the app deletes the records ServerOS made for it, and nothing else in the zone', function () {
+test('removing the app deletes the records Bastion made for it, and nothing else in the zone', function () {
     [$workspace, $machine, $cloudflare] = cflareSetup();
     $cloudflare->zone('example.com');
     $mail = $cloudflare->record('example.com', 'A', 'mail.example.com', '198.51.100.30');
@@ -453,7 +453,7 @@ test('a machine with no public address can’t be pointed at, and says so', func
     cflareDeploy($machine, ['shop.example.com']);
 
     expect($cloudflare->writes())->toBe([])
-        ->and(IntegrationDnsRecord::query()->sole()->error)->toBe('ServerOS doesn’t know a public address for web-1 to point shop.example.com at.');
+        ->and(IntegrationDnsRecord::query()->sole()->error)->toBe('Bastion doesn’t know a public address for web-1 to point shop.example.com at.');
 });
 
 test('the service page shows each domain’s record and the purge setting', function () {
@@ -549,7 +549,7 @@ test('the service page needs a successful Compose deploy with a domain and port'
     'no port' => ['succeeded', ['port' => null]],
 ]);
 
-test('the account page lists its zones with the records ServerOS keeps in each', function () {
+test('the account page lists its zones with the records Bastion keeps in each', function () {
     [$workspace, $machine, $cloudflare] = cflareSetup();
     $cloudflare->zone('example.com');
     $cloudflare->zone('acme.dev');
@@ -560,7 +560,7 @@ test('the account page lists its zones with the records ServerOS keeps in each',
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$integration->id))
         ->assertOk()
         ->assertInertia(function (Assert $page) use (&$props) {
-            $page->where('integration.facts.2', ['label' => 'Records ServerOS manages', 'value' => '2'])
+            $page->where('integration.facts.2', ['label' => 'Records Bastion manages', 'value' => '2'])
                 ->loadDeferredProps(function (Assert $reload) use (&$props) {
                     $props = $reload->toArray()['props']['cloudflare'];
                 });
@@ -641,7 +641,7 @@ test('over MCP, check_domain says Cloudflare handles it and set_app_domain point
     $check = mcpCall($workspace, $key, 'check_domain', ['machine' => 'web-1', 'domain' => 'shop.example.com']);
     expect($check['error'])->toBeFalse($check['text'])
         ->and($check['data']['cloudflare'])->toMatchArray(['account' => 'Acme', 'zone' => 'example.com', 'record' => null])
-        ->and($check['data']['advice'])->toBe('shop.example.com is in the Cloudflare account Acme connected to this workspace: ServerOS points it at web-1 itself as the app deploys.');
+        ->and($check['data']['advice'])->toBe('shop.example.com is in the Cloudflare account Acme connected to this workspace: Bastion points it at web-1 itself as the app deploys.');
 
     $moved = mcpCall($workspace, $key, 'set_app_domain', ['machine' => 'web-1', 'app' => 'shop', 'domain' => 'shop.example.com']);
 

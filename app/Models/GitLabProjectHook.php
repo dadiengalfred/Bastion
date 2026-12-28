@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * The webhook ServerOS added to a GitLab project so pushes to it deploy the
+ * The webhook Bastion added to a GitLab project so pushes to it deploy the
  * apps made from it. GitLab sends the secret back in X-Gitlab-Token.
  *
  * @property int $id

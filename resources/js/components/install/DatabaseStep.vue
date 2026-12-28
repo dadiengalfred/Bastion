@@ -135,7 +135,7 @@ function checkAgain(): void {
         :title="$t('Database')"
         :description="
             $t(
-                'Where ServerOS keeps your workspaces, machines and everything else.',
+                'Where Bastion keeps your workspaces, machines and everything else.',
             )
         "
     />
@@ -202,7 +202,7 @@ function checkAgain(): void {
                     {{
                         ' ' +
                         $t(
-                            'Next, ServerOS sets up its tables (:count steps). It takes a minute or so.',
+                            'Next, Bastion sets up its tables (:count steps). It takes a minute or so.',
                             { count: String(status.pending) },
                         )
                     }}

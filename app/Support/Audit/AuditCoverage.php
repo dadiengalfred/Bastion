@@ -20,7 +20,7 @@ final class AuditCoverage
     public static function inScope(Route $route): bool
     {
         $action = $route->getActionName();
-        if (array_diff($route->methods(), ['GET', 'HEAD', 'OPTIONS']) === [] || ! (str_starts_with($action, 'App\\') || str_starts_with($action, 'ServerOS\\'))) {
+        if (array_diff($route->methods(), ['GET', 'HEAD', 'OPTIONS']) === [] || ! (str_starts_with($action, 'App\\') || str_starts_with($action, 'Bastion\\'))) {
             return false;
         }
         $name = (string) $route->getName();

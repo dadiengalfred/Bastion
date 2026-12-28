@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses UDP ports 9876 and 9877, open to the internet. Needs an x86 (amd64) machine with about 4 GB of RAM, and the first start downloads the game, so give it up to 10 minutes. Passwords, descriptions and game rules live in Settings/ServerHostSettings.json and ServerGameSettings.json on the data volume.',
     'env' => [
-        ['key' => 'SERVERNAME', 'label' => 'Server name', 'default' => 'ServerOS V Rising'],
+        ['key' => 'SERVERNAME', 'label' => 'Server name', 'default' => 'Bastion V Rising'],
         ['key' => 'WORLDNAME', 'label' => 'World name', 'default' => 'world1'],
         ['key' => 'TZ', 'label' => 'Timezone', 'default' => 'UTC'],
     ],

@@ -22,7 +22,7 @@ final class RenameService extends Tool
 
     public function description(): string
     {
-        return 'Sets the name a service is shown by in ServerOS (like “Game panel” instead of calagopus-wings-wings-1), or with an empty label (or null) goes back to the name ServerOS found. Nothing on the machine changes, and the name stays when a container is recreated or an app redeployed. At most 60 characters. Returns the name it is shown by now.';
+        return 'Sets the name a service is shown by in Bastion (like “Game panel” instead of calagopus-wings-wings-1), or with an empty label (or null) goes back to the name Bastion found. Nothing on the machine changes, and the name stays when a container is recreated or an app redeployed. At most 60 characters. Returns the name it is shown by now.';
     }
 
     public function inputSchema(): array
@@ -30,7 +30,7 @@ final class RenameService extends Tool
         return Schema::object([
             'machine' => Schema::machine(),
             'service' => Schema::service(),
-            'label' => Schema::string('The new name (up to 60 characters). An empty string (or null) goes back to the name ServerOS found.', maxLength: 60),
+            'label' => Schema::string('The new name (up to 60 characters). An empty string (or null) goes back to the name Bastion found.', maxLength: 60),
         ], ['machine', 'service', 'label']);
     }
 

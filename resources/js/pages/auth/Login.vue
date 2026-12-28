@@ -29,7 +29,7 @@ const slotParts = import.meta.glob<Component>(
 
 defineOptions({
     layout: {
-        title: trans('Sign in to ServerOS'),
+        title: trans('Sign in to Bastion'),
         terms: true,
     },
     inheritAttrs: false,
@@ -287,7 +287,7 @@ function clear(field: 'email' | 'password'): void {
     </div>
 
     <p class="au-foot">
-        {{ $t('New to ServerOS?') + ' ' }}
+        {{ $t('New to Bastion?') + ' ' }}
         <Link :href="register()" class="au-link">{{
             $t('Create an account')
         }}</Link>

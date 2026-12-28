@@ -23,7 +23,7 @@ final class OpenPort extends Tool
 
     public function description(): string
     {
-        return 'Lets anyone on the internet connect to a port on the machine (for example 80 and 443 for a website). The machine removes rules that block exactly that port and adds an allow if one is still needed, then checks the port really is open. Don’t open databases or caches (see get_firewall’s what) unless the person asks for it. Refused when nftables rules outside ServerOS’s own block it. The machine must be online and its daemon recent enough to report its firewall. Returns the job; with wait (seconds) it waits for the result.';
+        return 'Lets anyone on the internet connect to a port on the machine (for example 80 and 443 for a website). The machine removes rules that block exactly that port and adds an allow if one is still needed, then checks the port really is open. Don’t open databases or caches (see get_firewall’s what) unless the person asks for it. Refused when nftables rules outside Bastion’s own block it. The machine must be online and its daemon recent enough to report its firewall. Returns the job; with wait (seconds) it waits for the result.';
     }
 
     public function inputSchema(): array

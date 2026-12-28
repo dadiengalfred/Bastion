@@ -13,7 +13,7 @@ class SetLocale
     public const string COOKIE = 'locale';
 
     /**
-     * Map browser language tags onto a locale ServerOS ships.
+     * Map browser language tags onto a locale Bastion ships.
      *
      * @var array<string, string>
      */

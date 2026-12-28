@@ -6,10 +6,10 @@ use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     Http::fake([
-        'api.github.com/repos/serveroshq/panel/releases/latest' => Http::response([
+        'api.github.com/repos/dadiengalfred/Bastion/releases/latest' => Http::response([
             'tag_name' => 'v1.9.0',
             'published_at' => '2026-11-18T09:58:29Z',
-            'html_url' => 'https://github.com/serveroshq/panel/releases/tag/v1.9.0',
+            'html_url' => 'https://github.com/dadiengalfred/Bastion/releases/tag/v1.9.0',
             'body' => 'Faster deploys.',
         ]),
     ]);
@@ -95,8 +95,8 @@ test('the plan asks where first, then what a server install needs', function () 
     $plan = installTool('plan_install', ['target' => 'server', 'ssh' => 'root@203.0.113.10', 'domain' => 'https://Panel.Example.com/', 'email' => 'me@example.com']);
     expect($plan['ready'])->toBeTrue()
         ->and($plan['answers']['domain'])->toBe('panel.example.com')
-        ->and($plan['steps'][0]['run'])->toBe("ssh root@203.0.113.10 'curl -fsSL https://raw.githubusercontent.com/serveroshq/panel/main/docker/self-hosted/install.sh | bash -s -- --check'")
-        ->and($plan['steps'][3]['run'])->toBe("ssh -t root@203.0.113.10 'curl -fsSL https://raw.githubusercontent.com/serveroshq/panel/main/docker/self-hosted/install.sh | sudo bash -s -- --domain=panel.example.com --email=me@example.com --version=1.9.0'")
+        ->and($plan['steps'][0]['run'])->toBe("ssh root@203.0.113.10 'curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | bash -s -- --check'")
+        ->and($plan['steps'][3]['run'])->toBe("ssh -t root@203.0.113.10 'curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash -s -- --domain=panel.example.com --email=me@example.com --version=1.9.0'")
         ->and($plan['steps'][3]['confirm_first'])->toContain('only after they say yes')
         ->and(array_column($plan['steps'], 'tool'))->toBe(['check_dns', 'check_ports', 'check_panel'])
         ->and($plan['afterwards']['upgrade'])->toBe("ssh root@203.0.113.10 'sudo serveros-panel upgrade'");
@@ -107,7 +107,7 @@ test('a local install needs no questions past where', function () {
 
     expect($plan['ready'])->toBeTrue()
         ->and($plan['answers']['domain'])->toBe('serveros.localhost')
-        ->and($plan['steps'][1]['run'])->toBe('curl -fsSL https://raw.githubusercontent.com/serveroshq/panel/main/docker/self-hosted/install.sh | bash -s -- --local --version=1.9.0')
+        ->and($plan['steps'][1]['run'])->toBe('curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | bash -s -- --local --version=1.9.0')
         ->and($plan['steps'][2]['tell_the_person'])->toContain('https://serveros.localhost');
 });
 

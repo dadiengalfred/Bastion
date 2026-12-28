@@ -67,7 +67,7 @@ class WorkspaceHomeController extends Controller
             return to_route('workspace.welcome.show', ['workspace' => $workspace->slug]);
         }
 
-        // ServerOS's agent machines live on the Agents side.
+        // Bastion's agent machines live on the Agents side.
         $machines = $workspace->countedMachines()->orderBy('name')->get();
         AppReleases::preload($machines);
 
@@ -317,7 +317,7 @@ class WorkspaceHomeController extends Controller
 
     /**
      * A service's name as the Services page shows it: its label, its app, or the compose
-     * project ServerOS deployed it as, before the container's own name.
+     * project Bastion deployed it as, before the container's own name.
      *
      * @param  array<string, mixed>  $service
      */

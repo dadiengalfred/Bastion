@@ -168,7 +168,7 @@ final class SiteTraffic
     }
 
     /**
-     * Every site the machine counts, ServerOS's apps and the sites of its
+     * Every site the machine counts, Bastion's apps and the sites of its
      * own web server, with their last 24 hours: what the machine's traffic
      * table and list_site_traffic show. `url` is the path of the page that
      * shows the site.
@@ -198,7 +198,7 @@ final class SiteTraffic
                 'site' => $site,
                 'kind' => 'app',
                 'name' => $app,
-                'server' => 'ServerOS',
+                'server' => 'Bastion',
                 'container' => null,
                 'names' => $domains,
                 'logs' => [],

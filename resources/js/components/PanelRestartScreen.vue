@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
                 class="text-lg/7 font-semibold tracking-tight text-balance"
             >
                 {{
-                    back ? $t('ServerOS is back') : $t('ServerOS is restarting')
+                    back ? $t('Bastion is back') : $t('Bastion is restarting')
                 }}
             </h2>
             <p class="text-[13px]/5 text-pretty text-(--ds-text-muted)">

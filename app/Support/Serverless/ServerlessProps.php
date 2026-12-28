@@ -118,7 +118,7 @@ final class ServerlessProps
             'hostname' => $domain->hostname,
             'state' => $domain->state,
             'records' => $domain->records ?? [],
-            // What ServerOS did about each record in a connected Cloudflare zone.
+            // What Bastion did about each record in a connected Cloudflare zone.
             'dns' => array_map(fn (array $entry) => [
                 'type' => $entry['type'], 'name' => $entry['name'], 'zone' => $entry['zone'],
                 'status' => $entry['status'], 'created' => $entry['created'], 'error' => $entry['error'],

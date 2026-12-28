@@ -15,7 +15,7 @@ final class DiskUsage
     public static function unavailable(Machine $machine): ?string
     {
         if (! DaemonJobQueue::canScanDisk($machine)) {
-            return 'Its ServerOS daemon is too old to say what’s using the disk. Update it from the machine’s page first.';
+            return 'Its Bastion daemon is too old to say what’s using the disk. Update it from the machine’s page first.';
         }
 
         return app(DaemonJobQueue::class)->unavailable($machine);

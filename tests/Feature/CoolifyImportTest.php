@@ -26,7 +26,7 @@ beforeEach(function () {
 });
 
 /**
- * Coolify's API for a Shop project, trimmed to the fields ServerOS reads: an
+ * Coolify's API for a Shop project, trimmed to the fields Bastion reads: an
  * app from an image and one from a public repository on another server, a
  * Postgres, a Redis running Valkey, a Compose service, and a KeyDB and a
  * ClickHouse, which an environment doesn't list (only /databases does). The
@@ -216,7 +216,7 @@ test('Coolify is read through its API, with what each app, database and service 
         ->and($rows['compose:svc_tools'])->toMatchArray(['state' => 'ready', 'domains' => ['board.example.com']])
         // On another of Coolify's servers, it waits for that server to join.
         ->and($rows['application:app_node'])->toMatchArray(['state' => 'input', 'server' => 'eu-worker'])
-        ->and(array_column($rows['application:app_node']['notes'], 'text'))->toContain('Runs on the Coolify server eu-worker. Join it to ServerOS first.')
+        ->and(array_column($rows['application:app_node']['notes'], 'text'))->toContain('Runs on the Coolify server eu-worker. Join it to Bastion first.')
         ->and(array_column($rows['postgres:pg_shop']['notes'], 'text'))->not->toContain('Its volumes start empty here. Their files stay with Dokploy’s copy.');
 
     expect(ActivityLine::sentence(Activity::query()->where('action', 'import.create')->sole()))
@@ -248,7 +248,7 @@ test('moving a Coolify import deploys next to Coolify, with its env, and points 
     expect($deploys->keys()->all())->toBe(['shop-db', 'shop-cache', 'sessions', 'events', 'queue', 'shop-web', 'api', 'shop-tools'])
         ->and($deploys->every(fn (array $job) => ($job['domains'] ?? []) === []))->toBeTrue()
         ->and($deploys['shop-db']['env'])->toMatchArray(['POSTGRES_USER' => 'shop', 'POSTGRES_PASSWORD' => 'pg-secret', 'POSTGRES_DB' => 'shop'])
-        // Each runs ServerOS's own template, with Coolify's password and Coolify's tag of the image.
+        // Each runs Bastion's own template, with Coolify's password and Coolify's tag of the image.
         ->and($deploys['shop-cache']['env'])->toMatchArray(['VALKEY_PASSWORD' => 'cache-pw'])
         ->and($deploys['shop-cache']['files']['compose.yaml'])->toContain('image: valkey/valkey:9-alpine')
         ->and($deploys['sessions']['env'])->toMatchArray(['KEYDB_PASSWORD' => 'kd-secret'])

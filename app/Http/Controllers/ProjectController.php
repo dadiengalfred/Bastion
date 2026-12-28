@@ -516,7 +516,7 @@ class ProjectController extends Controller
         ], ['repo.regex' => 'Enter the repository as owner/name.', 'domain.regex' => 'Enter a domain like preview.example.com.']);
 
         if ($data['enabled'] && ! GitHubInstallation::query()->where('workspace_id', $workspace->id)->exists()) {
-            throw ValidationException::withMessages(['repo' => 'Connect GitHub first, from Settings, so ServerOS hears about pull requests.']);
+            throw ValidationException::withMessages(['repo' => 'Connect GitHub first, from Settings, so Bastion hears about pull requests.']);
         }
         if ($data['enabled']) {
             DeployRequest::assertDocker($workspace->machines()->findOrFail((int) $data['machine']), $request->user());

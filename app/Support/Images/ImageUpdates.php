@@ -172,7 +172,7 @@ class ImageUpdates
     public static function unavailable(Machine $machine): ?string
     {
         if (! DaemonJobQueue::canManageImages($machine)) {
-            return __('Its ServerOS daemon is too old to update container images. Update it from the machine’s page first.');
+            return __('Its Bastion daemon is too old to update container images. Update it from the machine’s page first.');
         }
 
         return app(DaemonJobQueue::class)->unavailable($machine);

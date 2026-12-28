@@ -71,12 +71,12 @@ final class SlackApp
     {
         return [
             'display_information' => [
-                'name' => 'ServerOS',
+                'name' => 'Bastion',
                 'description' => 'Alerts, deploys and /serveros for your machines.',
                 'background_color' => '#02030e',
             ],
             'features' => [
-                'bot_user' => ['display_name' => 'ServerOS', 'always_online' => false],
+                'bot_user' => ['display_name' => 'Bastion', 'always_online' => false],
                 'slash_commands' => [[
                     'command' => self::COMMAND,
                     'url' => self::commandsUrl(),

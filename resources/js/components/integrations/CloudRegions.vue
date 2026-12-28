@@ -131,7 +131,7 @@ function save(): void {
             >
                 {{
                     $t(
-                        'ServerOS lists the servers in these regions and links them to your machines. New servers can go in any of them.',
+                        'Bastion lists the servers in these regions and links them to your machines. New servers can go in any of them.',
                     )
                 }}
             </p>

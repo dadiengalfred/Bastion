@@ -166,7 +166,7 @@ class WorkspaceHealth
             $since = $machine->disconnected_at ?? $machine->last_seen_at;
             $issues[] = $this->issue("machine-{$machine->id}-offline", $production ? self::CRITICAL : self::WARNING,
                 "{$machine->name} stopped reporting",
-                'The machine may be down or unreachable, or the ServerOS daemon stopped. Check it in your provider’s console; if it’s up, run “systemctl restart serverosd” on it. What’s below is from before it went quiet.',
+                'The machine may be down or unreachable, or the Bastion daemon stopped. Check it in your provider’s console; if it’s up, run “systemctl restart serverosd” on it. What’s below is from before it went quiet.',
                 $href, 'Open machine', $since, $machine);
         }
 
@@ -216,7 +216,7 @@ class WorkspaceHealth
             if (isset($known[$key])) {
                 $issues[] = $this->issue("service-{$machine->id}-{$key}-down", $production ? self::CRITICAL : self::WARNING,
                     "{$known[$key]['label']} stopped on {$machine->name}",
-                    'It was running and stopped without anyone stopping it from ServerOS. Its last log lines usually say why; start it again from its page once it’s fixed.',
+                    'It was running and stopped without anyone stopping it from Bastion. Its last log lines usually say why; start it again from its page once it’s fixed.',
                     '/logs?'.http_build_query(['machine' => $machine->id, 'service' => $known[$key]['name']]), 'See its logs', now()->setTimestamp((int) $since), $machine,
                     "{$known[$key]['label']} on {$machine->name} stopped on its own. Find out why from its logs, fix it and start it again.");
             }
@@ -227,7 +227,7 @@ class WorkspaceHealth
             if (is_string($key) && isset($known[$key]) && ($service['details']['needs_repair'] ?? null) === 'wings') {
                 $issues[] = $this->issue("service-{$machine->id}-{$key}-repair", self::WARNING,
                     "{$known[$key]['label']} needs repairing before it can start on {$machine->name}",
-                    'Pterodactyl set it up with files Wings creates each time it starts a server. Wings isn’t running any more, so Docker won’t start it. ServerOS can recreate it without those files and keep its data.',
+                    'Pterodactyl set it up with files Wings creates each time it starts a server. Wings isn’t running any more, so Docker won’t start it. Bastion can recreate it without those files and keep its data.',
                     '/machines/'.$machine->id.'/services/'.rawurlencode($key), 'Repair it', null, $machine);
             }
         }

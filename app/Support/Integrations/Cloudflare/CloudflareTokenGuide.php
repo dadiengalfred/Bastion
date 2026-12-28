@@ -24,7 +24,7 @@ final class CloudflareTokenGuide
 {
     public const string FORM = 'https://dash.cloudflare.com/profile/api-tokens';
 
-    public const string NAME = 'ServerOS';
+    public const string NAME = 'Bastion';
 
     public const string LOAD_BALANCERS = 'load_balancers';
 
@@ -129,8 +129,8 @@ final class CloudflareTokenGuide
             __('Cloudflare opens with the permissions filled in.'),
             $byHand === [] ? null : __('The link can’t fill in :permissions. Add them by hand in Cloudflare.', ['permissions' => implode(', ', $byHand)]),
             self::needsAccount($extras)
-                ? __('The token is set to all accounts and all zones. Under Policies, set the scope to the account, and to only the zones ServerOS may change.')
-                : __('The token is set to all zones. Under Policies, set the scope to only the zones ServerOS may change.'),
+                ? __('The token is set to all accounts and all zones. Under Policies, set the scope to the account, and to only the zones Bastion may change.')
+                : __('The token is set to all zones. Under Policies, set the scope to only the zones Bastion may change.'),
             __('Then create the token. Or copy a prompt for your own AI agent.'),
         ]);
 
@@ -168,17 +168,17 @@ final class CloudflareTokenGuide
         $permissions = array_map(fn (array $permission) => '- '.$permission['label'], self::for($extras));
 
         return implode("\n", [
-            __('Make me a Cloudflare API token for ServerOS, a server control panel. Use my Cloudflare dashboard or API access.'),
+            __('Make me a Cloudflare API token for Bastion, a server control panel. Use my Cloudflare dashboard or API access.'),
             '',
             __('It has to be a user API token (My Profile › API Tokens), named “:name”, with exactly these permissions:', ['name' => self::NAME]),
             ...$permissions,
             '',
             self::needsAccount($extras)
-                ? __('Limit it to the zones ServerOS may change, and to the account they are in. Ask me which zones and which account if you don’t know.')
-                : __('Limit it to the zones ServerOS may change. Ask me which zones if you don’t know.'),
+                ? __('Limit it to the zones Bastion may change, and to the account they are in. Ask me which zones and which account if you don’t know.')
+                : __('Limit it to the zones Bastion may change. Ask me which zones if you don’t know.'),
             '',
             __('Before you create anything, show me the plan and wait for my OK.'),
-            __('Show the token only to me, so I can paste it into ServerOS. Don’t share it anywhere else.'),
+            __('Show the token only to me, so I can paste it into Bastion. Don’t share it anywhere else.'),
             __('Don’t ask me to paste an existing key or token into this chat.'),
         ]);
     }

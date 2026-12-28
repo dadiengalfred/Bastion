@@ -24,7 +24,7 @@ final class ConnectProjectApp extends Tool
 
     public function description(): string
     {
-        return 'Connects an app on a project to a database, cache, storage or websockets on the same project and environment, as drawing a line between them on the project page does: ServerOS writes the resource’s settings (host, port, user, password, URL) into the app and deploys it again, across machines through the project’s private network when they’re on different ones. The app restarts with a new release, so check with the person first.';
+        return 'Connects an app on a project to a database, cache, storage or websockets on the same project and environment, as drawing a line between them on the project page does: Bastion writes the resource’s settings (host, port, user, password, URL) into the app and deploys it again, across machines through the project’s private network when they’re on different ones. The app restarts with a new release, so check with the person first.';
     }
 
     public function inputSchema(): array

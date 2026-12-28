@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install ServerOS on your own server, with Docker:
+# Install Bastion on your own server, with Docker:
 #
-#   curl -fsSL https://serveros.com/panel.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash
 #
 # It asks for the domain and your email, or takes them as options:
 #
-#   curl -fsSL https://serveros.com/panel.sh | sudo bash -s -- --domain=panel.example.com --email=you@example.com
+#   curl -fsSL https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh | sudo bash -s -- --domain=panel.example.com --email=you@example.com
 #
 # or from a checkout: sudo bash docker/self-hosted/install.sh --domain=... --email=...
 #
@@ -258,7 +258,7 @@ if [ "$LOCAL" = 1 ]; then
         || fail "Docker needs root here: run it with sudo, or add yourself to the docker group."
 else
     [ "$(id -u)" -eq 0 ] || fail "run it as root (with sudo)."
-    [ "$OS" = "Linux" ] || fail "ServerOS self-hosting runs on Linux. To try it on this computer, add --local."
+    [ "$OS" = "Linux" ] || fail "Bastion self-hosting runs on Linux. To try it on this computer, add --local."
 fi
 
 # Docker installed via snap runs confined and cannot read outside /home (e.g. /opt/serveros).
@@ -408,7 +408,7 @@ if [ ! -f "$DIR/compose.yaml" ]; then
         address="$web_address"
         [ "$port" != "${gateway_port##*:}" ] || address="$BIND"
         if owner="$(port_owner "$port" "$address")"; then
-            fail "port $port is already in use${address:+ on $address}${owner:+ ($owner)}. ServerOS needs $(printf '%s' "$ports" | sed 's/ /, /g')${BIND:+ on $BIND}."
+            fail "port $port is already in use${address:+ on $address}${owner:+ ($owner)}. Bastion needs $(printf '%s' "$ports" | sed 's/ /, /g')${BIND:+ on $BIND}."
         fi
     done
 fi
@@ -470,7 +470,7 @@ if [ ! -f .env ]; then
     say "Writing $DIR/.env"
     umask 077
     cat > .env <<EOF
-# ServerOS, self-hosted. Change a setting, then: docker compose up -d
+# Bastion, self-hosted. Change a setting, then: docker compose up -d
 SERVEROS_DOMAIN=$DOMAIN
 ACME_EMAIL=$EMAIL
 SERVEROS_IMAGE=$IMAGE
@@ -494,7 +494,7 @@ DAEMON_RELEASE_PUBKEY=5245716675785d7bf5dc36d783fa5c690c705da4d542082f398e3e7954
 # MAIL_USERNAME=
 # MAIL_PASSWORD=
 # MAIL_FROM_ADDRESS=serveros@example.com
-# MAIL_FROM_NAME=ServerOS
+# MAIL_FROM_NAME=Bastion
 
 # Once a day the panel sends serveros.com an anonymous ping: a random id for
 # this install, its version, whether it's licensed and how many workspaces,
@@ -608,7 +608,7 @@ if grep -q requirepass compose.yaml && ! grep -q '^REDIS_PASSWORD=.' .env; then
     printf 'REDIS_PASSWORD=%s\n' "$(random 24)" >> .env
 fi
 
-say "Starting ServerOS"
+say "Starting Bastion"
 docker compose up -d --remove-orphans
 
 tries=0
@@ -630,7 +630,7 @@ elif grep -q '^    schedule) schedule ;;' "$PANEL_BIN"; then
     SERVEROS_DIR="$DIR" "$PANEL_BIN" schedule
 elif [ -d /etc/cron.d ]; then
     cat > /etc/cron.d/serveros-panel <<EOF
-# ServerOS: the gateway's certificate checked, then a backup into $DIR/backups (serveros-panel nightly).
+# Bastion: the gateway's certificate checked, then a backup into $DIR/backups (serveros-panel nightly).
 SERVEROS_DIR=$DIR
 17 3 * * * root /usr/local/bin/serveros-panel nightly >> /var/log/serveros-panel-nightly.log 2>&1
 EOF
@@ -653,7 +653,7 @@ if [ "$LOCAL" = 1 ]; then
     [ "${HTTPS_PORT:-443}" = 443 ] || url="https://$DOMAIN:${HTTPS_PORT##*:}"
     cat <<EOF
 
-  ServerOS is running on this computer.
+  Bastion is running on this computer.
 
   Open $url (in Chrome or Firefox: Safari doesn't open
   .localhost subdomains) and enter this setup code:
@@ -668,7 +668,7 @@ if [ "$LOCAL" = 1 ]; then
   and add serveros-root.crt to your keychain (Mac) or your system's
   certificates (Linux).
 
-  This panel is for trying ServerOS. Machines on the internet can't connect
+  This panel is for trying Bastion. Machines on the internet can't connect
   to it; to manage real servers, install it on a server with a domain.
 
   Stop it:    cd $DIR && docker compose down
@@ -695,7 +695,7 @@ fi
 
 cat <<EOF
 
-  ServerOS is running.
+  Bastion is running.
 
   $next
 

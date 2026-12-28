@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'UDP, open to the internet. Needs at least 8 GB of RAM.',
     'env' => [
-        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS Palworld'],
+        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion Palworld'],
         ['key' => 'PLAYERS', 'label' => 'Max players', 'default' => '16'],
         ['key' => 'SERVER_PASSWORD', 'label' => 'Join password', 'hint' => 'Leave empty for an open server.'],
         ['key' => 'ADMIN_PASSWORD', 'label' => 'Admin password', 'default' => '{random:24}', 'secret' => true],

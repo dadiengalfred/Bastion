@@ -192,7 +192,7 @@ abstract class AiModelProvider extends Provider implements HasAccountPage, Keeps
         AiFeatures::forget($integration->workspace, $this->key());
         WorkspaceAiKey::query()->where('workspace_id', $integration->workspace_id)->where('provider', $this->key())->delete();
 
-        return self::t('Disconnected :name. ServerOS forgot the key, and nothing changed at :provider.', ['name' => $integration->label, 'provider' => $this->name()]);
+        return self::t('Disconnected :name. Bastion forgot the key, and nothing changed at :provider.', ['name' => $integration->label, 'provider' => $this->name()]);
     }
 
     public function accountPage(Integration $integration): array

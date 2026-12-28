@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Workflows ServerOS keeps for its own features, like an agent task's:
+        // Workflows Bastion keeps for its own features, like an agent task's:
         // not listed, counted, searched or editable as the workspace's own.
         Schema::table('workflows', function (Blueprint $table) {
             $table->boolean('internal')->default(false)->after('enabled');

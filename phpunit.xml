@@ -44,6 +44,15 @@
         <env name="SERVERLESS_AWS_ENDPOINT_BUILDER" value=""/>
         <env name="SERVERLESS_CLOUDFRONT_ENDPOINT" value=""/>
         <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="SERVEROS_TELEMETRY" value="true"/>
+        <env name="SERVEROS_SUPPORT_ASK" value="true"/>
+        <env name="SERVEROS_LICENSE_OFFER" value="true"/>
+        <env name="SERVEROS_DONATE_URL" value="https://serveros.com/donate"/>
+        <env name="SERVEROS_LICENSE_URL" value="https://serveros.com/settings/licenses"/>
+        <env name="SERVEROS_LICENSE_PRICE_10" value="19900"/>
+        <env name="SERVEROS_LICENSE_PRICE_50" value="99900"/>
+        <env name="SERVEROS_LICENSE_PRICE_250" value="399900"/>
+        <env name="SERVEROS_DISCORD_URL" value="https://discord.gg/serveros"/>
         <env name="SENTRY_LARAVEL_DSN" value=""/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>

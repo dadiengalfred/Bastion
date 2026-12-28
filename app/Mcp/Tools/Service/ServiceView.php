@@ -43,7 +43,7 @@ final class ServiceView
         $details = is_array($service['details'] ?? null) ? $service['details'] : [];
 
         return array_filter([
-            'managedBy' => ($service['managed'] ?? false) ? (($service['origin'] ?? null) === 'created' ? 'created by ServerOS' : 'adopted') : 'discovered only',
+            'managedBy' => ($service['managed'] ?? false) ? (($service['origin'] ?? null) === 'created' ? 'created by Bastion' : 'adopted') : 'discovered only',
             'composeProject' => $details['compose_project'] ?? null,
             'restartPolicy' => $details['restart_policy'] ?? null,
             'version' => $service['version'] ?? null,

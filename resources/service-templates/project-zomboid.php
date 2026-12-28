@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses UDP ports 16261 and 16262, open to the internet. The first boot downloads the game, which takes a while.',
     'env' => [
-        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS', 'hint' => 'Letters and numbers only.'],
+        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion', 'hint' => 'Letters and numbers only.'],
         ['key' => 'SERVER_PASSWORD', 'label' => 'Server password', 'default' => '{random:10}', 'secret' => true],
         ['key' => 'ADMIN_USERNAME', 'label' => 'Admin user', 'default' => 'admin'],
         ['key' => 'ADMIN_PASSWORD', 'label' => 'Admin password', 'default' => '{random:16}', 'secret' => true],

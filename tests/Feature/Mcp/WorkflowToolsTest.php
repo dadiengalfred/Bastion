@@ -191,7 +191,7 @@ test('get_workflow returns the graph, the steps in words and the problems, never
         ->and($steps['a']['problem'])->toBe('Write what the alert says.')
         ->and($steps['loose']['connected'])->toBeFalse()
         ->and($data['problems'])->toBe([['step' => 'a', 'title' => 'alert', 'problem' => 'Write what the alert says.']])
-        ->and(collect($data['hints'])->pluck('hint')->all())->toContain('nginx isn’t managed by ServerOS yet, so this step would fail; adopt it first.', 'Nothing leads to this step, so it never runs.');
+        ->and(collect($data['hints'])->pluck('hint')->all())->toContain('nginx isn’t managed by Bastion yet, so this step would fail; adopt it first.', 'Nothing leads to this step, so it never runs.');
 
     expect(mcpCall($workspace, $key, 'get_workflow', ['workflow' => (string) $workflow->id])['data']['name'])->toBe('CI');
     [$other, , $otherKey] = wfToolsSetup();

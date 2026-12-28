@@ -91,7 +91,7 @@ function submit(): void {
                         {{
                             api
                                 ? $t(
-                                      'ServerOS reads :address again, so what you changed in :platform shows here. It doesn’t keep the key, so it needs one again.',
+                                      'Bastion reads :address again, so what you changed in :platform shows here. It doesn’t keep the key, so it needs one again.',
                                       {
                                           address: summary.label,
                                           platform: coolify
@@ -100,7 +100,7 @@ function submit(): void {
                                       },
                                   )
                                 : $t(
-                                      'ServerOS reads a new export of the project, so what you changed in Dokploy shows here.',
+                                      'Bastion reads a new export of the project, so what you changed in Dokploy shows here.',
                                   )
                         }}
                     </DialogDescription>
@@ -122,13 +122,13 @@ function submit(): void {
                         class="text-[12px]/4 text-(--ds-text-muted)"
                         >{{
                             $t(
-                                'In Coolify, turn on the API under Settings, Advanced, then make a token under Keys & Tokens, API tokens, with read and read:sensitive. ServerOS only reads with it.',
+                                'In Coolify, turn on the API under Settings, Advanced, then make a token under Keys & Tokens, API tokens, with read and read:sensitive. Bastion only reads with it.',
                             )
                         }}</span
                     >
                     <span v-else class="text-[12px]/4 text-(--ds-text-muted)">{{
                         $t(
-                            'In Dokploy, go to Settings, Profile, API keys and make one as an owner or admin. ServerOS only reads with it.',
+                            'In Dokploy, go to Settings, Profile, API keys and make one as an owner or admin. Bastion only reads with it.',
                         )
                     }}</span>
                     <span

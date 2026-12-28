@@ -29,7 +29,7 @@ final class UpdateSiteSettings extends Tool
 
     public function description(): string
     {
-        return 'Changes the switches on the site of an app ServerOS built from code, as the Site tile on its page does. They take effect in a few seconds with no redeploy, and stay through later deploys. '
+        return 'Changes the switches on the site of an app Bastion built from code, as the Site tile on its page does. They take effect in a few seconds with no redeploy, and stay through later deploys. '
             .'maintenance shows visitors a “back soon” page (503) while the app keeps running; maintenance_page replaces it with HTML of your own (empty puts the default back). '
             .'password_protect puts a username and password in front of the whole site (HTTP basic auth): send password (8 or more characters) to set or change it, username too (default admin). The password is stored hashed and never shown again; ask the person for it, don’t make one up. '
             .'www_redirect also answers on the domain’s www name (or its bare name, for a www domain) and sends visitors to the domain, getting HTTPS for it once its DNS points at the machine. '

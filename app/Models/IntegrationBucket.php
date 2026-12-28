@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A bucket ServerOS made in a connected storage account for backups, with
+ * A bucket Bastion made in a connected storage account for backups, with
  * the key it made that can only write there. The bucket and its files stay
- * at the provider whatever happens here; only the key ServerOS made is ever
+ * at the provider whatever happens here; only the key Bastion made is ever
  * deleted, and only when its destination goes or someone asks.
  *
  * @property int $id
@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $region the S3 signing region
  * @property string|null $location where the provider keeps it, as it says
  * @property string|null $jurisdiction R2's default or eu
- * @property string|null $key_id the key ServerOS made, never a key someone pasted
+ * @property string|null $key_id the key Bastion made, never a key someone pasted
  * @property string|null $key_kind how to delete it: b2, account or user
  * @property int|null $keep_days how long the provider keeps each backup, or null for always
  * @property string $state ready, needs_keys or failed

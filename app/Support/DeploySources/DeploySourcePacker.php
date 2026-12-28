@@ -36,7 +36,7 @@ class DeploySourcePacker
 
             $this->git($root, ['init', '-q', '-b', 'main']);
             $this->git($root, ['add', '-A']);
-            $this->git($root, ['-c', 'user.name=ServerOS', '-c', 'user.email=deploys@serveros.com', 'commit', '-q', '-m', 'Uploaded '.$source->filename]);
+            $this->git($root, ['-c', 'user.name=Bastion', '-c', 'user.email=deploys@serveros.com', 'commit', '-q', '-m', 'Uploaded '.$source->filename]);
             $commit = trim($this->git($root, ['rev-parse', 'HEAD']));
 
             File::deleteDirectory($source->repoPath());
@@ -58,7 +58,7 @@ class DeploySourcePacker
     {
         $repo = $source->repoPath();
         $commit = trim($this->git($repo, [
-            '-c', 'user.name=ServerOS', '-c', 'user.email=deploys@serveros.com',
+            '-c', 'user.name=Bastion', '-c', 'user.email=deploys@serveros.com',
             'commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', $message,
         ]));
         $this->git($repo, ['update-ref', 'HEAD', $commit]);

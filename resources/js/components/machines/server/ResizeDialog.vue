@@ -324,7 +324,7 @@ async function submit(): Promise<void> {
                             <span>{{
                                 restartNeeded && restart
                                     ? $t(
-                                          ':provider changes cores, and memory without memory hotplug, only when a VM restarts. ServerOS restarts :name for you, so everything on it is down for a minute.',
+                                          ':provider changes cores, and memory without memory hotplug, only when a VM restarts. Bastion restarts :name for you, so everything on it is down for a minute.',
                                           {
                                               name: machine.name,
                                               provider: cloud.integration.name,
@@ -441,7 +441,7 @@ async function submit(): Promise<void> {
                         >
                             {{
                                 $t(
-                                    'It has no Elastic IP, so it comes back with a new public IP address. ServerOS keeps working with it, but DNS records and firewalls that use :ip need the new one.',
+                                    'It has no Elastic IP, so it comes back with a new public IP address. Bastion keeps working with it, but DNS records and firewalls that use :ip need the new one.',
                                     { ip: cloud.server.ipv4 ?? '' },
                                 )
                             }}

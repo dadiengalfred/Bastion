@@ -234,7 +234,7 @@ async function copy(text: string): Promise<void> {
             :label="$t('Needs a newer daemon')"
             :hint="
                 $t(
-                    'Update the ServerOS daemon on :name to :version or later to use a tunnel.',
+                    'Update the Bastion daemon on :name to :version or later to use a tunnel.',
                     { name: machineName, version: tunnel.since },
                 )
             "
@@ -303,7 +303,7 @@ async function copy(text: string): Promise<void> {
                         <li>
                             {{
                                 $t(
-                                    'Copy its install command (or just the token at the end of it) and paste it below. ServerOS installs cloudflared on :name and runs it.',
+                                    'Copy its install command (or just the token at the end of it) and paste it below. Bastion installs cloudflared on :name and runs it.',
                                     { name: machineName },
                                 )
                             }}

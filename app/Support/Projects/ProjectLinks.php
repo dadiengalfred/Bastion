@@ -103,7 +103,7 @@ class ProjectLinks
         if ($left === []) {
             return null;
         }
-        $text = ':urls for :app can’t be built, because the database’s login is kept in OpenBao, which ServerOS never reads. Give :app the whole value as a reference to a secret (bao://…), or give the database a plain login.';
+        $text = ':urls for :app can’t be built, because the database’s login is kept in OpenBao, which Bastion never reads. Give :app the whole value as a reference to a secret (bao://…), or give the database a plain login.';
 
         return is_string($line = __($text, ['urls' => implode(', ', $left), 'app' => $link->app->name])) ? $line : $text;
     }

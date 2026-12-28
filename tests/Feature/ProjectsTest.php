@@ -167,7 +167,7 @@ test('a copy whose original signs in with a secret in OpenBao is refused, since 
     app(ProjectData::class)->start($copy->fresh(), $workspace->owner);
 
     expect($copy->fresh()->data_state)->toBe('failed')
-        ->and($copy->fresh()->data_error)->toBe('POSTGRES_PASSWORD on shop-db points at a secret in OpenBao, which ServerOS never reads, so it can’t sign in to copy the data. Copy it yourself, or give shop-db plain values.')
+        ->and($copy->fresh()->data_error)->toBe('POSTGRES_PASSWORD on shop-db points at a secret in OpenBao, which Bastion never reads, so it can’t sign in to copy the data. Copy it yourself, or give shop-db plain values.')
         ->and(DaemonJob::query()->where('kind', 'service_exec')->exists())->toBeFalse();
 });
 
@@ -209,7 +209,7 @@ test('linking a database whose password is in OpenBao gives the app the referenc
     $this->actingAs($workspace->owner)->get($base."/projects/{$project->uid}")
         ->assertInertia(fn (Assert $page) => $page
             ->where('links.0.state', 'applied')
-            ->where('links.0.note', 'DATABASE_URL for shop can’t be built, because the database’s login is kept in OpenBao, which ServerOS never reads. Give shop the whole value as a reference to a secret (bao://…), or give the database a plain login.'));
+            ->where('links.0.note', 'DATABASE_URL for shop can’t be built, because the database’s login is kept in OpenBao, which Bastion never reads. Give shop the whole value as a reference to a secret (bao://…), or give the database a plain login.'));
 
     // Taking the link off takes away what it set, the reference to the database's password included: the app no longer fetches it.
     $before = count(projectCommands());
@@ -312,7 +312,7 @@ test('linking a MongoDB whose login is in OpenBao is refused, since its only set
     $this->actingAs($workspace->owner)->post($base."/projects/{$project->uid}/links", ['app' => $nodes['shop']->id, 'resource' => $nodes['docs-db']->id])->assertRedirect();
 
     expect(ProjectLink::query()->sole())->state->toBe('failed')
-        ->error->toBe('The database’s login (MONGO_PASSWORD) is kept in OpenBao, which ServerOS never reads, so it can’t build MONGODB_URI for the app. Store the whole MONGODB_URI in OpenBao and give the app a reference to it, or give the database a plain login.')
+        ->error->toBe('The database’s login (MONGO_PASSWORD) is kept in OpenBao, which Bastion never reads, so it can’t build MONGODB_URI for the app. Store the whole MONGODB_URI in OpenBao and give the app a reference to it, or give the database a plain login.')
         ->and(collect(projectCommands())->slice($before)->where('job.type', 'deploy')->all())->toBe([]);
 });
 

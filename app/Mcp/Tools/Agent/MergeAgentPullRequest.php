@@ -32,7 +32,7 @@ final class MergeAgentPullRequest extends Tool
     public function description(): string
     {
         return 'Squash-merges one agent’s pull request on GitHub, like Merge on the task’s page. The other agents’ pull requests from the same message are closed and their waiting agents dropped, since one answer was picked. '
-            .'Only a pull request ServerOS opened for that agent, in the task’s repository, can be merged. Needs two-factor authentication. '
+            .'Only a pull request Bastion opened for that agent, in the task’s repository, can be merged. Needs two-factor authentication. '
             .'Read its changes first (get_agent_task), ask the person, then pass confirm set to the pull request’s link exactly.';
     }
 
@@ -70,7 +70,7 @@ final class MergeAgentPullRequest extends Tool
         $task = Agents::task($context, $data['task']);
         $run = Agents::agent($task, $data['agent']);
         if (! $context->user->hasEnabledTwoFactorAuthentication()) {
-            throw new ToolError('Turn on two-factor authentication to merge: the person can do that in ServerOS under Settings → Security.');
+            throw new ToolError('Turn on two-factor authentication to merge: the person can do that in Bastion under Settings → Security.');
         }
         $pr = AgentTasks::prFor($task, $run) ?? throw new ToolError("Agent {$run->id} has no pull request to merge.");
         $given = trim((string) ($data['confirm'] ?? ''));

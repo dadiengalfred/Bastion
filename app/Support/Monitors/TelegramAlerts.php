@@ -75,7 +75,7 @@ final class TelegramAlerts
 
     public function test(Workspace $workspace, string $token, string $chat): ?string
     {
-        return $this->send($token, $chat, "Test from ServerOS: alerts for {$workspace->name} will arrive here.");
+        return $this->send($token, $chat, "Test from Bastion: alerts for {$workspace->name} will arrive here.");
     }
 
     /** What went wrong, in words a person can act on; null when it was sent. */

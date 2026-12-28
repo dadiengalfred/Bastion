@@ -30,15 +30,15 @@ final class WorkflowTemplates
             ['nightly-backup', 'new', 'Back up every night', 'Back up your machine at 3:00 every night. Quiet when it works; an email if it doesn’t.'],
             ['nightly-restart', 'new', 'Restart an app every night', 'A fresh start at 4:00 clears memory leaks and stuck processes in apps that slow down over time.'],
 
-            ['laravel-push', 'developers', 'Deploy a Laravel app on push', 'When you push to main, ServerOS builds the new release beside the live one (composer, the build, migrations, caches) and switches over in one step. A failed build changes nothing; a failed check switches straight back.'],
-            ['ci-deploy', 'developers', 'Deploy when CI passes', 'GitHub Actions (or any CI) calls a webhook after tests pass; ServerOS redeploys main, checks the site and tells the team.'],
+            ['laravel-push', 'developers', 'Deploy a Laravel app on push', 'When you push to main, Bastion builds the new release beside the live one (composer, the build, migrations, caches) and switches over in one step. A failed build changes nothing; a failed check switches straight back.'],
+            ['ci-deploy', 'developers', 'Deploy when CI passes', 'GitHub Actions (or any CI) calls a webhook after tests pass; Bastion redeploys main, checks the site and tells the team.'],
             ['migrate-after-deploy', 'developers', 'Run migrations after a deploy', 'After a successful deploy, run your migrations inside the app’s container, and alert if they fail.'],
             ['smoke-test', 'developers', 'Check the site after each deploy', 'A minute after a deploy, make sure the site still answers, and say so loudly if it doesn’t.'],
             ['deploy-notify', 'developers', 'Post deploys to Slack or Discord', 'Post to a chat webhook when a deploy finishes, and alert the team if it failed.'],
             ['staging-refresh', 'developers', 'Refresh Staging every night', 'At 3:30 every night, copy Production’s data into Staging’s databases, so you test against yesterday’s real data. Tells the team if a copy fails.'],
             ['agent-fix-deploy', 'developers', 'Fix failed deploys with an agent', 'When a deploy fails, a coding agent on your own machine reads the build log and the code, and opens a pull request with a fix for you to review. Needs the Coding agent template.'],
             ['agent-issues', 'developers', 'Turn labelled issues into pull requests', 'Label a GitHub issue “agent” and a coding agent on your machine works on it and opens a pull request. Point a GitHub webhook for issues at this workflow.'],
-            ['staging-promote', 'developers', 'Promote Staging when it checks out', 'Run it when Staging looks right: ServerOS checks Staging’s site answers, then deploys Production at Staging’s code and tells the team how it went.'],
+            ['staging-promote', 'developers', 'Promote Staging when it checks out', 'Run it when Staging looks right: Bastion checks Staging’s site answers, then deploys Production at Staging’s code and tells the team how it went.'],
 
             ['client-site-down', 'agencies', 'Tell a client their site is down', 'Restart a client’s app when their monitor goes down, then email them (and you) what happened.'],
             ['backup-all', 'agencies', 'Back up every client machine', 'Every night at 2:00, back up every machine in the workspace, skipping any that are offline.'],
@@ -133,7 +133,7 @@ final class WorkflowTemplates
                 $t = $b->node('trigger', 0, 0, 'When '.($monitor->name ?? 'my site').' goes down', 'After two failed checks in a row.', ['event' => 'monitor.down', 'monitor_id' => $monitor?->id]);
                 $restart = $b->node('restart', 0, 200, 'Restart '.($service['name'] ?? 'the app'), 'The app that serves the site.', ['machine_id' => $machineId, 'service' => $service['key'] ?? ''], $t);
                 $check = $b->node('check_monitor', 0, 400, 'Wait until it answers', 'Keeps checking for up to 5 minutes.', ['monitor_id' => $monitor?->id, 'timeout' => 5], $restart);
-                $b->node('alert', -220, 620, 'Tell me it’s back', 'Nothing to do; just so you know.', ['subject' => 'Your site went down and is back', 'message' => 'ServerOS restarted the app and the site is answering again.', 'tone' => 'good'], $check);
+                $b->node('alert', -220, 620, 'Tell me it’s back', 'Nothing to do; just so you know.', ['subject' => 'Your site went down and is back', 'message' => 'Bastion restarted the app and the site is answering again.', 'tone' => 'good'], $check);
                 $b->node('alert', 220, 620, 'Tell me it’s still down', 'A restart wasn’t enough.', ['subject' => 'Your site is still down', 'message' => 'Restarting the app didn’t bring it back. Open the run to see what happened, or check the app’s logs.', 'tone' => 'bad'], $check, 'failed');
                 $b->node('alert', 460, 400, 'Tell me the restart failed', 'The restart itself didn’t work.', ['subject' => 'Your site is down and couldn’t be restarted', 'message' => 'Open the run for the error.', 'tone' => 'bad'], $restart, 'failed');
                 $name = 'Keep my website online';
@@ -151,7 +151,7 @@ final class WorkflowTemplates
 
             case 'nightly-backup':
                 $t = $b->node('trigger', 0, 0, 'Every night at 3:00 UTC', 'When traffic is lowest.', ['event' => 'schedule', 'every' => 'day', 'at' => '03:00']);
-                $backup = $b->node('backup', 0, 200, 'Back up '.($machine->name ?? 'my machine'), 'Every app and database ServerOS manages on it.', ['machine_id' => $machineId], $t);
+                $backup = $b->node('backup', 0, 200, 'Back up '.($machine->name ?? 'my machine'), 'Every app and database Bastion manages on it.', ['machine_id' => $machineId], $t);
                 $b->node('alert', 220, 420, 'Tell me if it failed', 'Quiet when it works.', ['subject' => 'Last night’s backup failed', 'message' => 'Until one succeeds there’s nothing recent to restore. Open the run to see why.', 'tone' => 'bad'], $backup, 'failed');
                 $name = 'Back up every night';
                 break;
@@ -165,7 +165,7 @@ final class WorkflowTemplates
 
             case 'laravel-push':
                 $fpm = $managed->first(fn ($s) => str_contains(strtolower((string) ($s['key'] ?? '')), 'php') && str_contains(strtolower((string) ($s['key'] ?? '')), 'fpm'));
-                $t = $b->node('trigger', 0, 0, 'When I push to main', 'Pushes to your repository through ServerOS’s GitHub App.', ['event' => 'git.push', 'repo' => '', 'branch' => 'main']);
+                $t = $b->node('trigger', 0, 0, 'When I push to main', 'Pushes to your repository through Bastion’s GitHub App.', ['event' => 'git.push', 'repo' => '', 'branch' => 'main']);
                 $release = $b->node('release', 0, 200, 'Release the app', 'Builds it beside the live one, then switches over.', [
                     'machine_id' => $machineId,
                     'service' => $fpm['key'] ?? '',
@@ -183,7 +183,7 @@ final class WorkflowTemplates
                     'restart' => '',
                 ], $t);
                 $b->node('alert', -220, 420, 'Tell the team it’s live', 'To the team’s alert email and webhook.', ['subject' => 'Released {{data.commit}}', 'message' => '{{data.message}}', 'tone' => 'good'], $release);
-                $b->node('alert', 220, 420, 'Release failed', 'The last commit is running again.', ['subject' => 'A release failed', 'message' => 'ServerOS put the last commit back. Open the run to see which step failed.', 'tone' => 'bad'], $release, 'failed');
+                $b->node('alert', 220, 420, 'Release failed', 'The last commit is running again.', ['subject' => 'A release failed', 'message' => 'Bastion put the last commit back. Open the run to see which step failed.', 'tone' => 'bad'], $release, 'failed');
                 $name = 'Deploy a Laravel app on push';
                 break;
 
@@ -317,8 +317,8 @@ final class WorkflowTemplates
             case 'crash-loop':
                 $t = $b->node('trigger', 0, 0, 'When a service keeps restarting', 'Several restarts in a few minutes.', ['event' => 'service.crash_loop']);
                 $stop = $b->node('stop', 0, 200, 'Stop it', 'So it can’t keep hammering what it depends on.', ['machine_id' => $trigger, 'service' => $trigger], $t);
-                $b->node('alert', 0, 400, 'Tell the team', 'Someone needs to fix it and start it.', ['subject' => 'Stopped {{service}} on {{machine}}: it kept crashing', 'message' => 'It was restarting over and over, so ServerOS stopped it. Fix the cause, then start it from its page.', 'tone' => 'bad'], $stop);
-                $b->node('alert', 260, 400, 'Couldn’t stop it', 'Needs a person now.', ['subject' => '{{service}} is crash-looping on {{machine}}', 'message' => 'ServerOS couldn’t stop it. {{run_url}}', 'tone' => 'bad'], $stop, 'failed');
+                $b->node('alert', 0, 400, 'Tell the team', 'Someone needs to fix it and start it.', ['subject' => 'Stopped {{service}} on {{machine}}: it kept crashing', 'message' => 'It was restarting over and over, so Bastion stopped it. Fix the cause, then start it from its page.', 'tone' => 'bad'], $stop);
+                $b->node('alert', 260, 400, 'Couldn’t stop it', 'Needs a person now.', ['subject' => '{{service}} is crash-looping on {{machine}}', 'message' => 'Bastion couldn’t stop it. {{run_url}}', 'tone' => 'bad'], $stop, 'failed');
                 $name = 'Stop a crash loop';
                 break;
 

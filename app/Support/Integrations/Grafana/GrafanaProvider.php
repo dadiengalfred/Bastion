@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Grafana, on Grafana Cloud or self-hosted. ServerOS gets the workspace's
+ * Grafana, on Grafana Cloud or self-hosted. Bastion gets the workspace's
  * metrics into a Prometheus that Grafana reads, either by sending them to
  * Grafana Cloud's OTLP gateway every minute (GrafanaPush) or by letting your
  * own Prometheus scrape /api/metrics with a metrics token, and makes a
@@ -50,7 +50,7 @@ final class GrafanaProvider extends Provider implements HasAccountPage
             new ConnectField(
                 key: 'token',
                 label: self::t('Service account token'),
-                help: self::t('In Grafana, open Administration › Users and access › Service accounts, add one with the Editor role, and add a token. Give it Admin if you want ServerOS to list your data sources.'),
+                help: self::t('In Grafana, open Administration › Users and access › Service accounts, add one with the Editor role, and add a token. Give it Admin if you want Bastion to list your data sources.'),
                 linkLabel: self::t('How service accounts work'),
                 link: 'https://grafana.com/docs/grafana/latest/administration/service-accounts/',
                 placeholder: self::t('Paste the token'),
@@ -106,16 +106,16 @@ final class GrafanaProvider extends Provider implements HasAccountPage
         $out = [];
         $push = GrafanaPush::of($integration);
         $out[] = match (true) {
-            $push === null => self::t('ServerOS doesn’t send it metrics. Send them to Grafana Cloud, or let your Prometheus scrape them, from this page.'),
+            $push === null => self::t('Bastion doesn’t send it metrics. Send them to Grafana Cloud, or let your Prometheus scrape them, from this page.'),
             $push['failing'] => self::t('Sending metrics to :host stopped: :error', ['host' => PinnedAddress::host($push['endpoint']), 'error' => (string) $push['error']]),
-            $push['lastAt'] !== null => self::t('ServerOS sends :count metrics to :host every minute, last :when.', ['count' => (int) $push['lastCount'], 'host' => PinnedAddress::host($push['endpoint']), 'when' => CarbonImmutable::parse($push['lastAt'])->diffForHumans()]),
-            default => self::t('ServerOS sends metrics to :host every minute.', ['host' => PinnedAddress::host($push['endpoint'])]),
+            $push['lastAt'] !== null => self::t('Bastion sends :count metrics to :host every minute, last :when.', ['count' => (int) $push['lastCount'], 'host' => PinnedAddress::host($push['endpoint']), 'when' => CarbonImmutable::parse($push['lastAt'])->diffForHumans()]),
+            default => self::t('Bastion sends metrics to :host every minute.', ['host' => PinnedAddress::host($push['endpoint'])]),
         };
         $tokens = $this->tokens($integration)->count();
         if ($tokens > 0) {
             $out[] = $tokens === 1
-                ? self::t('1 metrics token lets a Prometheus scrape ServerOS.')
-                : self::t(':count metrics tokens let a Prometheus scrape ServerOS.', ['count' => $tokens]);
+                ? self::t('1 metrics token lets a Prometheus scrape Bastion.')
+                : self::t(':count metrics tokens let a Prometheus scrape Bastion.', ['count' => $tokens]);
         }
         $dashboard = $integration->setting('dashboard');
         if (is_array($dashboard)) {
@@ -132,13 +132,13 @@ final class GrafanaProvider extends Provider implements HasAccountPage
     {
         $out = [];
         if (GrafanaPush::of($integration) !== null) {
-            $out[] = self::t('ServerOS stops sending metrics, so the dashboard stops getting new data from it.');
+            $out[] = self::t('Bastion stops sending metrics, so the dashboard stops getting new data from it.');
         }
         $tokens = $this->tokens($integration)->count();
         if ($tokens > 0) {
             $out[] = $tokens === 1
-                ? self::t('The metrics token made here is revoked, so Prometheus can’t scrape ServerOS with it.')
-                : self::t('The :count metrics tokens made here are revoked, so Prometheus can’t scrape ServerOS with them.', ['count' => $tokens]);
+                ? self::t('The metrics token made here is revoked, so Prometheus can’t scrape Bastion with it.')
+                : self::t('The :count metrics tokens made here are revoked, so Prometheus can’t scrape Bastion with them.', ['count' => $tokens]);
         }
 
         return $out;

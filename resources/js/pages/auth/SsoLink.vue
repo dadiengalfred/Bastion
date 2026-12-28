@@ -24,9 +24,9 @@ const props = defineProps<{
 }>();
 
 setLayoutProps({
-    title: trans('Link your ServerOS account'),
+    title: trans('Link your Bastion account'),
     description: trans(
-        ':email already has a ServerOS account. Sign in to it once to link it to :connection at :workspace. After that, SSO signs you straight in.',
+        ':email already has a Bastion account. Sign in to it once to link it to :connection at :workspace. After that, SSO signs you straight in.',
         {
             email: props.email,
             connection: props.connection,
@@ -56,7 +56,7 @@ const {
 </script>
 
 <template>
-    <Head :title="$t('Link your ServerOS account')" />
+    <Head :title="$t('Link your Bastion account')" />
 
     <div class="flex flex-col gap-6">
         <template v-if="stage === 'password'">

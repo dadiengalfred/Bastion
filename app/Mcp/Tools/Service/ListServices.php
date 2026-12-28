@@ -28,8 +28,8 @@ final class ListServices extends Tool
 
     public function description(): string
     {
-        return 'Lists the services ServerOS found on the workspace’s machines (Docker containers, systemd units and the like), from each machine’s latest scan, like the Services page. Old versions of apps ServerOS deployed are left out: each app shows once, as its live version (app is its name). '
-            .'Each service has its key (use it, with the machine id, for get_service and the other service tools), name (the name given in ServerOS, else the app’s or what was found), foundAs (the name on the machine), status (running, stopped, exited, failed, restarting…), kind, manager, managed (adopted by ServerOS, so it can be started, stopped and so on), container, image, ports, icon, group (its service group, if any), stats (latest usage: cpu %, memUsed bytes, restarts, startedAt unix time) and url. '
+        return 'Lists the services Bastion found on the workspace’s machines (Docker containers, systemd units and the like), from each machine’s latest scan, like the Services page. Old versions of apps Bastion deployed are left out: each app shows once, as its live version (app is its name). '
+            .'Each service has its key (use it, with the machine id, for get_service and the other service tools), name (the name given in Bastion, else the app’s or what was found), foundAs (the name on the machine), status (running, stopped, exited, failed, restarting…), kind, manager, managed (adopted by Bastion, so it can be started, stopped and so on), container, image, ports, icon, group (its service group, if any), stats (latest usage: cpu %, memUsed bytes, restarts, startedAt unix time) and url. '
             .'Filters: machine; status (running, stopped (anything not running and not a problem) or problems (failed or restarting), as the page’s tabs, or an exact status); kind; managed; container; group (a service group’s id or name); query (matches names, key, kind, manager, image, ports and machine name). Sorted by CPU use by default, like the page; sort by memory, uptime or name instead. '
             .'Services someone hid from the panel’s lists are left out, as on the page; hidden says how many matched but were hidden, and hidden: true lists only those (unhide_service shows one again). '
             .'counts are by status over everything matching except the status filter. Machines that are offline or not scanned yet are listed under stale: their services are as last seen.';
@@ -41,7 +41,7 @@ final class ListServices extends Tool
             'machine' => Schema::machine('Only services on this machine: its id or name.'),
             'status' => Schema::string('running, stopped or problems (as the page’s tabs), or an exact status like exited.', maxLength: 40),
             'kind' => Schema::string('Only this kind of service, like database, cache or web_server (as list_services shows).', maxLength: 60),
-            'managed' => Schema::boolean('true: only services ServerOS controls (adopted); false: only those it just found.'),
+            'managed' => Schema::boolean('true: only services Bastion controls (adopted); false: only those it just found.'),
             'container' => Schema::boolean('true: only containers; false: only other services (systemd units and the like).'),
             'hidden' => Schema::boolean('true: only the services hidden from the panel’s lists. Left out: only the ones shown.'),
             'group' => Schema::string('Only services in this service group: its id or name (list_service_groups shows them).', maxLength: 120),

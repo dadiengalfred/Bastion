@@ -187,7 +187,7 @@ final class ProxmoxClient extends ProviderClient
 
     protected function headers(): array
     {
-        $headers = ['Authorization' => 'PVEAPIToken='.$this->token, 'User-Agent' => 'ServerOS'];
+        $headers = ['Authorization' => 'PVEAPIToken='.$this->token, 'User-Agent' => 'Bastion'];
 
         return $this->fingerprint === null ? $headers : [...$headers, 'Host' => $this->hostHeader()];
     }
@@ -264,9 +264,9 @@ final class ProxmoxClient extends ProviderClient
         return match ($tls) {
             'fingerprint' => new IntegrationFailed($this->t('The certificate at :host doesn’t match the fingerprint you pinned. If you renewed it, connect again with the new fingerprint.', ['host' => $host]), IntegrationFailed::INVALID, null, 'fingerprint', $this->t('The certificate there doesn’t match the fingerprint you pinned. If you renewed it, connect again with the new fingerprint.')),
             'untrusted' => new IntegrationFailed($this->fingerprint === null
-                ? $this->t('ServerOS doesn’t trust the certificate at :host. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.', ['host' => $host])
+                ? $this->t('Bastion doesn’t trust the certificate at :host. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.', ['host' => $host])
                 : $this->t('The connection to :host couldn’t be secured. Check the address and port.', ['host' => $host]), IntegrationFailed::INVALID, null, 'fingerprint', $this->fingerprint === null
-                ? $this->t('ServerOS doesn’t trust that address’s certificate. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.') : null),
+                ? $this->t('Bastion doesn’t trust that address’s certificate. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.') : null),
             default => null,
         };
     }
@@ -276,7 +276,7 @@ final class ProxmoxClient extends ProviderClient
         $host = trim(self::host($this->address), '[]');
         $addresses = app(HostResolver::class)->resolve($host);
         if ($addresses === [] || array_filter($addresses, fn (string $ip) => IpUtils::checkIp($ip, self::LINK_LOCAL)) !== []) {
-            throw new IntegrationFailed($this->t('ServerOS can’t reach :host, or it points into a private network.', ['host' => $host])
+            throw new IntegrationFailed($this->t('Bastion can’t reach :host, or it points into a private network.', ['host' => $host])
                 .(Edition::selfHosted() && ! (bool) config('monitors.allow_private') ? ' '.$this->t('To use a private address, set MONITORS_ALLOW_PRIVATE=true.') : ''), IntegrationFailed::INVALID, null, 'url');
         }
         $this->ip = $addresses[0];

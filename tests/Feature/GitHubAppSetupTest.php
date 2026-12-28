@@ -39,7 +39,7 @@ function fakeGitHubApp(string $id = '4242', string $slug = 'serveros-acme'): voi
 {
     Http::swap(new Factory);
     Http::fake([
-        'api.github.com/app' => Http::response(['id' => (int) $id, 'slug' => $slug, 'name' => 'ServerOS acme', 'owner' => ['login' => 'acme'], 'html_url' => "https://github.com/apps/{$slug}"]),
+        'api.github.com/app' => Http::response(['id' => (int) $id, 'slug' => $slug, 'name' => 'Bastion acme', 'owner' => ['login' => 'acme'], 'html_url' => "https://github.com/apps/{$slug}"]),
         'github.com/login/oauth/access_token' => Http::response(['error' => 'bad_verification_code']),
     ]);
 }
@@ -183,7 +183,7 @@ test('GitHub’s manifest code is turned into the app’s settings when the stat
     $workspace = Workspace::factory()->create();
     $state = Crypt::encryptString((string) json_encode(['workspace' => $workspace->id, 'user' => $workspace->owner_id, 'at' => now()->getTimestamp()]));
     Http::fake(['api.github.com/app-manifests/abc123/conversions' => Http::response([
-        'id' => 9001, 'slug' => 'serveros-panel', 'name' => 'ServerOS panel', 'owner' => ['login' => 'liam'],
+        'id' => 9001, 'slug' => 'serveros-panel', 'name' => 'Bastion panel', 'owner' => ['login' => 'liam'],
         'html_url' => 'https://github.com/apps/serveros-panel', 'client_id' => 'Iv23lixyz', 'client_secret' => 'made-secret',
         'pem' => $this->pem, 'webhook_secret' => 'made-hook',
     ], 201)]);

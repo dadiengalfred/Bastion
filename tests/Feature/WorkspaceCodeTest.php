@@ -193,7 +193,7 @@ test('needs a look lists what the files can’t describe, from the real inventor
 
     $response->assertInertia(fn (Assert $page) => $page
         ->has('needsLook', 3)
-        ->where('needsLook.0.title', 'scheduler on web-1 isn’t managed by ServerOS')
+        ->where('needsLook.0.title', 'scheduler on web-1 isn’t managed by Bastion')
         ->where('needsLook.0.path', 'machines/web-1.yml')
         ->where('needsLook.1.title', 'We can’t tell what sync on web-1 is')
         ->where('needsLook.2.title', 'docs in Docs has no repository')
@@ -201,7 +201,7 @@ test('needs a look lists what the files can’t describe, from the real inventor
 
     $page = $response->viewData('page');
     expect(codeFile($page, 'machines/web-1.yml'))
-        ->toContain('# Needs a look: ServerOS found scheduler but doesn’t control it')
+        ->toContain('# Needs a look: Bastion found scheduler but doesn’t control it')
         ->toContain('# Needs a look: this file only says how sync runs');
     expect(codeFile($page, 'projects/docs.yml'))->toContain('# Needs a look: docs wasn’t deployed from a GitHub repository');
     expect(codeFile($page, 'projects/shop.yml'))->not->toContain('Needs a look');
@@ -406,8 +406,8 @@ test('open pull request says plainly when GitHub turns it down, and changes noth
         ->and(Activity::query()->where('action', 'github.code_pull_request')->exists())->toBeFalse();
     Http::assertNotSent(fn (HttpRequest $request) => $request->method() === 'POST' && str_contains($request->url(), '/git/'));
 })->with([
-    'gone' => [404, [], 'ServerOS can’t find northwind/infra. It may have been renamed or deleted, or taken out of ServerOS’s GitHub App.'],
-    'not allowed' => [403, [], 'ServerOS’s GitHub App isn’t allowed to do that in northwind/infra. Check what it can reach in Settings › GitHub.'],
+    'gone' => [404, [], 'Bastion can’t find northwind/infra. It may have been renamed or deleted, or taken out of Bastion’s GitHub App.'],
+    'not allowed' => [403, [], 'Bastion’s GitHub App isn’t allowed to do that in northwind/infra. Check what it can reach in Settings › GitHub.'],
     'rate limited' => [403, ['X-RateLimit-Remaining' => '0'], 'GitHub’s rate limit was hit. Try again in a few minutes.'],
 ]);
 
@@ -622,7 +622,7 @@ test('set up code reads the project’s repository, branch and commit from its l
             ->where('source.branch', null));
 });
 
-test('set up code takes the branch from GitHub when pushes don’t deploy, and the stack ServerOS recognised', function () {
+test('set up code takes the branch from GitHub when pushes don’t deploy, and the stack Bastion recognised', function () {
     codeGitHubApp();
     [$workspace, $web] = codeWorkspace();
     $workspace->githubInstallations()->create(['installation_id' => 42, 'account_login' => 'northwind', 'account_type' => 'Organization', 'repository_ids' => null]);

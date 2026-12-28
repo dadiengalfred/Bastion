@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 final class DocsUrl
 {
-    public const string PUBLIC = 'https://docs.serveros.com';
+    public const string PUBLIC = 'https://github.com/dadiengalfred/Bastion/tree/main/docs';
 
     public static function home(): string
     {
@@ -17,6 +17,6 @@ final class DocsUrl
     {
         return Route::has('docs.show')
             ? route('docs.show', [$section, $page])
-            : self::PUBLIC.'/'.rawurlencode($section).'/'.rawurlencode($page);
+            : self::PUBLIC;
     }
 }

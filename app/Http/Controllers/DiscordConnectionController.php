@@ -62,7 +62,7 @@ class DiscordConnectionController extends Controller
 
         $workspace = $this->workspaceFromState($request);
         if ($workspace === null) {
-            return redirect()->route('workspaces.index')->with('status', __('Connect Discord from a workspace’s Integrations page, so ServerOS knows which workspace it’s for.'));
+            return redirect()->route('workspaces.index')->with('status', __('Connect Discord from a workspace’s Integrations page, so Bastion knows which workspace it’s for.'));
         }
         $back = $workspace->url('/integrations');
         $fail = function (string $message) use ($back): RedirectResponse {
@@ -160,7 +160,7 @@ class DiscordConnectionController extends Controller
             return response()->json(['ok' => false, 'error' => __('Pick a channel for alerts first.')]);
         }
 
-        $alert = new ChatAlert($workspace, 'test', "Test from ServerOS: alerts for {$workspace->name} will arrive here.", [], $workspace->url('/integrations/'.$integration->id), false, 'Open ServerOS');
+        $alert = new ChatAlert($workspace, 'test', "Test from Bastion: alerts for {$workspace->name} will arrive here.", [], $workspace->url('/integrations/'.$integration->id), false, 'Open Bastion');
         $post = new ChatPost(['id' => 0]);
         try {
             (new DiscordClient)->postMessage($channel, DiscordChat::message($alert, $post, []));

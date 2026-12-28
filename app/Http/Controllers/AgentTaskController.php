@@ -85,7 +85,7 @@ class AgentTaskController extends Controller
     {
         $this->enabled();
         Gate::authorize('manageMachines', $workspace);
-        // Agents on ServerOS's machines need no plan: they're paid in agent time.
+        // Agents on Bastion's machines need no plan: they're paid in agent time.
         if (! $request->boolean('hosted')) {
             $this->canRun($request, $workspace);
         }

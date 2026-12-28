@@ -91,7 +91,7 @@ const matched = computed(() => {
     if (!how) return '';
 
     return {
-        joined: trans('Put on the tailnet by ServerOS'),
+        joined: trans('Put on the tailnet by Bastion'),
         address: trans('Matched by its address'),
         hostname: trans('Matched by its hostname'),
     }[how];
@@ -397,7 +397,7 @@ async function copy(text: string): Promise<void> {
                 :hint="
                     state.installed === 'serveros'
                         ? $t(
-                              'Logs it out, removes the Tailscale ServerOS installed and deletes the device.',
+                              'Logs it out, removes the Tailscale Bastion installed and deletes the device.',
                           )
                         : $t(
                               'Deletes the device from the tailnet. You get the command to log it out on the machine.',
@@ -455,7 +455,7 @@ async function copy(text: string): Promise<void> {
             </SettingsRow>
             <SettingsRow
                 v-if="state.blocked"
-                :label="$t('ServerOS can’t install it right now')"
+                :label="$t('Bastion can’t install it right now')"
                 :hint="state.blocked"
             />
         </template>

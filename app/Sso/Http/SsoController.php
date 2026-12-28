@@ -137,7 +137,7 @@ class SsoController extends Controller
                 $description = $request->query('error_description');
 
                 throw new SsoException(
-                    $error === 'access_denied' ? 'Your identity provider didn’t let you in. Ask your admin to give you access to ServerOS.' : 'Your identity provider couldn’t sign you in.',
+                    $error === 'access_denied' ? 'Your identity provider didn’t let you in. Ask your admin to give you access to Bastion.' : 'Your identity provider couldn’t sign you in.',
                     $error.(is_string($description) ? ': '.$description : ''),
                 );
             }
@@ -239,7 +239,7 @@ class SsoController extends Controller
             }
         } else {
             if (! $model->allow_idp_initiated) {
-                return $this->failed("{$model->workspace->name} only takes sign-ins started from ServerOS. Sign in from here with SSO.");
+                return $this->failed("{$model->workspace->name} only takes sign-ins started from Bastion. Sign in from here with SSO.");
             }
             $flow = ['connection' => $model->id, 'test' => false];
         }

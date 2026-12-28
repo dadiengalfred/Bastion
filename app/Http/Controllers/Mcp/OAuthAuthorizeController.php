@@ -25,7 +25,7 @@ class OAuthAuthorizeController extends Controller
     {
         $client = McpOAuthClient::query()->where('client_id', (string) $request->query('client_id'))->first();
         if ($client === null) {
-            return $this->problem('This app isn’t registered with ServerOS, or its registration has expired. Remove ServerOS from the app, add it again, then connect.');
+            return $this->problem('This app isn’t registered with Bastion, or its registration has expired. Remove Bastion from the app, add it again, then connect.');
         }
 
         $redirect = $request->query('redirect_uri');
@@ -41,7 +41,7 @@ class OAuthAuthorizeController extends Controller
         // Anyone can register a client, so before consent only send errors back to apps we know or to this computer.
         $back = fn (string $error, string $description) => OAuth::knownApp($redirect) !== null || $this->isLocal($redirect)
             ? $this->redirectTo($redirect, ['error' => $error, 'error_description' => $description, 'state' => $state])
-            : $this->problem("This app sent a sign-in request ServerOS can’t use. {$description} Try connecting again from the app.");
+            : $this->problem("This app sent a sign-in request Bastion can’t use. {$description} Try connecting again from the app.");
 
         if ($request->query('response_type') !== 'code') {
             return $back('unsupported_response_type', 'Only response_type=code is supported.');
@@ -55,7 +55,7 @@ class OAuthAuthorizeController extends Controller
         $resource = $request->query('resource');
         $audience = $this->audienceFor($resource);
         if ($audience === null) {
-            return $back('invalid_target', 'That isn’t a ServerOS MCP server URL.');
+            return $back('invalid_target', 'That isn’t a Bastion MCP server URL.');
         }
 
         $consent = $audience->consent($request, $user, $resource);

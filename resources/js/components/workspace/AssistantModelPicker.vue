@@ -94,7 +94,7 @@ const focusRing =
             props.mode === 'note' && modelOptions && !modelOptions.length
         "
     >
-        {{ ' ' + $t('Runs on ServerOS AI.') + ' ' }}
+        {{ ' ' + $t('Runs on Bastion AI.') + ' ' }}
         <Link
             :href="mcpHref"
             class="underline decoration-(--ds-text-muted)/50 underline-offset-2 hover:text-(--ds-text)"

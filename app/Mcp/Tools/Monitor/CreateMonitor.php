@@ -26,7 +26,7 @@ final class CreateMonitor extends Tool
 
     public function description(): string
     {
-        return 'Adds an uptime monitor that ServerOS checks from outside your machines. type http checks a URL (up: any 2xx or 3xx answer, or exactly expected_status; keyword, if given, must be on the page); type tcp checks that host:port accepts connections. Give url for http, or host and port for tcp (type is taken from that when left out). '
+        return 'Adds an uptime monitor that Bastion checks from outside your machines. type http checks a URL (up: any 2xx or 3xx answer, or exactly expected_status; keyword, if given, must be on the page); type tcp checks that host:port accepts connections. Give url for http, or host and port for tcp (type is taken from that when left out). '
             .'interval defaults to every minute (or the plan’s shortest, if that’s longer), timeout to 10 s, alerts to on, and name to the URL’s hostname (or host:port). Two failed checks in a row count as down: an incident opens and alerts go out (see get_alert_settings); the first passing check closes it. The address must be reachable from the internet: private and internal addresses are refused, and the plan limits how many monitors there are and how often they’re checked. '
             .'The first check runs within a few seconds of adding it: call get_monitor a little later to see it. Returns the new monitor.';
     }

@@ -43,7 +43,7 @@ const watch = createPanelWatch({
     probe: () => pingPanel(),
     keepPage: holdsUnsavedInput,
     onKept: () =>
-        toast.info(trans('ServerOS is back'), {
+        toast.info(trans('Bastion is back'), {
             id: 'restart-kept',
             description: trans(
                 'This page was not reloaded, so what you typed is still here.',

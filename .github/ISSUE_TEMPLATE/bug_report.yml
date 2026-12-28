@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting this. If it's a security problem, stop here and follow [SECURITY.md](https://github.com/serveroshq/panel/blob/main/.github/SECURITY.md) instead.
+        Thanks for reporting this. If it's a security problem, stop here and follow [SECURITY.md](https://github.com/dadiengalfred/Bastion/blob/main/.github/SECURITY.md) instead.
   - type: textarea
     id: what-happened
     attributes:

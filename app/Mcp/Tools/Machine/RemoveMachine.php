@@ -25,8 +25,8 @@ final class RemoveMachine extends Tool
 
     public function description(): string
     {
-        return 'Removes a machine from ServerOS, with its deploy and job history, service groups, status page, backup records and logs. If it receives other machines’ backups (an SFTP backup destination), that destination goes too and those machines stop backing up until given another. Its monitors stay, no longer tied to it. '
-            .'Nothing on the machine is touched: its services keep running, but ServerOS stops watching, alerting on and backing it up, and the daemon there is no longer accepted (to bring the machine back, connect it again with add_machine; to clean up the machine, run “serverosd disconnect” on it). Can’t be undone: ask the person first, then pass confirm set to the machine’s name exactly. With confirm empty ("") it changes nothing and says what would go with it, to tell the person.';
+        return 'Removes a machine from Bastion, with its deploy and job history, service groups, status page, backup records and logs. If it receives other machines’ backups (an SFTP backup destination), that destination goes too and those machines stop backing up until given another. Its monitors stay, no longer tied to it. '
+            .'Nothing on the machine is touched: its services keep running, but Bastion stops watching, alerting on and backing it up, and the daemon there is no longer accepted (to bring the machine back, connect it again with add_machine; to clean up the machine, run “serverosd disconnect” on it). Can’t be undone: ask the person first, then pass confirm set to the machine’s name exactly. With confirm empty ("") it changes nothing and says what would go with it, to tell the person.';
     }
 
     public function inputSchema(): array

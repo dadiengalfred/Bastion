@@ -44,7 +44,7 @@ final class ServerlessDetect
             $index = $this->file($workspace, $m[1], $m[2], $branch, ($dir === '' ? '' : $dir.'/').'index.html');
 
             return $index === null
-                ? [...$none, 'note' => (string) __('ServerOS couldn’t read a package.json there. Check the branch and folder, or connect the GitHub App for a private repository.')]
+                ? [...$none, 'note' => (string) __('Bastion couldn’t read a package.json there. Check the branch and folder, or connect the GitHub App for a private repository.')]
                 : ['found' => true, 'framework' => 'static', 'label' => (string) __('Plain HTML'), 'outputDir' => '.', 'buildCommand' => null, 'note' => null];
         }
         $json = json_decode($package, true);
@@ -62,7 +62,7 @@ final class ServerlessDetect
             }
         }
 
-        return ['found' => true, 'framework' => 'static', 'label' => (string) __('Node.js site'), 'outputDir' => null, 'buildCommand' => null, 'note' => (string) __('ServerOS didn’t recognise the framework. It builds with the build script and looks for index.html in dist, build, out or public.')];
+        return ['found' => true, 'framework' => 'static', 'label' => (string) __('Node.js site'), 'outputDir' => null, 'buildCommand' => null, 'note' => (string) __('Bastion didn’t recognise the framework. It builds with the build script and looks for index.html in dist, build, out or public.')];
     }
 
     private function file(Workspace $workspace, string $owner, string $repo, string $branch, string $path): ?string

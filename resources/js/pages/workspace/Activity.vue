@@ -210,7 +210,7 @@ const whoLabel = computed(() => {
         : props.filters.who === 'system'
           ? trans('Automatic')
           : props.filters.who === 'support'
-            ? trans('ServerOS Support')
+            ? trans('Bastion Support')
             : trans('Everyone');
 });
 
@@ -528,7 +528,7 @@ const dateField =
                             { value: null, label: $t('Everyone') },
                             { value: 'people', label: $t('People') },
                             { value: 'system', label: $t('Automatic') },
-                            { value: 'support', label: $t('ServerOS Support') },
+                            { value: 'support', label: $t('Bastion Support') },
                         ] as const"
                         :key="option.label"
                         @select="apply({ who: option.value, person: null })"

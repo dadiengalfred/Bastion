@@ -50,7 +50,7 @@ final class DockerHubProvider extends Provider
             new ConnectField(
                 key: 'token',
                 label: self::t('Personal access token'),
-                help: self::t('Make one with Read-only access in Account settings › Personal access tokens. That lets ServerOS list your repositories and tags and pull private images. It never pushes or changes anything at Docker Hub.'),
+                help: self::t('Make one with Read-only access in Account settings › Personal access tokens. That lets Bastion list your repositories and tags and pull private images. It never pushes or changes anything at Docker Hub.'),
                 link: 'https://app.docker.com/settings/personal-access-tokens',
                 linkLabel: self::t('Make one on Docker Hub'),
                 placeholder: self::t('Paste the token'),
@@ -75,7 +75,7 @@ final class DockerHubProvider extends Provider
     public function describe(Capability $capability): string
     {
         return $capability === Capability::PushDeploys
-            ? self::t('Redeploys an app with the new image when one is pushed to its tag, through a webhook you add in Docker Hub. Docker Hub’s API can’t add webhooks, so ServerOS gives you the address to paste.')
+            ? self::t('Redeploys an app with the new image when one is pushed to its tag, through a webhook you add in Docker Hub. Docker Hub’s API can’t add webhooks, so Bastion gives you the address to paste.')
             : $capability->description();
     }
 

@@ -156,7 +156,7 @@ final class SamlLogout
             return [
                 'html' => '<!doctype html><html><head><meta charset="utf-8"><title>Signing out</title></head>'
                     .'<body><form method="post" action="'.e($destination).'">'.$fields
-                    .'<noscript><p>Signed out of ServerOS.</p><button type="submit">Continue</button></noscript></form>'
+                    .'<noscript><p>Signed out of Bastion.</p><button type="submit">Continue</button></noscript></form>'
                     .'<script nonce="'.$nonce.'">document.forms[0].submit()</script></body></html>',
                 'nonce' => $nonce,
                 'origin' => strtolower(($parts['scheme'] ?? 'https').'://'.($parts['host'] ?? '')).(isset($parts['port']) ? ':'.$parts['port'] : ''),
@@ -257,7 +257,7 @@ final class SamlLogout
         }
         $algorithm = $fields['SigAlg']['value'] ?? '';
         if (! isset(self::SIGNATURE_ALGORITHMS[$algorithm])) {
-            throw new SsoException('The logout message is signed in a way ServerOS doesn’t accept. Use RSA-SHA256.', 'SigAlg '.$algorithm.'.');
+            throw new SsoException('The logout message is signed in a way Bastion doesn’t accept. Use RSA-SHA256.', 'SigAlg '.$algorithm.'.');
         }
         $signed = $field.'='.$fields[$field]['raw'];
         if (isset($fields['RelayState'])) {
@@ -293,7 +293,7 @@ final class SamlLogout
             return false;
         }
         if (($weak = SamlClient::weakSignatureAlgorithm($dom)) !== null) {
-            throw new SsoException('The logout message is signed in a way ServerOS doesn’t accept. Use RSA-SHA256.', 'Signature or digest algorithm '.$weak.'.');
+            throw new SsoException('The logout message is signed in a way Bastion doesn’t accept. Use RSA-SHA256.', 'Signature or digest algorithm '.$weak.'.');
         }
         try {
             return Utils::validateSign($dom, null, null, null, '/samlp:'.$root->localName.'/ds:Signature', array_map(fn (string $c) => Utils::formatCert($c), $connection->idp_certificates ?? []));

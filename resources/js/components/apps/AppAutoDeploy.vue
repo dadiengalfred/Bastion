@@ -348,7 +348,7 @@ const curl = computed(
             :hint="
                 deploy.pushToDeploy
                     ? $t(
-                          'Each push to :branch deploys it, through the ServerOS app on GitHub.',
+                          'Each push to :branch deploys it, through the Bastion app on GitHub.',
                           { branch: deploy.branch ?? 'main' },
                       )
                     : $t(
@@ -450,7 +450,7 @@ const curl = computed(
                 <p class="text-[12px]/4 text-fg-muted">
                     {{
                         $t(
-                            'Copy it now. ServerOS keeps only a fingerprint of it, so it can’t show it again.',
+                            'Copy it now. Bastion keeps only a fingerprint of it, so it can’t show it again.',
                         )
                     }}
                 </p>

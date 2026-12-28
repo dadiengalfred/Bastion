@@ -113,7 +113,7 @@ test('a static site’s first deploy makes the CloudFront distribution, reading 
 
 test('later static deploys and rollbacks only point CloudFront at another folder and clear its cache', function () {
     [$workspace, $app] = slaApp('static', ['distribution_id' => 'EDIST1', 'distribution_domain' => 'd111.cloudfront.net', 'oac_id' => 'EOAC1']);
-    $config = CloudFrontConfig::staticSite('ref', 'ServerOS: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false);
+    $config = CloudFrontConfig::staticSite('ref', 'Bastion: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false);
     Http::fake([
         'cloudfront.amazonaws.com/2020-05-31/distribution/EDIST1/config' => function (HttpRequest $r) use ($config) {
             return $r->method() === 'GET' ? slaXml($config, 200, ['ETag' => 'ETAG-A']) : slaXml('<Distribution><Id>EDIST1</Id></Distribution>', 200, ['ETag' => 'ETAG-B']);
@@ -234,7 +234,7 @@ test('rolling back Next.js on Lambda moves only the live alias', function () {
 
 test('a domain on AWS waits for its certificate, then goes on the distribution with it', function () {
     [$workspace, $app] = slaApp('static', ['distribution_id' => 'EDIST1', 'distribution_domain' => 'd111.cloudfront.net']);
-    $config = CloudFrontConfig::staticSite('ref', 'ServerOS: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false);
+    $config = CloudFrontConfig::staticSite('ref', 'Bastion: Shop', 'serveros-shop-abc123', 'eu-west-2', '/releases/1/site', 'EOAC1', false, false);
     $status = 'PENDING_VALIDATION';
     Http::fake(function (HttpRequest $r) use (&$status, $config) {
         if (str_starts_with($r->url(), 'https://acm.us-east-1.amazonaws.com/')) {
@@ -313,7 +313,7 @@ test('the upload form only lets a build put files in its own folder, signed with
 });
 
 test('CloudFront config changes touch only what they mean to', function () {
-    $config = CloudFrontConfig::staticSite('ref-1', 'ServerOS: Shop', 'b', 'eu-west-2', '/releases/1/site', 'EOAC1', false, true);
+    $config = CloudFrontConfig::staticSite('ref-1', 'Bastion: Shop', 'b', 'eu-west-2', '/releases/1/site', 'EOAC1', false, true);
 
     $moved = CloudFrontConfig::withOriginPath($config, '/releases/2/site');
     expect(CloudFrontConfig::originPath($moved))->toBe('/releases/2/site')

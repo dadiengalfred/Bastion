@@ -73,7 +73,7 @@ class N8nController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $made['credential']
             ? __('Made :name in n8n, with a read-only API key. Open it in n8n and run it.', ['name' => $made['name']])
-            : __('Made :name in n8n. This n8n key can’t make credentials, so add a Header Auth credential with a ServerOS API key to its HTTP Request node.', ['name' => $made['name']])]);
+            : __('Made :name in n8n. This n8n key can’t make credentials, so add a Header Auth credential with a Bastion API key to its HTTP Request node.', ['name' => $made['name']])]);
 
         return back();
     }

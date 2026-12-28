@@ -21,7 +21,7 @@ final class DokployApi
 {
     private const TIMEOUT = 20;
 
-    /** The largest answer ServerOS reads from Dokploy: one service's settings are a few kilobytes. */
+    /** The largest answer Bastion reads from Dokploy: one service's settings are a few kilobytes. */
     public const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 
     public function __construct(private readonly string $url, private readonly string $key) {}
@@ -150,10 +150,10 @@ final class DokployApi
                     ->get($address, $query);
             } catch (\Throwable $e) {
                 if ($tooLarge) {
-                    throw new ImportFailed(self::t('Dokploy’s answer for :procedure was larger than ServerOS reads. Export the project from Dokploy and import the file instead.', ['procedure' => $procedure]));
+                    throw new ImportFailed(self::t('Dokploy’s answer for :procedure was larger than Bastion reads. Export the project from Dokploy and import the file instead.', ['procedure' => $procedure]));
                 }
                 if ($e instanceof ConnectionException || $e instanceof TransferException) {
-                    throw new ImportFailed(self::t('ServerOS couldn’t reach Dokploy at that address. Check it’s right and that this panel can reach it.'), 'url');
+                    throw new ImportFailed(self::t('Bastion couldn’t reach Dokploy at that address. Check it’s right and that this panel can reach it.'), 'url');
                 }
 
                 throw $e;
@@ -176,7 +176,7 @@ final class DokployApi
         }
         // Counted as it arrives too, but a server that sends it all at once is only seen here.
         if (strlen($response->body()) > self::MAX_RESPONSE_BYTES) {
-            throw new ImportFailed(self::t('Dokploy’s answer for :procedure was larger than ServerOS reads. Export the project from Dokploy and import the file instead.', ['procedure' => $procedure]));
+            throw new ImportFailed(self::t('Dokploy’s answer for :procedure was larger than Bastion reads. Export the project from Dokploy and import the file instead.', ['procedure' => $procedure]));
         }
         if (! $response->successful()) {
             throw new ImportFailed(self::t('Dokploy answered :procedure with an error (:status).', ['procedure' => $procedure, 'status' => (string) $response->status()]));

@@ -110,7 +110,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::listen(MessageSent::class, fn () => MailHealth::sent());
 
-        // Unsubscribing from every email ends a yes to ServerOS's updates and offers too.
+        // Unsubscribing from every email ends a yes to Bastion's updates and offers too.
         Event::listen(EmailUnsubscribed::class, fn (EmailUnsubscribed $event) => User::query()
             ->whereRaw('lower(email) = ?', [$event->email])->whereNotNull('marketing_emails_at')
             ->each(function (User $user): void {
@@ -182,14 +182,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         VerifyEmail::toMailUsing(fn (object $notifiable, string $url) => BrandMail::apply((new MailMessage)
-            ->subject('Confirm your email for ServerOS')
+            ->subject('Confirm your email for Bastion')
             ->line('One click and your workspace is ready.')
             ->action('Confirm email', $url), [
                 'image' => 'verify',
                 'heading' => 'Confirm your email',
-                'paragraphs' => ['One click and your workspace is ready. Then connect a server you already run, and ServerOS finds everything on it.'],
+                'paragraphs' => ['One click and your workspace is ready. Then connect a server you already run, and Bastion finds everything on it.'],
                 'button' => ['label' => 'Confirm email', 'url' => $url],
-                'note' => 'The link works for '.self::minutes((int) config('auth.verification.expire', 60)).'. If you didn’t sign up for ServerOS, ignore this email and nothing else will arrive.',
+                'note' => 'The link works for '.self::minutes((int) config('auth.verification.expire', 60)).'. If you didn’t sign up for Bastion, ignore this email and nothing else will arrive.',
             ]));
 
         ResetPassword::toMailUsing(function (object $notifiable, string $token) {
@@ -198,12 +198,12 @@ class AppServiceProvider extends ServiceProvider
             $expires = self::minutes((int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60));
 
             return BrandMail::apply((new MailMessage)
-                ->subject('Reset your ServerOS password')
-                ->line('Someone asked to reset the password for your ServerOS account.')
+                ->subject('Reset your Bastion password')
+                ->line('Someone asked to reset the password for your Bastion account.')
                 ->action('Choose a new password', $url), [
                     'image' => 'reset',
                     'heading' => 'Reset your password',
-                    'paragraphs' => ['Someone asked to reset the password for your ServerOS account. If it was you, choose a new one and you’re back in.'],
+                    'paragraphs' => ['Someone asked to reset the password for your Bastion account. If it was you, choose a new one and you’re back in.'],
                     'button' => ['label' => 'Choose a new password', 'url' => $url],
                     'note' => "The link works for {$expires}. If you didn’t ask for this, ignore this email and your password stays as it is.",
                 ]);

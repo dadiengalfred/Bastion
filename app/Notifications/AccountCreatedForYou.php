@@ -31,9 +31,9 @@ class AccountCreatedForYou extends Notification
         ], absolute: false);
 
         return (new MailMessage)
-            ->subject('Your ServerOS account is ready')
+            ->subject('Your Bastion account is ready')
             ->greeting("Hi {$notifiable->name},")
-            ->line("You’re in early. We’ve set up a ServerOS account for you, with the {$this->workspace->name} workspace and a 14-day Pro trial.")
+            ->line("You’re in early. We’ve set up a Bastion account for you, with the {$this->workspace->name} workspace and a 14-day Pro trial.")
             ->action('Choose your password', $url)
             ->line('The link works for '.config('auth.passwords.users.expire', 60).' minutes. After that, use “Forgot your password?” on the sign-in page to get a new one.');
     }

@@ -372,7 +372,7 @@ test('services the daemon says have nothing to copy aren’t backed up', functio
         ['key' => 'systemd:caddy.service', 'name' => 'caddy', 'kind' => 'proxy', 'details' => ['managed' => 'true', 'backup' => 'none']],
     ]);
     $only->forceFill(['backup_destination_id' => s3Destination($workspace)->id])->save();
-    expect(app(BackupRunner::class)->unavailable($only))->toBe('Nothing ServerOS manages on it has data to back up. Deploy or adopt an app or database first.');
+    expect(app(BackupRunner::class)->unavailable($only))->toBe('Nothing Bastion manages on it has data to back up. Deploy or adopt an app or database first.');
 });
 
 test('a service with no data the daemon can copy is skipped, not failed', function () {
@@ -382,7 +382,7 @@ test('a service with no data the daemon can copy is skipped, not failed', functi
 
     $backup = Backup::query()->sole();
     ingestJob($machine, DaemonJob::query()->findOrFail($backup->daemon_job_id), [
-        'state' => 'failed', 'error' => ['phase' => 'backup', 'message' => 'ServerOS does not know how to snapshot docker'],
+        'state' => 'failed', 'error' => ['phase' => 'backup', 'message' => 'Bastion does not know how to snapshot docker'],
     ]);
 
     expect($backup->fresh())->state->toBe('skipped')->error->toBeNull()
@@ -398,7 +398,7 @@ test('backing up needs a destination and something managed', function () {
     $bare = onlineMachine($workspace, 'empty');
     $bare->forceFill(['backup_destination_id' => s3Destination($workspace)->id])->save();
     $this->actingAs($workspace->owner)->postJson($base."/machines/{$bare->id}/backups/run")
-        ->assertConflict()->assertJson(['error' => 'Nothing on it is managed by ServerOS yet. Deploy or adopt a service first.']);
+        ->assertConflict()->assertJson(['error' => 'Nothing on it is managed by Bastion yet. Deploy or adopt a service first.']);
 
     $this->actingAs(User::factory()->create())->postJson($base."/machines/{$machine->id}/backups/run")->assertForbidden();
 });

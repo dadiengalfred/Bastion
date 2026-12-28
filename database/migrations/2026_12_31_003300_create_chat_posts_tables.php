@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Each alert ServerOS posted to the workspace's Telegram chat or Discord channel, so its buttons know what they act on and the recovery can edit it.
+        // Each alert Bastion posted to the workspace's Telegram chat or Discord channel, so its buttons know what they act on and the recovery can edit it.
         Schema::create('chat_posts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->constrained()->cascadeOnDelete();
@@ -43,7 +43,7 @@ return new class extends Migration
             $table->unique(['workspace_id', 'chat', 'user_id']);
         });
 
-        // The workspace's Telegram bot as ServerOS set it up: the webhook's own address and secret (encrypted), and whether Telegram took it.
+        // The workspace's Telegram bot as Bastion set it up: the webhook's own address and secret (encrypted), and whether Telegram took it.
         Schema::create('telegram_bots', function (Blueprint $table) {
             $table->id();
             $table->foreignId('workspace_id')->unique()->constrained()->cascadeOnDelete();

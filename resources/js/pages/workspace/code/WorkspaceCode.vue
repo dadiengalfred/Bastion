@@ -286,7 +286,7 @@ function lookAt(path: string): void {
             <p class="max-w-[720px] text-[13px]/5 text-fg-tertiary">
                 {{
                     $t(
-                        'ServerOS writes down what runs on your machines as YAML files. Keep them in a GitHub repository and every change to your setup becomes a pull request you can read, review and roll back. Nothing on your servers changes.',
+                        'Bastion writes down what runs on your machines as YAML files. Keep them in a GitHub repository and every change to your setup becomes a pull request you can read, review and roll back. Nothing on your servers changes.',
                     )
                 }}
             </p>
@@ -433,7 +433,7 @@ function lookAt(path: string): void {
                     />
                 </RailSection>
 
-                <RailSection :title="$t('Stays in ServerOS')">
+                <RailSection :title="$t('Stays in Bastion')">
                     <RailNote
                         icon="key-fill"
                         :title="

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ServerOS daemon installer, as this panel serves it at /install.sh, with
+# Bastion daemon installer, as this panel serves it at /install.sh, with
 # its own addresses filled in (App\Http\Controllers\DaemonInstallScriptController).
 #
 #   curl -fsSL __SERVEROS_INSTALL_URL__ | sudo bash -s -- --token=ENROL_TOKEN
@@ -49,7 +49,7 @@ done
 say()  { printf '  %s\n' "$*"; }
 fail() { printf '\nerror: %s\n' "$*" >&2; exit 1; }
 
-echo "ServerOS daemon installer (v$INSTALLER_VERSION)"
+echo "Bastion daemon installer (v$INSTALLER_VERSION)"
 echo
 
 [ "$(id -u)" -eq 0 ] || fail "run this as root (sudo). The daemon manages services, so it installs as root."
@@ -65,7 +65,7 @@ case "$(uname -m)" in
 esac
 
 if [ -x "$BIN" ] && [ -f /etc/serveros/daemon.toml ]; then
-  fail "ServerOS is already installed on this machine ($("$BIN" version 2>/dev/null || echo unknown)). Run 'serverosd disconnect --yes' first to enrol it again."
+  fail "Bastion is already installed on this machine ($("$BIN" version 2>/dev/null || echo unknown)). Run 'serverosd disconnect --yes' first to enrol it again."
 fi
 
 command -v curl >/dev/null || fail "curl is required; install it and re-run."
@@ -162,7 +162,7 @@ PY
   else
     fail "checking the release signature needs OpenSSL 3 or python3, and this machine has neither. Install python3 and re-run."
   fi
-  [ -n "$SIGNED" ] || fail "signature check failed for $ASSET. The download is tampered with, or not a ServerOS release; nothing was installed."
+  [ -n "$SIGNED" ] || fail "signature check failed for $ASSET. The download is tampered with, or not a Bastion release; nothing was installed."
   say "signature verified"
 else
   say "signature not checked (this panel has no release key set)"

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * A workspace's metrics in the Prometheus text format, for a Prometheus
- * that scrapes ServerOS. It takes a metrics token as a bearer token (made
+ * that scrapes Bastion. It takes a metrics token as a bearer token (made
  * on a Grafana account's page) and nothing else, and answers each token
  * up to PER_MINUTE times a minute.
  */
@@ -25,7 +25,7 @@ class MetricsController extends Controller
     {
         $token = MetricsTokens::find($request->bearerToken());
         if ($token === null) {
-            return $this->text(401, "# Send a metrics token as a bearer token. Make one on a Grafana account's page in ServerOS.\n")
+            return $this->text(401, "# Send a metrics token as a bearer token. Make one on a Grafana account's page in Bastion.\n")
                 ->header('WWW-Authenticate', 'Bearer');
         }
         $workspace = $token->workspace;

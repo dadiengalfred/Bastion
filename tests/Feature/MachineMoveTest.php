@@ -127,7 +127,7 @@ function moveCheck(Workspace $workspace, string $url, Machine $to): array
     return test()->actingAs($workspace->owner)->postJson($url.'/move-check', ['to' => $to->id])->assertOk()->json();
 }
 
-test('the machine file describes what ServerOS deployed without any secret values', function () {
+test('the machine file describes what Bastion deployed without any secret values', function () {
     [$workspace, $from, , $url] = moveSetup();
 
     $response = $this->actingAs($workspace->owner)->get($url.'/machine-file')
@@ -199,7 +199,7 @@ test('a move onto a ready machine has no blockers, and says what won’t move', 
         ->and(implode("\n", $check['warnings']))
         ->toContain('shop keeps files outside its container')
         ->toContain('Point shop.example.com at new-box only when you switch over')
-        ->toContain('2 services on old-box weren’t deployed by ServerOS')
+        ->toContain('2 services on old-box weren’t deployed by Bastion')
         ->toContain('1 scheduled task on old-box won’t move');
 
     expect(DaemonJob::query()->where('kind', '!=', 'deploy')->exists())->toBeFalse();
@@ -485,8 +485,8 @@ test('apps with domains need ports 80 and 443 for the target’s proxy', functio
 
     $listen('/usr/sbin/nginx');
     expect(moveCheck($workspace, $url, $to)['blocking'])->toBe([
-        'nginx is using port 80 on new-box, which apps with domains need. ServerOS won’t stop it, so free the port first.',
-        'nginx is using port 443 on new-box, which apps with domains need. ServerOS won’t stop it, so free the port first.',
+        'nginx is using port 80 on new-box, which apps with domains need. Bastion won’t stop it, so free the port first.',
+        'nginx is using port 443 on new-box, which apps with domains need. Bastion won’t stop it, so free the port first.',
     ]);
 
     // Its own proxy, or none at all.
@@ -566,7 +566,7 @@ test('why a machine can’t take work comes in the person’s language too', fun
 
     $to->forceFill(['last_seen_at' => now()->subMinutes(10)])->save();
     expect(moveCheck($workspace, $url, $to)['blocking'])
-        ->toContain('new-box ist offline und kann gerade keine Aufträge annehmen. Prüfen Sie, ob die Maschine eingeschaltet ist und der ServerOS-Daemon läuft.');
+        ->toContain('new-box ist offline und kann gerade keine Aufträge annehmen. Prüfen Sie, ob die Maschine eingeschaltet ist und der Bastion-Daemon läuft.');
 
     $to->forceFill(['last_seen_at' => now()])->save();
     $workspace->forceFill(['plan' => null, 'billing_interval' => null, 'trial_ends_at' => now()->subDay()])->save();
@@ -582,7 +582,7 @@ test('why a machine can’t take work comes in the person’s language too', fun
     config()->set('daemon.commands_enabled', true);
     $to->forceFill(['last_seen_at' => now()->subMinutes(10)])->save();
     expect(app(DaemonJobQueue::class)->unavailable($to->fresh()))
-        ->toBe('new-box is offline, so it can’t take work right now. Check the machine is on and the ServerOS daemon is running.');
+        ->toBe('new-box is offline, so it can’t take work right now. Check the machine is on and the Bastion daemon is running.');
 });
 
 test('nothing to move is a blocker', function () {
@@ -594,7 +594,7 @@ test('nothing to move is a blocker', function () {
         ->assertOk()->json();
 
     expect($check['ready'])->toBeFalse()
-        ->and($check['blocking'])->toContain('Nothing on new-box was deployed by ServerOS, so there’s nothing to move.');
+        ->and($check['blocking'])->toContain('Nothing on new-box was deployed by Bastion, so there’s nothing to move.');
 });
 
 const MOVE_PUBLIC_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAImovekeymovekeymovekeymovekeymovekeymove serveros-backups';
@@ -993,7 +993,7 @@ test('a move keeps the destination’s other receiver keys, and is only seen fro
         ->assertInertia(fn (Assert $page) => $page->where('move.id', $move->id)->where('move.state', 'copying'));
 });
 
-test('ports ServerOS opened on the source are opened on the destination before the move is ready', function () {
+test('ports Bastion opened on the source are opened on the destination before the move is ready', function () {
     [$workspace, $from, $to, $url, $move] = moveToReady(function (Machine $from) {
         pastJob($from, 'firewall_rule', ['type' => 'firewall_rule', 'action' => 'open', 'rule' => '8080/tcp'], 30);
         pastJob($from, 'firewall_rule', ['type' => 'firewall_rule', 'action' => 'open', 'rule' => '9000/udp'], 20);
@@ -1477,7 +1477,7 @@ test('an app with data the move can’t copy can’t move', function () {
     $check = $this->actingAs($workspace->owner)->postJson($url.'/move-check', ['to' => $to->id])->json();
 
     expect($check['ready'])->toBeFalse()
-        ->and($check['blocking'])->toContain('shopdb keeps data ServerOS can’t copy to another machine yet (mongodump), so it can’t be moved.');
+        ->and($check['blocking'])->toContain('shopdb keeps data Bastion can’t copy to another machine yet (mongodump), so it can’t be moved.');
     $this->actingAs($workspace->owner)->postJson($url.'/moves', ['to' => $to->id])->assertConflict();
     expect(MachineMove::query()->exists())->toBeFalse();
 });
@@ -1935,7 +1935,7 @@ test('a key the destination keeps turning down is tried less often each time, an
         $to->forceFill(['last_seen_at' => now()])->save();
         app(MachineMoves::class)->tick(CarbonImmutable::now());
     };
-    $left = 'new-box hasn’t taken this move’s key off its backup receiver yet. ServerOS keeps trying, less often each time. Check new-box’s daemon is running and up to date.';
+    $left = 'new-box hasn’t taken this move’s key off its backup receiver yet. Bastion keeps trying, less often each time. Check new-box’s daemon is running and up to date.';
 
     // The first is tried again on the next minute, then 2, then 4 minutes after each.
     finishMoveJob($revokes()[0], 'failed', error: 'authorized_keys is read-only');

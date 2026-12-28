@@ -596,7 +596,7 @@ class InstallController extends Controller
             'username' => $saved ? ($smtp['username'] ?? null) : null,
             'hasPassword' => $saved && filled($smtp['password'] ?? null),
             'fromAddress' => $saved ? config('mail.from.address') : null,
-            'fromName' => config('mail.from.name') ?: 'ServerOS',
+            'fromName' => config('mail.from.name') ?: 'Bastion',
         ];
     }
 

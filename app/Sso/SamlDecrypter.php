@@ -18,7 +18,7 @@ final class SamlDecrypter
         XMLSecurityKey::AES128_GCM => 16, XMLSecurityKey::AES256_GCM => 32,
     ];
 
-    public const string FAILED = 'The encrypted sign-in from your identity provider couldn’t be opened. Check that it encrypts with AES-GCM to ServerOS’s current encryption certificate.';
+    public const string FAILED = 'The encrypted sign-in from your identity provider couldn’t be opened. Check that it encrypts with AES-GCM to Bastion’s current encryption certificate.';
 
     public const string FAILED_DETAIL = 'The encrypted assertion couldn’t be decrypted or read.';
 
@@ -47,7 +47,7 @@ final class SamlDecrypter
         $dataAlgorithm = self::childAlgorithm($encryptedData, 'EncryptionMethod');
         if ($dataAlgorithm === null || ! isset(self::DATA_ALGORITHMS[$dataAlgorithm])) {
             throw new SsoException(
-                'Your identity provider encrypted the sign-in in a way ServerOS doesn’t accept. Use AES-256-GCM (or AES-128-GCM).',
+                'Your identity provider encrypted the sign-in in a way Bastion doesn’t accept. Use AES-256-GCM (or AES-128-GCM).',
                 'Content encryption '.($dataAlgorithm ?? 'missing').' isn’t supported.',
             );
         }
@@ -148,20 +148,20 @@ final class SamlDecrypter
         $algorithm = $method?->getAttribute('Algorithm');
         if ($algorithm !== XMLSecurityKey::RSA_OAEP_MGF1P && $algorithm !== XMLSecurityKey::RSA_OAEP) {
             throw new SsoException(
-                'Your identity provider wraps the encryption key in a way ServerOS doesn’t accept. Use RSA-OAEP.',
+                'Your identity provider wraps the encryption key in a way Bastion doesn’t accept. Use RSA-OAEP.',
                 'Key transport '.($algorithm ?: 'missing').' isn’t supported'.($algorithm === XMLSecurityKey::RSA_1_5 ? ' (RSA 1.5 is open to padding-oracle attacks)' : '').'.',
             );
         }
 
         $digest = $method->getElementsByTagNameNS(self::DSIG, 'DigestMethod')->item(0);
         $digestUri = $digest instanceof DOMElement ? $digest->getAttribute('Algorithm') : 'http://www.w3.org/2000/09/xmldsig#sha1';
-        $hash = self::DIGESTS[$digestUri] ?? throw new SsoException('Your identity provider wraps the encryption key with a digest ServerOS doesn’t know.', 'OAEP digest '.$digestUri.'.');
+        $hash = self::DIGESTS[$digestUri] ?? throw new SsoException('Your identity provider wraps the encryption key with a digest Bastion doesn’t know.', 'OAEP digest '.$digestUri.'.');
 
         $mgfHash = 'sha1';
         if ($algorithm === XMLSecurityKey::RSA_OAEP) {
             $mgf = $method->getElementsByTagNameNS(self::XENC11, 'MGF')->item(0);
             if ($mgf instanceof DOMElement) {
-                $mgfHash = self::MGFS[$mgf->getAttribute('Algorithm')] ?? throw new SsoException('Your identity provider wraps the encryption key with a mask ServerOS doesn’t know.', 'MGF '.$mgf->getAttribute('Algorithm').'.');
+                $mgfHash = self::MGFS[$mgf->getAttribute('Algorithm')] ?? throw new SsoException('Your identity provider wraps the encryption key with a mask Bastion doesn’t know.', 'MGF '.$mgf->getAttribute('Algorithm').'.');
             }
         }
 

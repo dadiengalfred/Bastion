@@ -107,7 +107,7 @@ const curl = computed(() =>
 const githubActions = computed(() =>
     props.webhookUrl
         ? [
-              '- name: Deploy with ServerOS',
+              '- name: Deploy with Bastion',
               "  if: github.ref == 'refs/heads/main'",
               '  run: |',
               '    curl -fsS -X POST "$SERVEROS_WEBHOOK" \\',
@@ -252,7 +252,7 @@ const label = 'text-[12px]/5 font-[550] text-(--wf-muted)';
                     {{
                         ' ' +
                         $t(
-                            'Pushes reach ServerOS through its GitHub App, so connect it to the repository’s owner under Settings → General. The commit is available as',
+                            'Pushes reach Bastion through its GitHub App, so connect it to the repository’s owner under Settings → General. The commit is available as',
                         )
                     }}
                     <code class="font-ui-mono" v-text="'{{data.commit}}'" />.
@@ -915,7 +915,7 @@ const label = 'text-[12px]/5 font-[550] text-(--wf-muted)';
                 />
                 <span class="text-[12px]/4 text-(--wf-faint)">{{
                     $t(
-                        'Up to 5, separated by commas. They get a plain email from your workspace’s name with no links into ServerOS; replies go to the workspace owner.',
+                        'Up to 5, separated by commas. They get a plain email from your workspace’s name with no links into Bastion; replies go to the workspace owner.',
                     )
                 }}</span>
             </label>

@@ -132,7 +132,7 @@ final class CustomDomains
         return match (true) {
             strlen($hostname) > 253 || preg_match('/^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/', $hostname) !== 1 => 'That isn’t a domain name, like ops.example.com.',
             $hostname === $ours || str_ends_with($hostname, ".{$ours}") => 'That’s one of ours. Use a domain of your own.',
-            count($labels) < 3 => 'Use a subdomain, like ops.'.$hostname.'. Root domains can’t point at ServerOS.',
+            count($labels) < 3 => 'Use a subdomain, like ops.'.$hostname.'. Root domains can’t point at Bastion.',
             ctype_digit(end($labels)) => 'Use a domain name, not an IP address.',
             WorkspaceDomain::query()->where('hostname', $hostname)->exists() => 'That domain is already connected to a workspace.',
             default => null,

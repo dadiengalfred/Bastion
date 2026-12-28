@@ -219,7 +219,7 @@ test('a read-only volume is refused when the build settings are saved, saying wh
     // No release has them: updating can't help.
     config()->set('daemon.read_only_volumes_since', null);
     $save()->assertUnprocessable()
-        ->assertJsonPath('errors.volumes.0', 'Read-only volumes aren’t available yet: no ServerOS daemon release has them.');
+        ->assertJsonPath('errors.volumes.0', 'Read-only volumes aren’t available yet: no Bastion daemon release has them.');
 
     // One does, but not this machine's.
     config()->set('daemon.read_only_volumes_since', '0.1.1-pre.99');

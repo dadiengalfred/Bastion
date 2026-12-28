@@ -175,7 +175,7 @@ class CloudServerController extends Controller
         return response()->json(['operation' => ServerOperations::props($operation->refresh())])->header('Cache-Control', 'no-store');
     }
 
-    /** The regions ServerOS lists servers in and makes them in, for providers that choose regions. */
+    /** The regions Bastion lists servers in and makes them in, for providers that choose regions. */
     #[Audited]
     public function regions(Request $request, Workspace $workspace, Integration $integration, CloudServers $clouds): RedirectResponse
     {
@@ -217,7 +217,7 @@ class CloudServerController extends Controller
             $clouds->sync($integration);
         } catch (IntegrationFailed) {
         }
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Saved. ServerOS looks for servers in :count region.|Saved. ServerOS looks for servers in :count regions.', count($after), ['count' => count($after)])]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('Saved. Bastion looks for servers in :count region.|Saved. Bastion looks for servers in :count regions.', count($after), ['count' => count($after)])]);
 
         return back();
     }

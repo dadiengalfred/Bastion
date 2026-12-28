@@ -224,7 +224,7 @@ const risks = [
                                         {{
                                             ' ' +
                                             $t(
-                                                'I understand MCP is experimental, may cause data loss, and I accept the ServerOS MCP terms.',
+                                                'I understand MCP is experimental, may cause data loss, and I accept the Bastion MCP terms.',
                                             ) +
                                             ' '
                                         }}
@@ -334,7 +334,7 @@ const risks = [
                                         {{
                                             ' ' +
                                             $t(
-                                                'Claude, ChatGPT, Cursor and VS Code sign in with OAuth: add the URL and approve the connection in ServerOS. For anything else, make an API key.',
+                                                'Claude, ChatGPT, Cursor and VS Code sign in with OAuth: add the URL and approve the connection in Bastion. For anything else, make an API key.',
                                             ) +
                                             ' '
                                         }}

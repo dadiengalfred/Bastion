@@ -69,7 +69,7 @@ class DaemonJob extends Model
 
     public const string STOPPED_WAITING = 'Stopped waiting: the daemon never reported back on this job.';
 
-    public const string STOPPED = 'Stopped: ServerOS asked the machine to cancel it.';
+    public const string STOPPED = 'Stopped: Bastion asked the machine to cancel it.';
 
     protected function casts(): array
     {

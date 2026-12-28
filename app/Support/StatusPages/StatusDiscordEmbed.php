@@ -37,7 +37,7 @@ final class StatusDiscordEmbed
         }
 
         $updated = is_string($report['updatedAt'] ?? null) ? strtotime($report['updatedAt']) : false;
-        $footer = ['type' => 10, 'content' => '-# '.($updated ? "Updated <t:{$updated}:R> · " : '').'ServerOS'];
+        $footer = ['type' => 10, 'content' => '-# '.($updated ? "Updated <t:{$updated}:R> · " : '').'Bastion'];
 
         $lines = [];
         $total = 0;

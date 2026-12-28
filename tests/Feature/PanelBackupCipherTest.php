@@ -40,8 +40,8 @@ test('a backup opens only whole and unchanged, and only with its own key', funct
         ->and(fn () => SealedBackups::open($headerOnly, $made['key']))->toThrow(RuntimeException::class, 'The backup ends early: it’s incomplete.')
         ->and(fn () => SealedBackups::open($firstChunk, $made['key']))->toThrow(RuntimeException::class, 'The backup ends early: it’s incomplete.')
         ->and(fn () => SealedBackups::open($locked.'x', $made['key']))->toThrow(RuntimeException::class, 'The backup is damaged, or was changed after it was made.')
-        ->and(fn () => SealedBackups::open($otherVersion, $made['key']))->toThrow(RuntimeException::class, 'This isn’t an encrypted ServerOS backup.')
-        ->and(fn () => SealedBackups::open('a plain tar', $made['key']))->toThrow(RuntimeException::class, 'This isn’t an encrypted ServerOS backup.')
+        ->and(fn () => SealedBackups::open($otherVersion, $made['key']))->toThrow(RuntimeException::class, 'This isn’t an encrypted Bastion backup.')
+        ->and(fn () => SealedBackups::open('a plain tar', $made['key']))->toThrow(RuntimeException::class, 'This isn’t an encrypted Bastion backup.')
         ->and(fn () => SealedBackups::open($locked, 'not-a-key'))->toThrow(RuntimeException::class, 'That isn’t a recovery key.')
         ->and(fn () => SealedBackups::open($locked, PanelBackupCipher::makeKey()['key']))->toThrow(RuntimeException::class, 'This backup was locked with another recovery key ('.PanelBackupCipher::fingerprint($made['public']).'). Use the key that was made for it.');
 

@@ -12,7 +12,7 @@ use App\Support\Integrations\IntegrationFailed;
  * POST /api/dashboards/db with a uid of its own, so updating it replaces
  * the same dashboard. Its panels read a "datasource" variable of type
  * prometheus, so it works with any Prometheus data source that has the
- * ServerOS series (Grafana Cloud's, or your own that scrapes ServerOS);
+ * Bastion series (Grafana Cloud's, or your own that scrapes Bastion);
  * the one picked here is its default.
  *
  * @phpstan-type DataSource array{uid: string, name: string, isDefault: bool, cloud: bool}
@@ -75,7 +75,7 @@ final class GrafanaDashboards
         $saved = self::client($integration)->post('dashboards/db', [
             'dashboard' => [...self::build($workspace, $source), 'id' => null],
             'overwrite' => true,
-            'message' => 'Updated by ServerOS',
+            'message' => 'Updated by Bastion',
         ]);
         $uid = is_string($saved['uid'] ?? null) ? $saved['uid'] : self::uid($workspace);
         $url = is_string($saved['url'] ?? null) ? $saved['url'] : '/d/'.$uid;
@@ -178,15 +178,15 @@ final class GrafanaDashboards
 
         return [
             'uid' => self::uid($workspace),
-            'title' => self::t('ServerOS: :workspace', ['workspace' => $workspace->name]),
-            'description' => self::t('Machines, services and monitors in :workspace. Made by ServerOS: changes made here are replaced when it’s updated from ServerOS.', ['workspace' => $workspace->name]),
+            'title' => self::t('Bastion: :workspace', ['workspace' => $workspace->name]),
+            'description' => self::t('Machines, services and monitors in :workspace. Made by Bastion: changes made here are replaced when it’s updated from Bastion.', ['workspace' => $workspace->name]),
             'tags' => ['serveros'],
             'timezone' => 'browser',
             'editable' => true,
             'refresh' => '1m',
             'schemaVersion' => 39,
             'time' => ['from' => 'now-6h', 'to' => 'now'],
-            'links' => [['title' => self::t('Open in ServerOS'), 'type' => 'link', 'url' => $workspace->url('/machines'), 'targetBlank' => true, 'icon' => 'external link', 'tooltip' => '', 'tags' => [], 'asDropdown' => false, 'includeVars' => false, 'keepTime' => false]],
+            'links' => [['title' => self::t('Open in Bastion'), 'type' => 'link', 'url' => $workspace->url('/machines'), 'targetBlank' => true, 'icon' => 'external link', 'tooltip' => '', 'tags' => [], 'asDropdown' => false, 'includeVars' => false, 'keepTime' => false]],
             'templating' => ['list' => [
                 [
                     'name' => 'datasource',

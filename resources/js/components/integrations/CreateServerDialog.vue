@@ -149,7 +149,7 @@ const templateNote = computed(() => {
     }
 
     return trans(
-        'It has the QEMU guest agent and a cloud-init drive, so it installs ServerOS on its own.',
+        'It has the QEMU guest agent and a cloud-init drive, so it installs Bastion on its own.',
     );
 });
 const price = computed(() => {
@@ -316,7 +316,7 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
                                   )
                                 : custom
                                   ? $t(
-                                        ':provider can’t take a startup script, so ServerOS installs itself through the QEMU guest agent once the VM is up, and it joins :workspace. Without the agent, you get one command to run.',
+                                        ':provider can’t take a startup script, so Bastion installs itself through the QEMU guest agent once the VM is up, and it joins :workspace. Without the agent, you get one command to run.',
                                         {
                                             provider: integration.providerName,
                                             workspace:
@@ -324,7 +324,7 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
                                         },
                                     )
                                   : $t(
-                                        'It installs ServerOS as it starts, and joins :workspace on its own.',
+                                        'It installs Bastion as it starts, and joins :workspace on its own.',
                                         {
                                             workspace:
                                                 page.props.workspace.name,
@@ -678,10 +678,10 @@ const labelClass = 'text-[12.5px]/4 text-fg-tertiary';
                         <span class="text-[12px]/4 text-fg-muted">{{
                             plans.rules?.rootPassword === false
                                 ? $t(
-                                      'Optional. Without one, use the ServerOS terminal.',
+                                      'Optional. Without one, use the Bastion terminal.',
                                   )
                                 : $t(
-                                      'Optional. Without one, use the ServerOS terminal, or reset the root password at :provider.',
+                                      'Optional. Without one, use the Bastion terminal, or reset the root password at :provider.',
                                       { provider: integration.providerName },
                                   )
                         }}</span>

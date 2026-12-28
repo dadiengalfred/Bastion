@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A server in a connected cloud account, as ServerOS last saw it, and the
+ * A server in a connected cloud account, as Bastion last saw it, and the
  * machine it is linked to once one matches it.
  *
  * @property int $id
  * @property int $integration_id
  * @property int|null $machine_id
- * @property int|null $daemon_enrolment_id the join token a server made from ServerOS installs with
+ * @property int|null $daemon_enrolment_id the join token a server made from Bastion installs with
  * @property string $server_id the provider's id
  * @property string $name
  * @property array<string, mixed>|null $details Server::toArray() from the last sync

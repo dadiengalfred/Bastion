@@ -386,7 +386,7 @@ class Feeds
 
     public static function userAgent(): string
     {
-        return 'ServerOS-SecurityWatch/1.0 (+'.rtrim((string) config('app.url'), '/').'/security)';
+        return 'Bastion-SecurityWatch/1.0 (+'.rtrim((string) config('app.url'), '/').'/security)';
     }
 
     private static function date(mixed $value): ?string

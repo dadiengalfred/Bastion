@@ -81,7 +81,7 @@ final class Deploys
             ->whereNotNull('service')->distinct()->orderBy('service')->limit(20)->pluck('service');
 
         throw new ToolError($service !== null
-            ? "{$service['display']} on {$machine->name} wasn’t deployed by ServerOS, so it has no deploys to work with."
+            ? "{$service['display']} on {$machine->name} wasn’t deployed by Bastion, so it has no deploys to work with."
             : "Nothing called “{$name}” was deployed on {$machine->name}.".($known->isNotEmpty() ? ' Deployed there: '.$known->implode(', ').'.' : ' list_deploys shows what was.'));
     }
 

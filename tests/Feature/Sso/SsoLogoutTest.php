@@ -143,7 +143,7 @@ test('logging out of an OIDC session goes to the provider’s end_session_endpoi
     $this->assertGuest();
 });
 
-test('with nowhere to log out at the IdP, it’s just ServerOS', function () {
+test('with nowhere to log out at the IdP, it’s just Bastion', function () {
     $workspace = ssoWorkspace('saml');
     $connection = ssoConnection($workspace);
     [$requestId, $relay] = ssoSamlStart($this, $workspace);

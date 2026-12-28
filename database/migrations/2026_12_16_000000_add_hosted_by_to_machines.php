@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A machine a package runs for the workspace (ServerOS's own agent
+ * A machine a package runs for the workspace (Bastion's own agent
  * machines): it doesn't use the workspace's machine allowance. Its join
  * token says so, and can name the machine record it joins as.
  */

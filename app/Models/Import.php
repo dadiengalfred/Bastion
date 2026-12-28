@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Another platform's setup, read in to move into ServerOS: for now Dokploy,
+ * Another platform's setup, read in to move into Bastion: for now Dokploy,
  * through its API or a project it exported. What was read is kept
  * encrypted, since it holds the apps' env and database passwords, and only
  * a preview of it is ever shown.

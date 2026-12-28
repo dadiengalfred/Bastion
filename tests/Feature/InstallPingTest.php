@@ -153,7 +153,7 @@ test('install:ping sends the payload as JSON to serveros.com', function () {
     Http::assertSent(fn (Request $request) => $request->method() === 'POST'
         && $request->url() === InstallPing::DEFAULT_URL
         && $request->data() === InstallPing::payload()
-        && $request->header('User-Agent') === ['ServerOS install ping']);
+        && $request->header('User-Agent') === ['Bastion install ping']);
 });
 
 test('the address can be changed', function () {

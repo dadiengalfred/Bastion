@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A DNS record ServerOS keeps pointed at an app's machine, in a zone of a
+ * A DNS record Bastion keeps pointed at an app's machine, in a zone of a
  * connected DNS account. Only records it made itself (created_record) are
  * ever deleted there; one it found already pointing the right way, or took
  * over, is left in place when the app lets go of it.
@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $type A, AAAA or CNAME
  * @property string|null $content where it points
  * @property bool $proxied
- * @property bool $created_record whether ServerOS made it (and so may delete it)
+ * @property bool $created_record whether Bastion made it (and so may delete it)
  * @property string $status pending, active or failed
  * @property string|null $error
  * @property string|null $warning something that still needs a hand at the provider, while the record itself is right

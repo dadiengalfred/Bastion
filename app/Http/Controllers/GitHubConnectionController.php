@@ -42,7 +42,7 @@ class GitHubConnectionController extends Controller
 
         $workspace = $this->workspaceFromState($request);
         if ($workspace === null) {
-            return redirect()->route('workspaces.index')->with('status', 'Connect GitHub from a workspace’s settings, so ServerOS knows which workspace it’s for.');
+            return redirect()->route('workspaces.index')->with('status', 'Connect GitHub from a workspace’s settings, so Bastion knows which workspace it’s for.');
         }
         $back = $workspace->url().'/settings/general';
 

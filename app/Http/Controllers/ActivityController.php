@@ -93,7 +93,7 @@ class ActivityController extends Controller
             if ($out === false) {
                 throw new RuntimeException('Couldn’t open the output stream for the export.');
             }
-            fputcsv($out, ['Time (UTC)', 'Who', 'Email', 'By ServerOS Support', 'Source', 'MCP client', 'Action', 'What happened', 'Machine', 'Details', 'IP address', 'User agent', 'Request ID'], escape: '');
+            fputcsv($out, ['Time (UTC)', 'Who', 'Email', 'By Bastion Support', 'Source', 'MCP client', 'Action', 'What happened', 'Machine', 'Details', 'IP address', 'User agent', 'Request ID'], escape: '');
 
             self::query($workspace, $filters, $people)
                 ->with(['user:id,name,email', 'machine:id,name'])
@@ -105,7 +105,7 @@ class ActivityController extends Controller
                         $what = $line['leads'] ? [$line['subject'], $line['verb']] : [$line['verb'], $line['subject']];
                         fputcsv($out, array_map(self::cell(...), [
                             $a->created_at->utc()->format('Y-m-d H:i:s'),
-                            $actor['name'] ?? 'ServerOS',
+                            $actor['name'] ?? 'Bastion',
                             $actor['email'] ?? '',
                             ($actor['support'] ?? false) ? 'yes' : 'no',
                             $origin['source'] ?? '',

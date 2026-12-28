@@ -106,9 +106,9 @@ final class DokploySnapshot
         if ($skipped === 0) {
             return [];
         }
-        $said = __('ServerOS reads :max services at most, so :count more aren’t shown here.', ['max' => (string) self::MAX_SERVICES, 'count' => (string) $skipped]);
+        $said = __('Bastion reads :max services at most, so :count more aren’t shown here.', ['max' => (string) self::MAX_SERVICES, 'count' => (string) $skipped]);
 
-        return [is_string($said) ? $said : 'ServerOS reads '.self::MAX_SERVICES." services at most, so {$skipped} more aren’t shown here."];
+        return [is_string($said) ? $said : 'Bastion reads '.self::MAX_SERVICES." services at most, so {$skipped} more aren’t shown here."];
     }
 
     /**

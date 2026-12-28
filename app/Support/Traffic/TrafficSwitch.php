@@ -44,7 +44,7 @@ final class TrafficSwitch
     public static function blocked(Machine $machine): ?string
     {
         if (! DaemonJobQueue::canCollectTraffic($machine)) {
-            return self::say('Update the ServerOS daemon on :name to :version or later to count traffic.', ['name' => $machine->name, 'version' => 'v'.config('daemon.traffic_since')]);
+            return self::say('Update the Bastion daemon on :name to :version or later to count traffic.', ['name' => $machine->name, 'version' => 'v'.config('daemon.traffic_since')]);
         }
         if ($machine->proxy === 'none' && ! ExistingSites::available($machine)) {
             return self::say('No proxy serves sites on :name, so there are no visits to count.', ['name' => $machine->name]);

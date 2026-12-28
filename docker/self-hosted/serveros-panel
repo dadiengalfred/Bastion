@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Day-to-day commands for a self-hosted ServerOS panel, installed to
+# Day-to-day commands for a self-hosted Bastion panel, installed to
 # /usr/local/bin/serveros-panel by the install script. It works on the
 # install in SERVEROS_DIR (default /opt/serveros), where compose.yaml and
 # .env live.
@@ -253,7 +253,7 @@ schedule() {
     [ -n "$settings" ] || settings="17 3 * 14"
     read -r minute hour weekday keep <<< "$settings"
     cat > "$CRON.new" <<EOF
-# ServerOS: the gateway's certificate checked, then a backup into $DIR/backups (serveros-panel nightly),
+# Bastion: the gateway's certificate checked, then a backup into $DIR/backups (serveros-panel nightly),
 # and updates asked for in Settings › General (serveros-panel updater). The backup's time and how many
 # are kept are chosen in Settings › General; the updater writes this file again when they change.
 SERVEROS_DIR=$DIR

@@ -423,7 +423,7 @@ final class CoolifyApi
             throw new ImportFailed(self::t('That address answered, but not like Coolify does. Check it’s the address you open Coolify at.'), 'url');
         }
         if ((int) $m[1] < 4) {
-            throw new ImportFailed(self::t('ServerOS reads Coolify 4 and later. Update Coolify, then import it.'), 'url');
+            throw new ImportFailed(self::t('Bastion reads Coolify 4 and later. Update Coolify, then import it.'), 'url');
         }
 
         return $m[1];
@@ -475,10 +475,10 @@ final class CoolifyApi
                     ->get($address);
             } catch (\Throwable $e) {
                 if ($tooLarge) {
-                    throw new ImportFailed(self::t('Coolify’s answer for :path was larger than ServerOS reads.', ['path' => $path]));
+                    throw new ImportFailed(self::t('Coolify’s answer for :path was larger than Bastion reads.', ['path' => $path]));
                 }
                 if ($e instanceof ConnectionException || $e instanceof TransferException) {
-                    throw new ImportFailed(self::t('ServerOS couldn’t reach Coolify at that address. Check it’s right and that this panel can reach it.'), 'url');
+                    throw new ImportFailed(self::t('Bastion couldn’t reach Coolify at that address. Check it’s right and that this panel can reach it.'), 'url');
                 }
 
                 throw $e;
@@ -505,7 +505,7 @@ final class CoolifyApi
             throw new ImportFailed(self::t('That address answered, but not like Coolify does. Check it’s the address you open Coolify at.'), 'url');
         }
         if (strlen($response->body()) > self::MAX_RESPONSE_BYTES) {
-            throw new ImportFailed(self::t('Coolify’s answer for :path was larger than ServerOS reads.', ['path' => $path]));
+            throw new ImportFailed(self::t('Coolify’s answer for :path was larger than Bastion reads.', ['path' => $path]));
         }
         if (! $response->successful()) {
             throw new ImportFailed(self::t('Coolify answered :path with an error (:status).', ['path' => $path, 'status' => (string) $response->status()]));

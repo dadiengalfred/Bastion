@@ -20,7 +20,7 @@ final class UnhideService extends Tool
 
     public function description(): string
     {
-        return 'Shows services someone hid from ServerOS’s lists again (list_services with hidden: true lists them), with their alerts and Needs attention items. Nothing on the machine changes. Pass service, or services for several on one machine.';
+        return 'Shows services someone hid from Bastion’s lists again (list_services with hidden: true lists them), with their alerts and Needs attention items. Nothing on the machine changes. Pass service, or services for several on one machine.';
     }
 
     public function inputSchema(): array

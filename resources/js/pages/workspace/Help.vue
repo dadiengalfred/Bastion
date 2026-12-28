@@ -62,7 +62,7 @@ const issues = computed(() =>
                 <p class="text-[13px]/5 tracking-[-0.005em] text-fg-tertiary">
                     {{
                         $t(
-                            'Stuck on something? Ask AI, read the docs or ask the people who make ServerOS.',
+                            'Stuck on something? Ask AI, read the docs or ask the people who make Bastion.',
                         )
                     }}
                 </p>
@@ -73,7 +73,7 @@ const issues = computed(() =>
                     :title="$t('Ask AI')"
                     :description="
                         $t(
-                            'Ask about your machines and services, or how something in ServerOS works.',
+                            'Ask about your machines and services, or how something in Bastion works.',
                         )
                     "
                 >
@@ -119,7 +119,7 @@ const issues = computed(() =>
                             ? $t(':count updates you haven’t seen.', {
                                   count: String(whatsNew.unread.value),
                               })
-                            : $t('What changed in ServerOS lately.')
+                            : $t('What changed in Bastion lately.')
                     "
                 >
                     <template #icon>
@@ -138,7 +138,7 @@ const issues = computed(() =>
                     :title="$t('Report a bug')"
                     :description="
                         $t(
-                            'ServerOS is open source. Bugs and questions go to its issues on GitHub.',
+                            'Bastion is open source. Bugs and questions go to its issues on GitHub.',
                         )
                     "
                 >
@@ -175,9 +175,9 @@ const issues = computed(() =>
 
                 <SettingsItemRow
                     v-if="page.props.statusUrl"
-                    :title="$t('ServerOS status')"
+                    :title="$t('Bastion status')"
                     :description="
-                        $t('Whether ServerOS itself is up right now.')
+                        $t('Whether Bastion itself is up right now.')
                     "
                 >
                     <template #icon>

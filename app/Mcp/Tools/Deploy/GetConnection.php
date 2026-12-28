@@ -30,9 +30,9 @@ final class GetConnection extends Tool
 
     public function description(): string
     {
-        return 'The settings an app on the same machine uses to connect to a database, cache or other resource ServerOS deployed from a template (postgres, mysql, mariadb, mongodb, redis, valkey, minio, soketi): host, port, user, password and URL, under the names apps read (DB_HOST, DB_PASSWORD, REDIS_HOST, DATABASE_URL…). '
+        return 'The settings an app on the same machine uses to connect to a database, cache or other resource Bastion deployed from a template (postgres, mysql, mariadb, mongodb, redis, valkey, minio, soketi): host, port, user, password and URL, under the names apps read (DB_HOST, DB_PASSWORD, REDIS_HOST, DATABASE_URL…). '
             .'The host is the Docker bridge address, which is how an app container reaches it; a container name won’t resolve from another app. Pass them straight into the app’s deploy (extra_env for deploy_template). '
-            .'They contain the password: never show it to the person or repeat it in your answer. Resources ServerOS didn’t deploy (adopted ones) have no known settings: ask the person for them.';
+            .'They contain the password: never show it to the person or repeat it in your answer. Resources Bastion didn’t deploy (adopted ones) have no known settings: ask the person for them.';
     }
 
     public function inputSchema(): array
@@ -70,7 +70,7 @@ final class GetConnection extends Tool
         $deploy = Deploys::lastDeploy($machine, $name);
         $template = $deploy !== null ? $this->connections->templateOf($deploy) : null;
         if ($deploy === null || $template === null) {
-            throw new ToolError("“{$name}” on {$machine->name} isn’t a database or cache ServerOS deployed from a template, so its connection settings aren’t known. Ask the person for them, or deploy one with deploy_template.");
+            throw new ToolError("“{$name}” on {$machine->name} isn’t a database or cache Bastion deployed from a template, so its connection settings aren’t known. Ask the person for them, or deploy one with deploy_template.");
         }
 
         AuditContext::nothingChanged();
@@ -95,10 +95,10 @@ final class GetConnection extends Tool
             'note' => $bridge
                 ? 'For apps on this machine. Give these to the app as they are; never show the password.'
                 : 'It only listens on the machine itself, so apps in containers can’t reach it at 127.0.0.1. Tell the person.',
-            // A reference is passed on as it is: the app's machine fetches the value when it deploys, and ServerOS never sees it.
+            // A reference is passed on as it is: the app's machine fetches the value when it deploys, and Bastion never sees it.
             'secretReferences' => $references === [] ? null : [
                 'settings' => $references,
-                'note' => 'These point at a secret in the workspace’s OpenBao (bao://mount/secret#key), not a value. Give them to the app as they are: its machine fetches the value when it deploys. A connection URL built from one is left out, since ServerOS never has the value to put in it.',
+                'note' => 'These point at a secret in the workspace’s OpenBao (bao://mount/secret#key), not a value. Give them to the app as they are: its machine fetches the value when it deploys. A connection URL built from one is left out, since Bastion never has the value to put in it.',
             ],
         ], fn (mixed $value) => $value !== null);
     }

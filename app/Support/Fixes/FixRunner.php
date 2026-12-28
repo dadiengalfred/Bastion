@@ -181,7 +181,7 @@ class FixRunner
             $results[] = ['state' => 'failed', 'message' => match (true) {
                 ! $allowed => 'Whoever approved it can’t act on the machine any more.',
                 $step === null && ($steps[$i]['type'] ?? null) === 'workflow' => 'Agents may no longer run that workflow, or it has problems to fix first.',
-                $step === null => 'That service isn’t on the machine, or isn’t managed by ServerOS, any more.',
+                $step === null => 'That service isn’t on the machine, or isn’t managed by Bastion, any more.',
                 default => 'The machine moved to another workspace.',
             }];
             $fix->forceFill(['results' => $results, 'state' => 'failed', 'finished_at' => now()])->save();

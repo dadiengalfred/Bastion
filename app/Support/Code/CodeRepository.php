@@ -6,7 +6,7 @@ use App\Models\Workspace;
 
 /**
  * Where a workspace's code goes on GitHub: a repository its GitHub App can
- * reach, the branch ServerOS pushes to and the folder the files go in.
+ * reach, the branch Bastion pushes to and the folder the files go in.
  *
  * @phpstan-type Repository array{repo: string, owner: string, name: string, branch: string, folder: string, private: bool, url: string, pullRequest: array{number: int, url: string}|null}
  */
@@ -56,7 +56,7 @@ final class CodeRepository
         return $folder === '' ? $file : $folder.'/'.$file;
     }
 
-    /** A path in the repository as one of the files ServerOS writes, relative to the folder. */
+    /** A path in the repository as one of the files Bastion writes, relative to the folder. */
     public static function relative(string $folder, string $path): ?string
     {
         $prefix = $folder === '' ? '' : $folder.'/';
@@ -70,7 +70,7 @@ final class CodeRepository
             : null;
     }
 
-    /** The machine and project files on the branch that ServerOS may delete once it no longer writes them. */
+    /** The machine and project files on the branch that Bastion may delete once it no longer writes them. */
     public static function prune(string $folder): string
     {
         return '#^'.preg_quote($folder === '' ? '' : $folder.'/', '#').'(machines|projects)/[^/]+\.ya?ml$#';

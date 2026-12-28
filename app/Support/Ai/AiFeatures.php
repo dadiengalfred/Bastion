@@ -11,7 +11,7 @@ use App\Models\WorkspaceAiModel;
 /**
  * Every place the panel uses a model, and which provider and model each one
  * runs on. Nothing picked means the first key connected (Anthropic, OpenAI,
- * OpenRouter, Ollama, then an OpenAI-compatible API) or ServerOS's own model.
+ * OpenRouter, Ollama, then an OpenAI-compatible API) or Bastion's own model.
  * Agents and workflow agent steps run a coding agent on a machine instead:
  * the pick sets their agent and model when the task or step leaves it out.
  *
@@ -183,7 +183,7 @@ final class AiFeatures
     public static function describe(array $ai): string
     {
         if (! $ai['own']) {
-            return filled(config('services.groq.key')) ? self::t('ServerOS’s own model') : self::t('No model: connect a key');
+            return filled(config('services.groq.key')) ? self::t('Bastion’s own model') : self::t('No model: connect a key');
         }
 
         return (AiProviders::PROVIDERS[$ai['provider']]['label'] ?? $ai['provider']).' · '.$ai['model'];
@@ -191,7 +191,7 @@ final class AiFeatures
 
     /**
      * What changes when a provider's key goes: which features move to
-     * another key or to ServerOS's own model, and which agents lose it.
+     * another key or to Bastion's own model, and which agents lose it.
      *
      * @return list<string>
      */

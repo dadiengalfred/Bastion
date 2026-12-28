@@ -16,8 +16,8 @@ const page = usePage<{ workspace: { slug: string } }>();
 
 const doing: Record<PlannedMaintenance['action'], string> = {
     none: '',
-    reboot: trans('ServerOS restarts it'),
-    updates: trans('ServerOS installs updates'),
+    reboot: trans('Bastion restarts it'),
+    updates: trans('Bastion installs updates'),
 };
 
 const phase: Record<NonNullable<PlannedMaintenance['phase']>, string> = {

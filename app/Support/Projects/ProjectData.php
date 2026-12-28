@@ -90,7 +90,7 @@ class ProjectData
             return;
         }
         if (($references = self::sourceReferences($origin, (array) ($source->command['job']['env'] ?? []))) !== []) {
-            $node->forceFill(['data_state' => 'failed', 'data_error' => mb_substr(implode(', ', $references).' on '.$origin->name.(count($references) > 1 ? ' point at secrets' : ' points at a secret')." in OpenBao, which ServerOS never reads, so it can’t sign in to copy the data. Copy it yourself, or give {$origin->name} plain values.", 0, 500)])->save();
+            $node->forceFill(['data_state' => 'failed', 'data_error' => mb_substr(implode(', ', $references).' on '.$origin->name.(count($references) > 1 ? ' point at secrets' : ' points at a secret')." in OpenBao, which Bastion never reads, so it can’t sign in to copy the data. Copy it yourself, or give {$origin->name} plain values.", 0, 500)])->save();
 
             return;
         }

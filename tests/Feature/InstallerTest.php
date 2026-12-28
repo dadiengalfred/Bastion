@@ -254,7 +254,7 @@ test('email is tried, then saved to .env, and its password never comes back to t
         'username' => 'serveros',
         'mail_password' => ' s3cret "with" $quotes ',
         'from_address' => 'serveros@example.test',
-        'from_name' => 'Our ServerOS',
+        'from_name' => 'Our Bastion',
     ])->assertRedirect('/install');
 
     $saved = (new EnvFile($envPath))->values();
@@ -264,7 +264,7 @@ test('email is tried, then saved to .env, and its password never comes back to t
         'MAIL_HOST' => 'smtp.example.test',
         'MAIL_PORT' => '465',
         'MAIL_PASSWORD' => ' s3cret "with" $quotes ',
-        'MAIL_FROM_NAME' => 'Our ServerOS',
+        'MAIL_FROM_NAME' => 'Our Bastion',
         'UNRELATED' => 'keep me as I am',
     ]);
 
@@ -279,7 +279,7 @@ test('email is tried, then saved to .env, and its password never comes back to t
 test('writing .env changes only the installer’s keys, keeps everything else, and is for its owner only', function () {
     $path = sys_get_temp_dir().'/serveros-env-'.bin2hex(random_bytes(4));
     File::put($path, implode("\n", [
-        '# ServerOS',
+        '# Bastion',
         'APP_NAME="My Panel"',
         'APP_KEY=base64:abc=',
         '',
@@ -313,7 +313,7 @@ test('writing .env changes only the installer’s keys, keeps everything else, a
         'UNRELATED' => 'single # quoted',
         'MAIL_MAILER' => 'log',
     ])
-        ->and(array_slice($lines, 0, 5))->toBe(['# ServerOS', 'APP_NAME="My Panel"', 'APP_KEY=base64:abc=', '', '# The database'])
+        ->and(array_slice($lines, 0, 5))->toBe(['# Bastion', 'APP_NAME="My Panel"', 'APP_KEY=base64:abc=', '', '# The database'])
         ->and($lines[5])->toBe('DB_CONNECTION=pgsql')
         ->and($lines[6])->toBe('DB_HOST=db.internal')
         ->and($lines[7])->toBe('DB_PASSWORD=old')

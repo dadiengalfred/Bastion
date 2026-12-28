@@ -559,7 +559,7 @@ onBeforeUnmount(() => {
                 <p class="mt-1 max-w-sm text-[13px]/5 text-fg-tertiary">
                     {{
                         $t(
-                            'Add a URL or a port. ServerOS checks it every :value and emails you, or posts to Slack, when it stops answering.',
+                            'Add a URL or a port. Bastion checks it every :value and emails you, or posts to Slack, when it stops answering.',
                             { value: every(Math.max(60, minInterval)) },
                         )
                     }}

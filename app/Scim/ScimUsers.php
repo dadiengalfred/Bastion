@@ -39,7 +39,7 @@ final class ScimUsers
         // An account that never confirmed this address may belong to someone who doesn't own it.
         $unconfirmed = $user !== null && $user->email_verified_at === null;
         if ($unconfirmed && ($user->is_admin || ! self::onVerifiedDomain($workspace, $email))) {
-            throw ScimException::uniqueness("{$email} already has a ServerOS account that never confirmed its email, so SCIM can't add it. Ask them to confirm their email, then try again.");
+            throw ScimException::uniqueness("{$email} already has a Bastion account that never confirmed its email, so SCIM can't add it. Ask them to confirm their email, then try again.");
         }
 
         return DB::transaction(function () use ($workspace, $resource, $core, $email, $user, $isMember, $unconfirmed): ScimUser {

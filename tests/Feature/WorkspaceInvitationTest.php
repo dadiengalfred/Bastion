@@ -30,7 +30,7 @@ test('admins can invite people by email with a role', function () {
         $mail = $notification->toMail($notifiable);
 
         return $notifiable->routes['mail'] === 'sam@example.com'
-            && $mail->subject === 'Join Northwind on ServerOS'
+            && $mail->subject === 'Join Northwind on Bastion'
             && str_starts_with($notification->acceptUrl(), rtrim(config('app.url'), '/').'/invitations/')
             && WorkspaceInvitation::findByToken($notification->plainToken)?->is($invitation);
     });

@@ -112,7 +112,7 @@ final class SupportBundle
         $zip->addFromString('summary.json', (string) json_encode($this->summary(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         $log = $this->logTail();
         $zip->addFromString('laravel.log', $log === [] ? "No log yet.\n" : implode("\n", $log)."\n");
-        $zip->addFromString('README.txt', "ServerOS support bundle.\nPasswords, keys, tokens and cookies are replaced with ".Redactor::MASK.". Check the files before you share them.\n");
+        $zip->addFromString('README.txt', "Bastion support bundle.\nPasswords, keys, tokens and cookies are replaced with ".Redactor::MASK.". Check the files before you share them.\n");
         $zip->close();
 
         return $path;

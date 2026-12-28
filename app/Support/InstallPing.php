@@ -103,7 +103,7 @@ final class InstallPing
         try {
             $response = Http::timeout(5)
                 ->connectTimeout(3)
-                ->withUserAgent('ServerOS install ping')
+                ->withUserAgent('Bastion install ping')
                 ->acceptJson()
                 ->asJson()
                 ->post(self::url(), self::payload());

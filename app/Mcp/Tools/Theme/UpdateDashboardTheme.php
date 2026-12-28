@@ -36,7 +36,7 @@ final class UpdateDashboardTheme extends Tool
     public function description(): string
     {
         return 'Save custom CSS for the dashboard as the person’s draft. Only they see it, on every dashboard page, straight away; nobody else does until it’s published (publish_dashboard_theme, or Publish in Settings › Theme). '
-            .'Send one of: palette (a few colours per mode; ServerOS builds the whole theme from them, the best way to make a new look), template (a template key to start from), changes (find and replace edits to what the person is editing now, best for tweaks), or css (a whole stylesheet you wrote). With palette or template, extra_css is added after, for backgrounds and anything else. Read get_dashboard_theme first.';
+            .'Send one of: palette (a few colours per mode; Bastion builds the whole theme from them, the best way to make a new look), template (a template key to start from), changes (find and replace edits to what the person is editing now, best for tweaks), or css (a whole stylesheet you wrote). With palette or template, extra_css is added after, for backgrounds and anything else. Read get_dashboard_theme first.';
     }
 
     public function scope(): string

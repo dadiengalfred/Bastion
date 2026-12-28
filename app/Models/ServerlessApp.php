@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A repository built on one of the workspace's machines and deployed to
- * Cloudflare Workers, AWS Lambda, or S3 and CloudFront. What ServerOS made
+ * Cloudflare Workers, AWS Lambda, or S3 and CloudFront. What Bastion made
  * at the provider is kept in `resources`, so later deploys, rollbacks and
  * domains change the same things.
  *

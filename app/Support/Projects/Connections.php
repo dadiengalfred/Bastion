@@ -104,7 +104,7 @@ final class Connections
             // In English, like the link's other errors: it's stored on the link.
             $names = implode(', ', array_keys(array_filter($env, fn (string $value) => in_array($value, $references, true))));
             $urls = implode(', ', $uncovered);
-            throw new RuntimeException("The database’s login ({$names}) is kept in OpenBao, which ServerOS never reads, so it can’t build {$urls} for the app. Store the whole {$urls} in OpenBao and give the app a reference to it, or give the database a plain login.");
+            throw new RuntimeException("The database’s login ({$names}) is kept in OpenBao, which Bastion never reads, so it can’t build {$urls} for the app. Store the whole {$urls} in OpenBao and give the app a reference to it, or give the database a plain login.");
         }
 
         return $given;

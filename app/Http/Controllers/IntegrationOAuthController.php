@@ -55,7 +55,7 @@ class IntegrationOAuthController extends Controller
         abort_unless($built instanceof ConnectsWithOAuth && $built->available(), 404);
         $workspace = $this->workspaceFromState($request, $provider);
         if ($workspace === null) {
-            return redirect()->route('workspaces.index')->with('status', __('Connect :provider from a workspace’s Integrations page, so ServerOS knows which workspace it’s for.', ['provider' => $built->name()]));
+            return redirect()->route('workspaces.index')->with('status', __('Connect :provider from a workspace’s Integrations page, so Bastion knows which workspace it’s for.', ['provider' => $built->name()]));
         }
         $back = $workspace->url('/integrations');
 

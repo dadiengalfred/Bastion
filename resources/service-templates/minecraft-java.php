@@ -16,7 +16,7 @@ return [
         ['key' => 'SERVER_TYPE', 'label' => 'Server type', 'default' => 'PAPER', 'hint' => 'PAPER, VANILLA, FABRIC, FORGE or PURPUR.'],
         ['key' => 'VERSION', 'label' => 'Version', 'default' => 'LATEST'],
         ['key' => 'MEMORY', 'label' => 'Memory', 'default' => '2G'],
-        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with ServerOS'],
+        ['key' => 'MOTD', 'label' => 'Message of the day', 'default' => 'Hosted with Bastion'],
         ['key' => 'MAX_PLAYERS', 'label' => 'Max players', 'default' => '20'],
     ],
     'files' => [

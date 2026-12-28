@@ -1675,7 +1675,7 @@ final class MachineMoves
     {
         $spec = Deploys::lastDeploy($move->from, $app->name)?->command['job'] ?? null;
         if (! is_array($spec)) {
-            $app->forceFill(['state' => 'failed', 'error' => self::say('ServerOS no longer has a deploy of it on :from.', ['from' => $move->from->name])])->save();
+            $app->forceFill(['state' => 'failed', 'error' => self::say('Bastion no longer has a deploy of it on :from.', ['from' => $move->from->name])])->save();
 
             return;
         }
@@ -1773,7 +1773,7 @@ final class MachineMoves
     /** What the move says while the destination keeps turning down taking its key off. */
     private static function keyLeft(MachineMove $move): string
     {
-        return self::say(':to hasn’t taken this move’s key off its backup receiver yet. ServerOS keeps trying, less often each time. Check :to’s daemon is running and up to date.', ['to' => $move->to->name]);
+        return self::say(':to hasn’t taken this move’s key off its backup receiver yet. Bastion keeps trying, less often each time. Check :to’s daemon is running and up to date.', ['to' => $move->to->name]);
     }
 
     /** @return list<string> keys the destination's receiver keeps for its backups and other moves */

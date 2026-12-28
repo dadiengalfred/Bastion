@@ -39,10 +39,10 @@
     <div class="meta">
         <span>{{ $from->utc()->format('j M Y') }} to {{ $to->utc()->format('j M Y') }}</span>
         <span>Made {{ now()->utc()->format('j M Y, H:i') }} UTC{{ $by ? ' by '.$by->name : '' }}</span>
-        <span>From ServerOS</span>
+        <span>From Bastion</span>
     </div>
     <p class="note">
-        This pack is evidence for an auditor, taken from the workspace’s record in ServerOS. It shows what happened and who did it;
+        This pack is evidence for an auditor, taken from the workspace’s record in Bastion. It shows what happened and who did it;
         it doesn’t say on its own that a control is met. <code>manifest.json</code> holds a SHA-256 hash of every file, so a file changed after it was made can be spotted.
     </p>
 
@@ -79,7 +79,7 @@
             @endforeach
             </tbody>
         </table>
-        <p class="faint" style="font-size: 12.5px; margin-top: 8px;">Days are from when ServerOS first found a vulnerability on the machine to the check after its fix went on. {{ number_format($p['updates']) }} update runs finished in the period.</p>
+        <p class="faint" style="font-size: 12.5px; margin-top: 8px;">Days are from when Bastion first found a vulnerability on the machine to the check after its fix went on. {{ number_format($p['updates']) }} update runs finished in the period.</p>
     @endif
 
     <h2>Access</h2>

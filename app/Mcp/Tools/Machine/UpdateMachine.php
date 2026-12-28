@@ -29,7 +29,7 @@ final class UpdateMachine extends Tool
 
     public function description(): string
     {
-        return 'Renames a machine, changes its environment (production, staging or development) and/or the machine policy it follows, like its settings page. What you leave out stays as it is. A name or environment only changes how ServerOS shows the machine (its hostname stays). A policy (an id or name from list_machine_policies, or "inherit" to follow the first policy whose rules match it, else the workspace’s default) is sent to the machine’s daemon: what it discovers, whether it sends logs and how IPs are masked, and how it updates. tags sets exactly its tags; add_tags and remove_tags change them a few at a time (policies with tag rules follow at once). Returns the machine and what changed; each change is noted in the activity log.';
+        return 'Renames a machine, changes its environment (production, staging or development) and/or the machine policy it follows, like its settings page. What you leave out stays as it is. A name or environment only changes how Bastion shows the machine (its hostname stays). A policy (an id or name from list_machine_policies, or "inherit" to follow the first policy whose rules match it, else the workspace’s default) is sent to the machine’s daemon: what it discovers, whether it sends logs and how IPs are masked, and how it updates. tags sets exactly its tags; add_tags and remove_tags change them a few at a time (policies with tag rules follow at once). Returns the machine and what changed; each change is noted in the activity log.';
     }
 
     public function inputSchema(): array

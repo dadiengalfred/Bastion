@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// ServerOS's own servers icon, drawn in the sidebar's icon style (Solar
+// Bastion's own servers icon, drawn in the sidebar's icon style (Solar
 // duotone: a half-tone body, solid details): two units, each with a vent
 // and a status light. Sized by its class, coloured by currentColor.
 </script>

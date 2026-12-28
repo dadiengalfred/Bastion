@@ -132,7 +132,7 @@ async function point(): Promise<void> {
             <span v-else-if="elsewhere">
                 {{
                     $t(
-                        'ServerOS points :domain at :app on :machine at Cloudflare now.',
+                        'Bastion points :domain at :app on :machine at Cloudflare now.',
                         {
                             domain,
                             app: elsewhere.app,
@@ -144,7 +144,7 @@ async function point(): Promise<void> {
             <span v-else>
                 {{
                     $t(
-                        ':domain is in your Cloudflare account :account. ServerOS points it here as it deploys, or now.',
+                        ':domain is in your Cloudflare account :account. Bastion points it here as it deploys, or now.',
                         { domain, account: cloudflare.account },
                     )
                 }}
@@ -157,7 +157,7 @@ async function point(): Promise<void> {
             <p v-if="!cloudflare.canPoint" class="text-fg-muted">
                 {{
                     $t(
-                        'ServerOS doesn’t know a public address for this machine, so it can’t point the domain here.',
+                        'Bastion doesn’t know a public address for this machine, so it can’t point the domain here.',
                     )
                 }}
             </p>

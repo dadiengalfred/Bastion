@@ -32,7 +32,7 @@ final class RunWorkflow extends Tool
     {
         return 'Runs a workflow now, by hand, like the Run button in its editor: whether or not it’s on, so it can be tried before it is. Its steps really happen (restarts, deploys, backups, commands, alerts, HTTP calls), so say what it will do and check with the person first. '
             .'An event trigger pretends the event happened to what its filters name (or the first machine and service), with data.test true; a webhook trigger gets ref “refs/heads/main”. It must have no problems (get_workflow), the plan must include workflows, and a workflow runs at most '.Workflow::RUNS_PER_HOUR.' times an hour. A workflow with a command step needs a connection allowed to run commands, and without one its redeploy and promote steps fail for an app that can control Docker on its machine (its repository’s own Compose file, or the Docker socket). '
-            .'Agents only run workflows a person allowed for them (agentAccess in get_workflow): off refuses; ask queues the run for a person to approve in ServerOS (state approval, waitingForApproval true; nothing runs until they do, and the request expires after '.AgentRuns::APPROVAL_HOURS.' hours); auto runs it now. Give reason: the person approving reads it. '
+            .'Agents only run workflows a person allowed for them (agentAccess in get_workflow): off refuses; ask queues the run for a person to approve in Bastion (state approval, waitingForApproval true; nothing runs until they do, and the request expires after '.AgentRuns::APPROVAL_HOURS.' hours); auto runs it now. Give reason: the person approving reads it. '
             .'Returns the run (id, state, each step’s state and message, the log). Steps that wait for a machine, a wait or a monitor check keep the run going after this answers: pass wait (seconds, up to 25) to wait for it to finish first, and follow it with get_workflow_run (and the jobs it lists with get_job).';
     }
 
@@ -92,7 +92,7 @@ final class RunWorkflow extends Tool
                 'run' => WorkflowView::run($run, $context),
                 'waitingForApproval' => true,
                 'expiresAt' => AgentRuns::expiresAt($run)?->toIso8601String(),
-                'note' => "Run #{$run->id} is waiting for a person to approve it in ServerOS: nothing has run yet. Tell the person; it expires if nobody approves it within ".AgentRuns::APPROVAL_HOURS.' hours. Follow it with get_workflow_run.',
+                'note' => "Run #{$run->id} is waiting for a person to approve it in Bastion: nothing has run yet. Tell the person; it expires if nobody approves it within ".AgentRuns::APPROVAL_HOURS.' hours. Follow it with get_workflow_run.',
             ];
         }
 

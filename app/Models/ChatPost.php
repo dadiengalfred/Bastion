@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * An alert ServerOS posted to the workspace's Telegram chat or a Discord
+ * An alert Bastion posted to the workspace's Telegram chat or a Discord
  * channel. Its buttons point at this row, and the alert that says it's
  * fixed edits the message in place.
  *

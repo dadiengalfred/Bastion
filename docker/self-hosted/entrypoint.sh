@@ -102,7 +102,7 @@ case "$role" in
         daemon_certificates
         php artisan storage:link --no-interaction >/dev/null 2>&1 || true
         optimize
-        log "ServerOS $(cat VERSION 2>/dev/null || echo dev) is starting on https://${SERVEROS_DOMAIN:-localhost}"
+        log "Bastion $(cat VERSION 2>/dev/null || echo dev) is starting on https://${SERVEROS_DOMAIN:-localhost}"
         if [ -n "${ACME_EMAIL:-}" ]; then export ACME_EMAIL_OPTION="email ${ACME_EMAIL}"; fi
         if [ "${SERVEROS_TUNNEL:-}" = cloudflare ]; then
             export SERVEROS_HTTP=serve

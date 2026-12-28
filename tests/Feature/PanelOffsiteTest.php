@@ -120,11 +120,11 @@ test('a new recovery key is used only once it’s pasted back, and is never kept
 
     $lines = Activity::query()->whereIn('action', ['panel.backup_key_made', 'panel.backup_key'])->orderBy('id')->get()->map(fn ($a) => ActivityLine::sentence($a))->all();
     expect($lines)->toBe([
-        "{$workspace->owner->name} made a recovery key for the backups of ServerOS (not used until it’s confirmed)",
-        "{$workspace->owner->name} confirmed a recovery key for the backups of ServerOS",
-        "{$workspace->owner->name} made a recovery key for the backups of ServerOS (not used until it’s confirmed)",
-        "{$workspace->owner->name} made a recovery key for the backups of ServerOS (not used until it’s confirmed)",
-        "{$workspace->owner->name} switched to a new recovery key for the backups of ServerOS",
+        "{$workspace->owner->name} made a recovery key for the backups of Bastion (not used until it’s confirmed)",
+        "{$workspace->owner->name} confirmed a recovery key for the backups of Bastion",
+        "{$workspace->owner->name} made a recovery key for the backups of Bastion (not used until it’s confirmed)",
+        "{$workspace->owner->name} made a recovery key for the backups of Bastion (not used until it’s confirmed)",
+        "{$workspace->owner->name} switched to a new recovery key for the backups of Bastion",
     ]);
 
     // The sessions check does find a key that ends up in one.

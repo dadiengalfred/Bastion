@@ -322,7 +322,7 @@ final class DeployRequest
             ? 'Choose None as the reverse proxy and point your tunnel or proxy at the app’s port, or free ports 80 and 443.'
             : 'Free ports 80 and 443, or update this machine’s daemon and choose None. It updates itself, or run “sudo serverosd update” on the server.';
 
-        throw ValidationException::withMessages(['proxy' => $who.'. ServerOS will not stop it. '.$next]);
+        throw ValidationException::withMessages(['proxy' => $who.'. Bastion will not stop it. '.$next]);
     }
 
     /**
@@ -459,12 +459,12 @@ final class DeployRequest
         // A newer daemon installs Docker itself, from the dashboard.
         if (DaemonJobQueue::canDeployBuild($machine)) {
             throw ValidationException::withMessages(['docker' => $rescanning
-                ? 'Docker isn’t showing on '.$machine->name.' yet, so ServerOS is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, install it here first.'
+                ? 'Docker isn’t showing on '.$machine->name.' yet, so Bastion is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, install it here first.'
                 : 'Docker isn’t installed on '.$machine->name.'. Install it here first (it takes a few minutes), then deploy again.']);
         }
 
         throw ValidationException::withMessages(['form' => $rescanning
-            ? 'Docker isn’t showing on '.$machine->name.' yet, so ServerOS is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, run `curl -fsSL https://get.docker.com | sh` on it as root first.'
+            ? 'Docker isn’t showing on '.$machine->name.' yet, so Bastion is checking the machine again now. If you’ve just installed it, deploy again in a few seconds. If not, run `curl -fsSL https://get.docker.com | sh` on it as root first.'
             : 'Docker isn’t installed on '.$machine->name.'. Run `curl -fsSL https://get.docker.com | sh` on it as root, then deploy again.']);
     }
 

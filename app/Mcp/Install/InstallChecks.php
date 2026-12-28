@@ -80,14 +80,14 @@ class InstallChecks
         if ($f['os'] !== 'Linux' && ! ($local && $mac)) {
             $lines[] = ['fail', $mac
                 ? 'This is a Mac. A real install needs a Linux server; on a Mac, install it locally to try it out.'
-                : "ServerOS runs on Linux, and this is {$f['os']}."];
+                : "Bastion runs on Linux, and this is {$f['os']}."];
         } else {
             $lines[] = ['ok', trim(($f['distro'] ?? $f['os']).' on '.($f['arch'] ?? 'an unknown CPU')).'.'];
         }
 
         $arch = $f['arch'] ?? '';
         if ($arch !== '' && ! in_array($arch, ['x86_64', 'amd64', 'aarch64', 'arm64'], true)) {
-            $lines[] = ['fail', "The ServerOS image runs on x86_64 and ARM64 (aarch64), not {$arch}."];
+            $lines[] = ['fail', "The Bastion image runs on x86_64 and ARM64 (aarch64), not {$arch}."];
         }
 
         $cpus = (int) ($f['cpus'] ?? 0);
@@ -96,12 +96,12 @@ class InstallChecks
         $lines[] = match (true) {
             $memory >= 3500 && $cpus >= 2 => ['ok', "{$cpus} CPUs and ".self::gb($memory).' of memory.'],
             $memory >= 1800 => ['warn', "{$cpus} ".($cpus === 1 ? 'CPU' : 'CPUs').' and '.self::gb($memory).' of memory. It runs, but 2 CPUs and 4 GB is the comfortable start, and the first build is slow below that.'],
-            default => ['fail', 'Only '.self::gb($memory).' of memory. ServerOS needs at least 2 GB, and 4 GB to be comfortable.'],
+            default => ['fail', 'Only '.self::gb($memory).' of memory. Bastion needs at least 2 GB, and 4 GB to be comfortable.'],
         };
         $lines[] = match (true) {
             $disk >= 20000 => ['ok', self::gb($disk).' of free disk.'],
             $disk >= 8000 => ['warn', self::gb($disk).' of free disk. Enough to start; backups and logs grow, so 20 GB is better.'],
-            default => ['fail', 'Only '.self::gb($disk).' of free disk. ServerOS needs about 8 GB to install, 20 GB to be comfortable.'],
+            default => ['fail', 'Only '.self::gb($disk).' of free disk. Bastion needs about 8 GB to install, 20 GB to be comfortable.'],
         };
 
         $docker = $f['docker'] ?? 'none';
@@ -129,7 +129,7 @@ class InstallChecks
         }
 
         if ($installed) {
-            $lines[] = ['ok', 'ServerOS is already installed here'.(($f['installed_domain'] ?? '') !== '' ? " for {$f['installed_domain']}" : '').(($f['installed_image'] ?? '') !== '' ? " ({$f['installed_image']})" : '').'. Running the install again brings it up to date and keeps its settings and data.'];
+            $lines[] = ['ok', 'Bastion is already installed here'.(($f['installed_domain'] ?? '') !== '' ? " for {$f['installed_domain']}" : '').(($f['installed_image'] ?? '') !== '' ? " ({$f['installed_image']})" : '').'. Running the install again brings it up to date and keeps its settings and data.'];
         }
 
         foreach (self::PORTS as $port) {
@@ -138,8 +138,8 @@ class InstallChecks
                 $owner = Str::after($state, 'busy:');
                 $what = $owner !== '' && $owner !== $state ? " ({$owner})" : '';
                 $lines[] = ['fail', match ($port) {
-                    8443 => "Port 8443 is in use{$what}. ServerOS’s gateway, where machines connect, needs it.",
-                    default => "Port {$port} is in use{$what}. ServerOS’s web server needs ports 80 and 443 for itself: stop the other web server, or use a server without one.",
+                    8443 => "Port 8443 is in use{$what}. Bastion’s gateway, where machines connect, needs it.",
+                    default => "Port {$port} is in use{$what}. Bastion’s web server needs ports 80 and 443 for itself: stop the other web server, or use a server without one.",
                 }];
             }
         }
@@ -244,7 +244,7 @@ class InstallChecks
             $lines[] = match ($state) {
                 'open' => ['ok', "Port {$port} ({$what}) answers."],
                 'closed' => $installed
-                    ? ['fail', "Port {$port} ({$what}) gets through the firewall, but nothing answers on it. Is ServerOS running? (serveros-panel status)"]
+                    ? ['fail', "Port {$port} ({$what}) gets through the firewall, but nothing answers on it. Is Bastion running? (serveros-panel status)"]
                     : ['ok', "Port {$port} ({$what}) gets through the firewall."],
                 'blocked' => ['fail', "Port {$port} ({$what}) gets no answer from the internet. Open it in the server’s firewall (sudo ufw allow {$port}/tcp) and in your provider’s firewall, if it has one."],
             };

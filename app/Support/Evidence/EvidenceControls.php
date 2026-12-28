@@ -14,7 +14,7 @@ final class EvidenceControls
     {
         $access = 'Every member with their role, two-factor and single sign-on, every API and MCP key with its scopes, and SSH access on each machine.';
         $reviews = 'Access reviews, each person and key marked keep or remove by a named reviewer, and every role change with the role before it.';
-        $patches = 'Each known vulnerability on each machine: when ServerOS found it, when it was fixed and how many days that took, against the targets below. What is still open, and what is past its target.';
+        $patches = 'Each known vulnerability on each machine: when Bastion found it, when it was fixed and how many days that took, against the targets below. What is still open, and what is past its target.';
         $changes = 'Every deploy with who started it and how it ended, and every change to machines, services and settings with who made it, when and from where.';
         $backups = 'Every backup run and how it ended, and every restore.';
         $signIns = 'Each sign-in to the workspace: who, how (password, passkey or single sign-on), whether two-factor was used, and from where.';

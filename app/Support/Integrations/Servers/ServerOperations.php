@@ -196,7 +196,7 @@ final class ServerOperations
             ->where('updated_at', '<', now()->subMinutes(self::LOST_MINUTES))
             ->update([
                 'state' => 'failed',
-                'error' => self::t('ServerOS lost track of this change. Check the server in the provider’s console.'),
+                'error' => self::t('Bastion lost track of this change. Check the server in the provider’s console.'),
                 'finished_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -249,7 +249,7 @@ final class ServerOperations
     public function giveUp(IntegrationOperation $operation): void
     {
         $manager = CloudServers::manager($operation->integration);
-        $message = self::t('Something went wrong on ServerOS’s side. Check the server in the provider’s console.');
+        $message = self::t('Something went wrong on Bastion’s side. Check the server in the provider’s console.');
         $manager === null ? $this->fail($operation, $message) : $this->failWith($operation, $operation->integration, $manager, $message);
     }
 
@@ -321,7 +321,7 @@ final class ServerOperations
             $this->runInstall($op, $integration, $manager, $id);
         }
         if ($op->step_started_at?->lt(now()->subMinutes(self::INSTALL_MINUTES))) {
-            throw new IntegrationFailed(self::t('The server is up, but ServerOS didn’t hear from it within :minutes minutes. Open its console at the provider and look at /var/log/cloud-init-output.log.', ['minutes' => self::INSTALL_MINUTES]));
+            throw new IntegrationFailed(self::t('The server is up, but Bastion didn’t hear from it within :minutes minutes. Open its console at the provider and look at /var/log/cloud-init-output.log.', ['minutes' => self::INSTALL_MINUTES]));
         }
 
         return self::INSTALL_WAIT;
@@ -407,7 +407,7 @@ final class ServerOperations
                 case 'change':
                     if (is_array($op->input['size'] ?? null)) {
                         if (! $manager instanceof SizesFreely) {
-                            throw new IntegrationFailed(self::t('Something went wrong on ServerOS’s side. Check the server in the provider’s console.'));
+                            throw new IntegrationFailed(self::t('Something went wrong on Bastion’s side. Check the server in the provider’s console.'));
                         }
                         $change = $manager->resizeTo($integration, $id, ServerSize::fromArray($op->input['size']), (bool) ($op->input['restart'] ?? true));
                         $op->result = [...($op->result ?? []), 'waits_for_restart' => ! $change->applied];
@@ -492,7 +492,7 @@ final class ServerOperations
                     return null;
 
                 default:
-                    throw new IntegrationFailed(self::t('Something went wrong on ServerOS’s side. Check the server in the provider’s console.'));
+                    throw new IntegrationFailed(self::t('Something went wrong on Bastion’s side. Check the server in the provider’s console.'));
             }
         }
 
@@ -517,9 +517,9 @@ final class ServerOperations
         if (in_array($op->kind, [self::RESIZE, self::POWER_CYCLE], true) && ($op->result['stopped'] ?? false) && in_array($op->step, ['stopping', 'change', 'changing'], true)) {
             try {
                 $manager->powerOn($integration, (string) $op->server_id);
-                $message .= ' '.self::t('ServerOS turned it back on.');
+                $message .= ' '.self::t('Bastion turned it back on.');
             } catch (IntegrationFailed) {
-                $message .= ' '.self::t('ServerOS couldn’t start it again, so start it from the provider’s console.');
+                $message .= ' '.self::t('Bastion couldn’t start it again, so start it from the provider’s console.');
             }
         }
         if ($op->kind === self::CREATE) {
@@ -564,7 +564,7 @@ final class ServerOperations
         $labels = [
             'create' => self::t('Make the server'),
             'boot' => self::t('Start it'),
-            'install' => self::t('Install ServerOS and join'),
+            'install' => self::t('Install Bastion and join'),
             'stop' => self::t('Shut it down'),
             'change' => is_array($op->input['size'] ?? null) ? self::t('Change the size') : self::t('Change the type'),
             'start' => self::t('Start it again'),
@@ -620,7 +620,7 @@ final class ServerOperations
 
         return match ($op->result['runner'] ?? null) {
             'waiting' => self::t('Waiting for its guest agent to answer, to run the install.'),
-            'running', 'ran' => self::t('Installing ServerOS through the guest agent.'),
+            'running', 'ran' => self::t('Installing Bastion through the guest agent.'),
             'manual' => ($op->result['why'] ?? null) === 'silent'
                 ? self::t('Its guest agent didn’t answer, so run this on it as root. It joins when it’s done.')
                 : self::t('It has no guest agent, so run this on it as root. It joins when it’s done.'),

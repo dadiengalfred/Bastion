@@ -2,7 +2,7 @@
 
 namespace App\Support\Integrations\Storage;
 
-/** S3 credentials ServerOS made for one bucket, and how to delete them again. */
+/** S3 credentials Bastion made for one bucket, and how to delete them again. */
 final readonly class BucketKey
 {
     public function __construct(

@@ -244,7 +244,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
                 }}</span>
                 <span v-else-if="!value('workflow')" :class="hint">{{
                     $t(
-                        'It needs a Webhook trigger with the POST method. ServerOS sends what happened as JSON.',
+                        'It needs a Webhook trigger with the POST method. Bastion sends what happened as JSON.',
                     )
                 }}</span>
             </div>

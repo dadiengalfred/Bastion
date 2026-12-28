@@ -50,7 +50,7 @@ final class DiscordInteractions
             return ['type' => self::PONG];
         }
         if (! in_array($type, [self::COMMAND, self::COMPONENT], true)) {
-            return self::reply('ServerOS doesn’t know that one.');
+            return self::reply('Bastion doesn’t know that one.');
         }
         $id = (string) ($interaction['id'] ?? '');
         if ($id === '' || ! Cache::add('discord-interaction:'.$id, true, now()->addMinutes(15))) {
@@ -61,7 +61,7 @@ final class DiscordInteractions
         $integration = $guild === null ? null : Integration::query()->where('provider', 'discord')
             ->where('fingerprint', Integration::fingerprintOf('discord', ['guild_id' => $guild]))->with('workspace')->first();
         if ($integration === null) {
-            return self::reply('This server isn’t connected to ServerOS. Connect it from Integrations in ServerOS.');
+            return self::reply('This server isn’t connected to Bastion. Connect it from Integrations in Bastion.');
         }
         $workspace = $integration->workspace;
         $person = (array) ($interaction['member']['user'] ?? $interaction['user'] ?? []);
@@ -90,7 +90,7 @@ final class DiscordInteractions
             'machine' => self::reply($sees ? $this->commands->machine($workspace, $text('name')) : self::stranger()),
             'checknow' => $sees ? $this->checkNow($workspace, $user, $text('monitor'), $token) : self::reply(self::stranger()),
             'mute' => self::reply($sees ? $this->mute($workspace, $user, $text('monitor'), (int) ($options['minutes'] ?? 60)) : self::stranger()),
-            default => self::reply('ServerOS doesn’t know that command.'),
+            default => self::reply('Bastion doesn’t know that command.'),
         };
     }
 
@@ -101,11 +101,11 @@ final class DiscordInteractions
     private function button(Workspace $workspace, array $data, ?User $user, string $token): array
     {
         if (preg_match('/^serveros:(check|restart|mute):(\d{1,18})$/', (string) ($data['custom_id'] ?? ''), $m) !== 1) {
-            return self::reply('That button doesn’t work any more. Open ServerOS instead.');
+            return self::reply('That button doesn’t work any more. Open Bastion instead.');
         }
         $post = ChatPost::query()->whereKey((int) $m[2])->where('workspace_id', $workspace->id)->where('chat', self::CHAT)->first();
         if ($post === null) {
-            return self::reply('That button doesn’t work any more. Open ServerOS instead.');
+            return self::reply('That button doesn’t work any more. Open Bastion instead.');
         }
         if ($user === null || ! ChatCommands::allowed($workspace, $user)) {
             return self::reply(ChatCommands::refusal($workspace, $user));
@@ -143,7 +143,7 @@ final class DiscordInteractions
         $user = $personId === '' || $code === '' ? null : ChatLinks::redeem(self::CHAT, $workspace, $code, $personId, $name);
 
         return $user === null
-            ? 'That code didn’t work. Make a new one in your ServerOS profile, under Chat accounts. Codes work once, for '.ChatLinks::MINUTES.' minutes.'
+            ? 'That code didn’t work. Make a new one in your Bastion profile, under Chat accounts. Codes work once, for '.ChatLinks::MINUTES.' minutes.'
             : "Linked to {$user->name} in {$workspace->name}. The buttons on alerts now work for you, as far as your role allows.";
     }
 
@@ -161,7 +161,7 @@ final class DiscordInteractions
 
     private static function stranger(): string
     {
-        return 'Link your account first with /link and the code from your ServerOS profile, or ask in the alerts channel.';
+        return 'Link your account first with /link and the code from your Bastion profile, or ask in the alerts channel.';
     }
 
     /** @return array<string, mixed> */

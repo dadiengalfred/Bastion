@@ -73,7 +73,7 @@ final class ApiRunner
         } catch (Throwable $e) {
             report($e);
 
-            return self::error(500, 'server_error', 'Something went wrong. It’s been logged; try again, or do it in the ServerOS dashboard.');
+            return self::error(500, 'server_error', 'Something went wrong. It’s been logged; try again, or do it in the Bastion dashboard.');
         }
     }
 

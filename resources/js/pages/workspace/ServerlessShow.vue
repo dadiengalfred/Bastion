@@ -505,7 +505,7 @@ onBeforeUnmount(() => {
             <span class="min-w-0 break-words">{{
                 app.removing
                     ? $t(
-                          'Removing it stopped: :error Remove it again to try once more, or untick the box to only take it out of ServerOS.',
+                          'Removing it stopped: :error Remove it again to try once more, or untick the box to only take it out of Bastion.',
                           { error: app.error },
                       )
                     : app.error
@@ -775,7 +775,7 @@ onBeforeUnmount(() => {
             <div class="flex flex-col gap-3">
                 <DashTray
                     icon="package-fill"
-                    :title="$t('What ServerOS made')"
+                    :title="$t('What Bastion made')"
                     panel-class="px-0 py-0"
                 >
                     <template v-if="account" #meta>
@@ -834,7 +834,7 @@ onBeforeUnmount(() => {
                     <p class="text-[12.5px]/[18px] text-fg-tertiary">
                         {{
                             $t(
-                                'Takes it out of ServerOS, with its deploys and domains. You choose whether what it made at :provider goes too.',
+                                'Takes it out of Bastion, with its deploys and domains. You choose whether what it made at :provider goes too.',
                                 { provider: providerName(app.provider) },
                             )
                         }}
@@ -923,7 +923,7 @@ onBeforeUnmount(() => {
                 <DialogDescription class="text-[13px]/5 text-fg-tertiary">
                     {{
                         $t(
-                            'Its deploys and domains go from ServerOS. The repository isn’t touched.',
+                            'Its deploys and domains go from Bastion. The repository isn’t touched.',
                         )
                     }}
                 </DialogDescription>

@@ -60,7 +60,7 @@ final class GetFleetStatusPage extends Tool
             'settingsUrl' => $context->url('/settings/status-page'),
             'note' => match (true) {
                 ! $workspace->hasFleetStatusPage() => Edition::selfHosted()
-                    ? 'One status page for every machine needs a ServerOS license (Settings › License). Each machine can still have its own (list_status_pages).'
+                    ? 'One status page for every machine needs the paid edition (Settings › License). Each machine can still have its own (list_status_pages).'
                     : 'One status page for every machine comes with Scale. On Pro, each machine can have its own (list_status_pages).',
                 ! $page->exists => 'There’s no fleet page yet: these are the settings it would start with. update_fleet_status_page creates it.',
                 ! $page->enabled => 'The fleet page is switched off: visitors get “not found”.',

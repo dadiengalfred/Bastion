@@ -12,12 +12,12 @@ type TurnstileApi = {
 declare global {
     interface Window {
         turnstile?: TurnstileApi;
-        onServerOSTurnstile?: () => void;
+        onBastionTurnstile?: () => void;
     }
 }
 
 const SCRIPT =
-    'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onServerOSTurnstile';
+    'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onBastionTurnstile';
 
 const box = useTemplateRef<HTMLDivElement>('box');
 let widget: string | null = null;
@@ -37,7 +37,7 @@ onMounted(() => {
         render();
         return;
     }
-    window.onServerOSTurnstile = render;
+    window.onBastionTurnstile = render;
     if (!document.querySelector(`script[src="${SCRIPT}"]`)) {
         const script = document.createElement('script');
         script.src = SCRIPT;

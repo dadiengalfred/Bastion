@@ -366,7 +366,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
                         <p class="text-[13px]/[19px] text-fg-secondary">
                             {{
                                 $t(
-                                    'Anything with an API can work with ServerOS through our API and MCP server.',
+                                    'Anything with an API can work with Bastion through our API and MCP server.',
                                 )
                             }}
                         </p>

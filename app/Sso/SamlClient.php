@@ -138,7 +138,7 @@ final class SamlClient
 
     private function makeKeys(WorkspaceSsoConnection $connection): void
     {
-        $label = 'ServerOS SSO '.$connection->workspace->slug;
+        $label = 'Bastion SSO '.$connection->workspace->slug;
         if (blank($connection->sp_encryption_certificate) || blank($connection->sp_encryption_private_key)) {
             $pair = self::generateKeyPair($label.' encryption', self::ENCRYPTION_KEY_BITS);
             $connection->forceFill(['sp_encryption_certificate' => $pair['certificate'], 'sp_encryption_private_key' => $pair['key']]);
@@ -155,7 +155,7 @@ final class SamlClient
     public function startRotation(WorkspaceSsoConnection $connection): void
     {
         $this->ensureKeys($connection);
-        $pair = self::generateKeyPair('ServerOS SSO '.$connection->workspace->slug.' encryption', self::ENCRYPTION_KEY_BITS);
+        $pair = self::generateKeyPair('Bastion SSO '.$connection->workspace->slug.' encryption', self::ENCRYPTION_KEY_BITS);
         $connection->forceFill(['sp_encryption_next_certificate' => $pair['certificate'], 'sp_encryption_next_private_key' => $pair['key']])->save();
     }
 
@@ -227,7 +227,7 @@ final class SamlClient
         foreach (array_filter([$response->document, $response->wasEncrypted() ? $response->decryptedDocument : null]) as $document) {
             if (($weak = self::weakSignatureAlgorithm($document)) !== null) {
                 throw new SsoException(
-                    'Your identity provider signs the sign-in with an algorithm ServerOS doesn’t accept. Set it to sign with RSA-SHA256 and a SHA-256 digest.',
+                    'Your identity provider signs the sign-in with an algorithm Bastion doesn’t accept. Set it to sign with RSA-SHA256 and a SHA-256 digest.',
                     'Signature or digest algorithm '.$weak.' isn’t accepted.',
                 );
             }
@@ -237,7 +237,7 @@ final class SamlClient
         if (! $valid) {
             if ($response->getErrorException()?->getCode() === ValidationError::NO_ENCRYPTED_ASSERTION) {
                 throw new SsoException(
-                    'Your identity provider sent the sign-in unencrypted, and this connection requires encrypted assertions. Turn on assertion encryption there with ServerOS’s encryption certificate, or ask your admin.',
+                    'Your identity provider sent the sign-in unencrypted, and this connection requires encrypted assertions. Turn on assertion encryption there with Bastion’s encryption certificate, or ask your admin.',
                     'The assertion isn’t encrypted and Require encrypted assertions is on.',
                 );
             }

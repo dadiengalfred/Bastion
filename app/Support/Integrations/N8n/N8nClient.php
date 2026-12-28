@@ -40,7 +40,7 @@ final class N8nClient extends ProviderClient
 
     protected function headers(): array
     {
-        return ['X-N8N-API-KEY' => $this->key, 'User-Agent' => 'ServerOS'];
+        return ['X-N8N-API-KEY' => $this->key, 'User-Agent' => 'Bastion'];
     }
 
     protected function providerMessage(Response $response): ?string
@@ -56,7 +56,7 @@ final class N8nClient extends ProviderClient
             return new IntegrationFailed($this->t('n8n turned the API key down. Check it’s copied in full and hasn’t expired.'), IntegrationFailed::CREDENTIALS, 401);
         }
         if ($response->status() === 403) {
-            return new IntegrationFailed($this->t('This n8n API key isn’t allowed to do that. Give it the workflow scopes ServerOS needs, or make one without scopes.'), IntegrationFailed::PERMISSION, 403);
+            return new IntegrationFailed($this->t('This n8n API key isn’t allowed to do that. Give it the workflow scopes Bastion needs, or make one without scopes.'), IntegrationFailed::PERMISSION, 403);
         }
 
         return null;

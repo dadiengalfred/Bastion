@@ -24,7 +24,7 @@ final class ListSetupProfiles extends Tool
 
     public function description(): string
     {
-        return 'Lists the setup profiles this panel has: things a new cloud server can install on its first start, after ServerOS. Each has its key, label, description and the fields it takes (name, description, required). Give one to create_cloud_server as setup. The list is empty when the panel has none.';
+        return 'Lists the setup profiles this panel has: things a new cloud server can install on its first start, after Bastion. Each has its key, label, description and the fields it takes (name, description, required). Give one to create_cloud_server as setup. The list is empty when the panel has none.';
     }
 
     public function permission(): WorkspacePermission

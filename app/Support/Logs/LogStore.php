@@ -126,7 +126,7 @@ final class LogStore
             if ($store->driver === 'pgsql') {
                 $version = (int) $db->selectOne('show server_version_num')?->server_version_num;
                 if ($version < self::MIN_POSTGRES * 10000) {
-                    return 'It’s Postgres '.intdiv($version, 10000).'. ServerOS needs '.self::MIN_POSTGRES.' or newer.';
+                    return 'It’s Postgres '.intdiv($version, 10000).'. Bastion needs '.self::MIN_POSTGRES.' or newer.';
                 }
                 $canCreate = (bool) $db->selectOne("select has_schema_privilege(current_user, 'public', 'CREATE') as ok")?->ok;
                 if (! $canCreate) {
@@ -200,14 +200,14 @@ final class LogStore
         $where = "{$store->host}:{$store->port}";
 
         return match (true) {
-            str_contains($raw, 'timeout expired') || str_contains($raw, 'timed out') => "Timed out reaching {$where}. Check the host and port, and that your firewall lets in ServerOS’s address.",
+            str_contains($raw, 'timeout expired') || str_contains($raw, 'timed out') => "Timed out reaching {$where}. Check the host and port, and that your firewall lets in Bastion’s address.",
             str_contains($raw, 'connection refused') => "{$where} refused the connection. Check Postgres is running and listening on that port.",
             str_contains($raw, 'could not translate host name') || str_contains($raw, 'name or service not known') || str_contains($raw, 'nodename nor servname') => "Couldn’t find a server called {$store->host}. Check the host name.",
             str_contains($raw, 'password authentication failed') => 'The user or password isn’t right.',
             str_contains($raw, 'role') && str_contains($raw, 'does not exist') => "There’s no user called {$store->username} on that server.",
             str_contains($raw, 'database') && str_contains($raw, 'does not exist') => "There’s no database called {$store->database} on that server.",
-            str_contains($raw, 'ssl') => 'The server doesn’t accept encrypted (SSL) connections. ServerOS only connects over SSL, so turn it on in Postgres.',
-            str_contains($raw, 'pg_hba.conf') => 'Postgres turned ServerOS away. Add ServerOS’s address to pg_hba.conf for this database and user.',
+            str_contains($raw, 'ssl') => 'The server doesn’t accept encrypted (SSL) connections. Bastion only connects over SSL, so turn it on in Postgres.',
+            str_contains($raw, 'pg_hba.conf') => 'Postgres turned Bastion away. Add Bastion’s address to pg_hba.conf for this database and user.',
             str_contains($raw, 'permission denied') => 'The user doesn’t have permission. It needs CREATE on the public schema.',
             // Not the server's own words for anything else: they can repeat what it was sent.
             default => "Couldn’t connect to {$where}. Check the host, port, user and password.",

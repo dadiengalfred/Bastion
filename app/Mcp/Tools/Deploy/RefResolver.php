@@ -83,7 +83,7 @@ final class RefResolver
         $commit = $this->github("repos/{$owner}/{$name}/commits/".rawurlencode($ref));
         $sha = is_array($commit) ? ($commit['sha'] ?? null) : null;
         if (! is_string($sha) || ! preg_match(DeployRequest::COMMIT_PATTERN, $sha)) {
-            throw new ToolError("Couldn’t find {$ref} in {$owner}/{$name}: give a branch, a tag or a commit that exists there (and check ServerOS can read the repository).");
+            throw new ToolError("Couldn’t find {$ref} in {$owner}/{$name}: give a branch, a tag or a commit that exists there (and check Bastion can read the repository).");
         }
 
         return ['commit' => strtolower($sha), 'ref' => $ref];
@@ -98,7 +98,7 @@ final class RefResolver
 
         try {
             $response = Http::timeout(8)
-                ->withHeaders(['Accept' => 'application/vnd.github+json', 'User-Agent' => 'ServerOS'])
+                ->withHeaders(['Accept' => 'application/vnd.github+json', 'User-Agent' => 'Bastion'])
                 ->when(is_string($token) && $token !== '', fn (PendingRequest $http) => $http->withToken((string) $token))
                 ->get("https://api.github.com/{$path}");
         } catch (ConnectionException) {
@@ -177,7 +177,7 @@ final class RefResolver
         $tooBig = false;
         try {
             return Http::timeout(10)
-                ->withHeaders(['User-Agent' => 'git/2.0 (ServerOS)', 'Accept' => 'application/x-git-upload-pack-advertisement'])
+                ->withHeaders(['User-Agent' => 'git/2.0 (Bastion)', 'Accept' => 'application/x-git-upload-pack-advertisement'])
                 ->withOptions([
                     'allow_redirects' => false,
                     'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],
@@ -208,7 +208,7 @@ final class RefResolver
             return 'https://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '').$location;
         }
 
-        throw new ToolError('That repository redirects somewhere ServerOS won’t follow. Use its final https:// address.');
+        throw new ToolError('That repository redirects somewhere Bastion won’t follow. Use its final https:// address.');
     }
 
     /** @return array{0: array<string, string>, 1: string|null} */

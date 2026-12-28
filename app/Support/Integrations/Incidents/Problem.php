@@ -68,7 +68,7 @@ final readonly class Problem
             title: "{$machine->name} stopped reporting",
             lines: [
                 'Nothing from it since '.$since->toDayDateTimeString().' UTC.',
-                'It may be down or unreachable, or the ServerOS daemon stopped.',
+                'It may be down or unreachable, or the Bastion daemon stopped.',
             ],
             url: $machine->workspace->url('/machines/'.$machine->id),
             since: $since,

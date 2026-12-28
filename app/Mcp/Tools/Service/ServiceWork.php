@@ -74,7 +74,7 @@ final class ServiceWork
     public static function requireManaged(array $service): void
     {
         if (! ($service['managed'] ?? false)) {
-            throw new ToolError('Adopt this service first so ServerOS can control it (adopt_service, once the person agrees).');
+            throw new ToolError('Adopt this service first so Bastion can control it (adopt_service, once the person agrees).');
         }
     }
 

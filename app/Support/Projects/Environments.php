@@ -262,7 +262,7 @@ class Environments
         }
         $template = $slug !== null ? $this->catalog->find($slug) : null;
         if ($template === null) {
-            throw new RuntimeException('it wasn’t added from a template ServerOS can copy.');
+            throw new RuntimeException('it wasn’t added from a template Bastion can copy.');
         }
         if (($reason = $this->queue->unavailable($machine, 'deploy')) !== null) {
             throw new RuntimeException($reason);

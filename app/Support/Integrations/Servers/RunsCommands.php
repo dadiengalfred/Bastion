@@ -8,7 +8,7 @@ use App\Support\Integrations\IntegrationFailed;
 /**
  * A provider that can run a command inside a server without SSH, like
  * Proxmox through the QEMU guest agent. Providers that can't take
- * cloud-init user data install ServerOS this way: create() is still given
+ * cloud-init user data install Bastion this way: create() is still given
  * the user data, and ServerOperations runs the install script once
  * runner() says READY. When it says NEVER, or doesn't get there in time,
  * the person is shown the one-line command to run instead.

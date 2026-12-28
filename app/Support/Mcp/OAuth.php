@@ -112,7 +112,7 @@ final class OAuth
             'authorization_servers' => [self::issuer()],
             'scopes_supported' => Scopes::ALL,
             'bearer_methods_supported' => ['header'],
-            'resource_name' => 'ServerOS',
+            'resource_name' => 'Bastion',
             'resource_documentation' => 'https://docs.'.config('app.domain').'/',
         ];
     }

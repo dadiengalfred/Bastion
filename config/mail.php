@@ -79,7 +79,7 @@ return [
 
     'support' => [
         'address' => env('MAIL_SUPPORT_ADDRESS'),
-        'name' => env('MAIL_SUPPORT_NAME', 'ServerOS Support'),
+        'name' => env('MAIL_SUPPORT_NAME', 'Bastion Support'),
     ],
 
     'markdown' => [

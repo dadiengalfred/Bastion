@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 /**
  * A small stand-in for the Backblaze B2 Native API v4 and its S3 endpoint,
  * so tests never call the real ones. It keeps application keys with their
- * capabilities, buckets, file versions and the keys ServerOS makes, checks
+ * capabilities, buckets, file versions and the keys Bastion makes, checks
  * each call's capability, records every call and can fail the next calls
  * to an operation.
  */
@@ -126,7 +126,7 @@ final class FakeB2
         return null;
     }
 
-    /** @return array{key: string, capabilities: list<string>, bucketIds: list<string>, keyName: string, namePrefix: string|null}|null the key ServerOS made last */
+    /** @return array{key: string, capabilities: list<string>, bucketIds: list<string>, keyName: string, namePrefix: string|null}|null the key Bastion made last */
     public function madeKey(): ?array
     {
         $made = array_filter($this->keys, fn (array $key) => str_starts_with($key['keyName'], 'serveros-'));

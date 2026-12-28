@@ -74,7 +74,7 @@ final class GitLabClient extends ProviderClient
 
     protected function headers(): array
     {
-        return $this->token === '' ? ['User-Agent' => 'ServerOS'] : ['PRIVATE-TOKEN' => $this->token, 'User-Agent' => 'ServerOS'];
+        return $this->token === '' ? ['User-Agent' => 'Bastion'] : ['PRIVATE-TOKEN' => $this->token, 'User-Agent' => 'Bastion'];
     }
 
     protected function providerMessage(Response $response): ?string
@@ -150,7 +150,7 @@ final class GitLabClient extends ProviderClient
         $host = trim(self::host($this->instance), '[]');
         $addresses = app(HostResolver::class)->resolve($host);
         if ($addresses === [] || array_filter($addresses, fn (string $ip) => IpUtils::checkIp($ip, self::LINK_LOCAL)) !== []) {
-            throw new IntegrationFailed($this->t('ServerOS can’t reach :host, or it points into a private network.', ['host' => $host]), IntegrationFailed::INVALID);
+            throw new IntegrationFailed($this->t('Bastion can’t reach :host, or it points into a private network.', ['host' => $host]), IntegrationFailed::INVALID);
         }
 
         $options = ['allow_redirects' => false];

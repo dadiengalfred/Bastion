@@ -506,11 +506,11 @@ test('review 203-4: read-only volumes, shared storage and coordinated rollouts w
     $rw = roadmapSetup(['volumes' => [['name' => 'uploads', 'path' => '/data']]]);
     $gatesOff();
     $this->actingAs($rw['workspace']->owner)->putJson($rw['url'], ['mode' => 'manual', 'replicas' => 3, 'shared_storage' => true])
-        ->assertUnprocessable()->assertJsonPath('errors.shared_storage.0', 'Copies on shared storage aren’t available yet: no ServerOS daemon release has them.');
+        ->assertUnprocessable()->assertJsonPath('errors.shared_storage.0', 'Copies on shared storage aren’t available yet: no Bastion daemon release has them.');
     $plain = roadmapSetup();
     $gatesOff();
     $this->actingAs($plain['workspace']->owner)->putJson($plain['url'], ['mode' => 'manual', 'replicas' => 2, 'coordinated_rollout' => true])
-        ->assertUnprocessable()->assertJsonPath('errors.coordinated_rollout.0', 'Staging a release on every machine first isn’t available yet: no ServerOS daemon release has it.');
+        ->assertUnprocessable()->assertJsonPath('errors.coordinated_rollout.0', 'Staging a release on every machine first isn’t available yet: no Bastion daemon release has it.');
     // A release has it, but not this machine's: then updating helps.
     config()->set('daemon.coordinated_rollout_since', '0.1.1-pre.99');
     $this->actingAs($plain['workspace']->owner)->putJson($plain['url'], ['mode' => 'manual', 'replicas' => 2, 'coordinated_rollout' => true])

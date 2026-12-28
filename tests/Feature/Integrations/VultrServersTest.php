@@ -119,7 +119,7 @@ test('a key Vultr turns down is never saved, and one limited to other addresses 
     expect(Integration::query()->count())->toBe(0);
 });
 
-test('making an instance sends base64 cloud-init that installs ServerOS, waits for it to boot, and links it when it joins', function () {
+test('making an instance sends base64 cloud-init that installs Bastion, waits for it to boot, and links it when it joins', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([AdvanceIntegrationOperation::class]);
     $vultr = FakeVultr::install();

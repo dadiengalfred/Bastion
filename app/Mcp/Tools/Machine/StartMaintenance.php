@@ -31,7 +31,7 @@ final class StartMaintenance extends Tool
     public function description(): string
     {
         return 'Puts a machine in maintenance for planned work: for the chosen minutes (30, 60, 120, 240, 480 or 1440), alerts about it and its monitors are held and event workflows about it don’t start, so reboots and restarts don’t page anyone; anything still wrong when the time is up is alerted then. Real outages in that time aren’t alerted either, so keep it to planned work the person knows about. reason says what’s happening (shown in the panel); public (default true) shows a maintenance notice on its status page instead of an outage. Starting again replaces the current window. Use end_maintenance to finish early. '
-            .'To plan it for later, give starts_at (ISO 8601, up to 60 days ahead): it shows as upcoming on the status page straight away and starts on time, and action can be "reboot" (ServerOS restarts the machine, then ends maintenance early once it’s back) or "updates" (installs every waiting update, restarts if they need it, ends early once back). Returns the window.';
+            .'To plan it for later, give starts_at (ISO 8601, up to 60 days ahead): it shows as upcoming on the status page straight away and starts on time, and action can be "reboot" (Bastion restarts the machine, then ends maintenance early once it’s back) or "updates" (installs every waiting update, restarts if they need it, ends early once back). Returns the window.';
     }
 
     public function inputSchema(): array
@@ -42,7 +42,7 @@ final class StartMaintenance extends Tool
             'reason' => Schema::string('What’s happening, like “Upgrading Postgres to 17”.', maxLength: 200),
             'public' => Schema::boolean('Show a maintenance notice on its status page (default true).'),
             'starts_at' => Schema::string('Plan it for later: when it starts, ISO 8601 (like 2026-10-10T04:00:00Z). Leave out to start now.', maxLength: 40),
-            'action' => Schema::string('Planned only: what ServerOS does when it starts. none (default), reboot, or updates (then a restart if needed).', MaintenanceWindow::ACTIONS),
+            'action' => Schema::string('Planned only: what Bastion does when it starts. none (default), reboot, or updates (then a restart if needed).', MaintenanceWindow::ACTIONS),
         ], ['machine']);
     }
 

@@ -106,11 +106,11 @@ const actionHint = computed(() => {
     switch (form.action) {
         case 'reboot':
             return trans(
-                'ServerOS restarts it when the window starts, and ends maintenance early once it’s back.',
+                'Bastion restarts it when the window starts, and ends maintenance early once it’s back.',
             );
         case 'updates':
             return trans(
-                'ServerOS installs every waiting update, restarts it if they need that, and ends maintenance early once it’s back.',
+                'Bastion installs every waiting update, restarts it if they need that, and ends maintenance early once it’s back.',
             );
         default:
             return trans(
@@ -277,14 +277,14 @@ function submit(): void {
                     <div v-if="when === 'later'" class="flex flex-col gap-1.5">
                         <span
                             class="text-[13px]/5 font-medium text-(--ds-text-muted)"
-                            >{{ $t('When it starts, ServerOS will') }}</span
+                            >{{ $t('When it starts, Bastion will') }}</span
                         >
                         <div class="max-w-full overflow-x-auto">
                             <div
                                 class="ds-segments"
                                 role="group"
                                 :aria-label="
-                                    $t('When it starts, ServerOS will')
+                                    $t('When it starts, Bastion will')
                                 "
                             >
                                 <button

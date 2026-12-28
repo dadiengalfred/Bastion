@@ -140,7 +140,7 @@ class RegistryClient
 
         return Http::timeout(15)
             ->connectTimeout(5)
-            ->withHeaders(['Accept' => implode(', ', self::ACCEPT), 'User-Agent' => 'ServerOS image check'])
+            ->withHeaders(['Accept' => implode(', ', self::ACCEPT), 'User-Agent' => 'Bastion image check'])
             ->withOptions([
                 'allow_redirects' => false,
                 'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]],

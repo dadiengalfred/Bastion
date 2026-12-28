@@ -59,7 +59,7 @@ function choicesFor(feature: AiFeatureRow): ModelGroup<ModelChoice>[] {
                     value: '',
                     label: trans('Automatic'),
                     hint: trans(
-                        'The first key connected, or ServerOS’s own model',
+                        'The first key connected, or Bastion’s own model',
                     ),
                 },
             ],

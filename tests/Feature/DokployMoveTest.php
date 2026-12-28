@@ -466,7 +466,7 @@ test('a move that stops before anything goes out says why on the import, until t
     $machine->forceFill(['last_seen_at' => now()->subMinutes(5)])->save();
     Queue::pushed(MoveImport::class)->sole()->handle(app(DokployMove::class));
 
-    $offline = 'old-box is offline, so it can’t take work right now. Check the machine is on and the ServerOS daemon is running.';
+    $offline = 'old-box is offline, so it can’t take work right now. Check the machine is on and the Bastion daemon is running.';
     expect(Project::query()->count())->toBe(0)
         ->and(Imports::present($import->fresh()))->toMatchArray(['status' => Import::READY, 'error' => $offline, 'errorField' => Import::MOVE_FAILED]);
     $this->get($workspace->url()."/imports/{$import->id}")->assertOk()
@@ -785,7 +785,7 @@ test('a Compose app that keeps files in its Compose folder waits, since every de
 
     $row = collect(Imports::preview($import)['rows'])->firstWhere('key', 'compose:cmp_edge');
     expect($row['state'])->toBe('input')
-        ->and($row['notes'][0])->toBe(['tone' => 'input', 'text' => "Its Compose file keeps files in {$paths}, in the folder ServerOS empties on every deploy. Give it a named volume in Dokploy, then read it again."]);
+        ->and($row['notes'][0])->toBe(['tone' => 'input', 'text' => "Its Compose file keeps files in {$paths}, in the folder Bastion empties on every deploy. Give it a named volume in Dokploy, then read it again."]);
 
     $this->actingAs($workspace->owner)->post($workspace->url()."/imports/{$import->id}/move")->assertSessionHasNoErrors();
     expect(collect(movedDeploys())->pluck('service')->all())->toBe(['shop-db', 'storefront', 'web'])
@@ -1077,7 +1077,7 @@ test('a database on an image that isn’t its engine’s official one waits, nam
 
     $row = collect(Imports::preview($import)['rows'])->firstWhere('key', "{$kind}:pg_shop");
     expect($row['state'])->toBe('input')
-        ->and($row['notes'][0])->toBe(['tone' => 'input', 'text' => "It runs {$image}, not the official {$engine} image ServerOS uses, so its data might not load here. Move it yourself, or use the official image in Dokploy and read it again."]);
+        ->and($row['notes'][0])->toBe(['tone' => 'input', 'text' => "It runs {$image}, not the official {$engine} image Bastion uses, so its data might not load here. Move it yourself, or use the official image in Dokploy and read it again."]);
 
     $this->actingAs($workspace->owner)->post($workspace->url()."/imports/{$import->id}/move")->assertSessionHasNoErrors();
     expect(collect(movedDeploys())->pluck('service')->all())->not->toContain('shop-db')

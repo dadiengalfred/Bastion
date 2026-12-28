@@ -53,8 +53,8 @@ class ReadImport implements ShouldQueue
             // Kept, and decrypted on every look at it, so it has to stay a reasonable size.
             if (strlen((string) json_encode($snapshot)) > DokploySnapshot::MAX_BYTES) {
                 throw new ImportFailed($coolify
-                    ? self::t('That’s more than ServerOS keeps in one import. Make a token in Coolify for a team with fewer projects and import with that.')
-                    : self::t('That’s more than ServerOS keeps in one import. Export one project from Dokploy and import the file instead.'));
+                    ? self::t('That’s more than Bastion keeps in one import. Make a token in Coolify for a team with fewer projects and import with that.')
+                    : self::t('That’s more than Bastion keeps in one import. Export one project from Dokploy and import the file instead.'));
             }
             // A new export of the same project, not another one in its place.
             $before = array_column($import->snapshot['projects'] ?? [], 'id');

@@ -6,7 +6,7 @@ import type { Consent } from '@/lib/consent';
 const KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
 
 // Databuddy, beside PostHog and under the same consent. It runs only when the panel is built with
-// VITE_DATABUDDY_CLIENT_ID (ServerOS's hosted panel, which shares a website with serveros.com), so a
+// VITE_DATABUDDY_CLIENT_ID (Bastion's hosted panel, which shares a website with serveros.com), so a
 // self-hosted panel sends nothing.
 const DATABUDDY = import.meta.env.VITE_DATABUDDY_CLIENT_ID as
     | string

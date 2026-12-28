@@ -1,6 +1,6 @@
 # Translations
 
-ServerOS speaks English, Spanish, German, Hindi, Korean and Simplified Chinese (`locales` in `config/app.php`).
+Bastion speaks English, Spanish, German, Hindi, Korean and Simplified Chinese (`locales` in `config/app.php`).
 English is the source: every other language lives in `lang/{code}.json`,
 keyed by the English text. A string with no translation shows in English.
 
@@ -10,7 +10,7 @@ keyed by the English text. A string with no translation shows in English.
   (from `laravel-vue-i18n`) in scripts.
 - **PHP (toasts, validation, emails):** `__('Machines')`.
 
-Placeholders use Laravel's `:name` form: `$t('Ask :name about ServerOS', { name })`.
+Placeholders use Laravel's `:name` form: `$t('Ask :name about Bastion', { name })`.
 Keep keys as whole sentences, so translators see the full thought.
 
 ## Adding the translations

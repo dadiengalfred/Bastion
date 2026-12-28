@@ -24,7 +24,7 @@ use App\Support\Deploys\ServiceLabels;
 final class WorkspaceMetrics
 {
     private const array SERIES = [
-        'serveros_machine_up' => ['1 when the machine is reporting to ServerOS, 0 when it stopped.', ''],
+        'serveros_machine_up' => ['1 when the machine is reporting to Bastion, 0 when it stopped.', ''],
         'serveros_machine_cpu_percent' => ['CPU in use, as a percentage of all cores.', '%'],
         'serveros_machine_cpu_cores' => ['CPU cores.', ''],
         'serveros_machine_memory_used_bytes' => ['Memory in use.', 'By'],
@@ -151,7 +151,7 @@ final class WorkspaceMetrics
     }
 
     /**
-     * An OTLP/HTTP JSON ExportMetricsServiceRequest: one resource (ServerOS,
+     * An OTLP/HTTP JSON ExportMetricsServiceRequest: one resource (Bastion,
      * namespaced by the workspace, so job is "<slug>/serveros"), every series
      * a gauge, its labels as data point attributes.
      *

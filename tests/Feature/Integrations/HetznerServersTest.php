@@ -90,7 +90,7 @@ test('servers link to machines by public IPv4 or an address in their IPv6 networ
         ->assertInertia(fn (Assert $page) => $page->where('cloudServer.server.id', '42'));
 });
 
-test('making a server sends Hetzner a cloud-init that installs ServerOS with a fresh join token, and links the machine when it says hello', function () {
+test('making a server sends Hetzner a cloud-init that installs Bastion with a fresh join token, and links the machine when it says hello', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([AdvanceIntegrationOperation::class]);
     $hetzner = FakeHetzner::install();
@@ -253,7 +253,7 @@ test('when Hetzner can’t change the type, the resize fails with its reason and
 
     $operation = IntegrationOperation::query()->sole();
     expect($operation->state)->toBe('failed')
-        ->and($operation->error)->toBe('The type wasn’t changed: cannot change to this server type. ServerOS turned it back on.')
+        ->and($operation->error)->toBe('The type wasn’t changed: cannot change to this server type. Bastion turned it back on.')
         ->and(array_slice($hetzner->called('POST'), -2))->toBe(['POST servers/42/actions/change_type', 'POST servers/42/actions/poweron'])
         ->and($hetzner->servers[42]['server_type']['name'])->toBe('cx22')
         ->and(ServerOperations::props($operation)['steps'][1]['state'])->toBe('failed');
@@ -391,7 +391,7 @@ test('a change whose job was lost stops counting as in progress, so the machine 
 
     $this->actingAs($workspace->owner)->getJson($workspace->url("/integrations/{$integration->id}/operations/{$lost->id}"))->assertOk()
         ->assertJsonPath('operation.state', 'failed')
-        ->assertJsonPath('operation.error', 'ServerOS lost track of this change. Check the server in the provider’s console.');
+        ->assertJsonPath('operation.error', 'Bastion lost track of this change. Check the server in the provider’s console.');
     expect(ServerOperations::busy($machine))->toBeFalse();
 
     $other = hzProject(Workspace::factory()->create());

@@ -20,13 +20,13 @@ use Inertia\Response;
 use Throwable;
 
 /**
- * The marketplace, in the dashboard: every app ServerOS can deploy and every automation it can set
+ * The marketplace, in the dashboard: every app Bastion can deploy and every automation it can set
  * up, ready to use on this workspace's machines, plus what people have shared and a way to share
  * your own. What's shared waits for a review before anyone else sees it.
  */
 class MarketplaceController extends Controller
 {
-    /** Patterns ServerOS takes as an app's source: a public Git repository, or a container image. */
+    /** Patterns Bastion takes as an app's source: a public Git repository, or a container image. */
     private const string REPO = '#^https://(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)/[\w.-]+/[\w.-]+/?$#';
 
     private const string IMAGE = '#^[a-z0-9][a-z0-9._/-]*(:[\w.-]+)?(@sha256:[a-f0-9]{64})?$#';

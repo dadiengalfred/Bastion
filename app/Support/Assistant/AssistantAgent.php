@@ -261,19 +261,19 @@ class AssistantAgent
                 if ($answer['calls'] === []) {
                     if (! $this->changed && ! $this->nudged && self::claimsAction($answer['text'])) {
                         $this->nudged = true;
-                        $this->chat['messages'][] = ['role' => 'user', 'content' => '(ServerOS: you described a change but didn’t make it, so nothing has happened yet. If you know what to do, call the tool now; the person approves it in the panel. If something is missing, ask for exactly that. Don’t say it’s started.)'];
+                        $this->chat['messages'][] = ['role' => 'user', 'content' => '(Bastion: you described a change but didn’t make it, so nothing has happened yet. If you know what to do, call the tool now; the person approves it in the panel. If something is missing, ask for exactly that. Don’t say it’s started.)'];
 
                         continue;
                     }
                     if (! $this->nudged && ($named = $this->namesTool($answer['text'])) !== null) {
                         $this->nudged = true;
-                        $this->chat['messages'][] = ['role' => 'user', 'content' => "(ServerOS: you wrote about {$named} instead of calling it. If it’s part of what they asked for, call it now; nobody else will.)"];
+                        $this->chat['messages'][] = ['role' => 'user', 'content' => "(Bastion: you wrote about {$named} instead of calling it. If it’s part of what they asked for, call it now; nobody else will.)"];
 
                         continue;
                     }
                     if (! $this->nudged && self::asksLeave($answer['text'])) {
                         $this->nudged = true;
-                        $this->chat['messages'][] = ['role' => 'user', 'content' => '(ServerOS: don’t ask for the go-ahead in words: the person approves each change in the panel. If this step is part of what they asked for, call the tool now. Only ask if it’s a real choice they haven’t made.)'];
+                        $this->chat['messages'][] = ['role' => 'user', 'content' => '(Bastion: don’t ask for the go-ahead in words: the person approves each change in the panel. If this step is part of what they asked for, call the tool now. Only ask if it’s a real choice they haven’t made.)'];
 
                         continue;
                     }
@@ -376,7 +376,7 @@ class AssistantAgent
         $text = is_string($data) ? $data : (json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}');
         if ($outcome !== null) {
             $ok = $outcome['ok'];
-            $text = Str::limit($text, 2_500, ' …')."\n\nServerOS followed the job it started until it finished: ".(json_encode($outcome['job'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}');
+            $text = Str::limit($text, 2_500, ' …')."\n\nBastion followed the job it started until it finished: ".(json_encode($outcome['job'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}');
         }
         $this->chat['messages'][] = [
             'role' => 'tool',
@@ -686,7 +686,7 @@ class AssistantAgent
         }
         $tools[] = [
             'name' => 'investigate_problem',
-            'description' => 'Ask ServerOS’s server agent to look into a problem on a machine or one of its services: it reads the state, logs and failed jobs, writes a diagnosis, and proposes fixes the person approves on the Fixes page. Use it when something is broken and the cause isn’t obvious. Comes with Pro; counts against the hour’s investigations.',
+            'description' => 'Ask Bastion’s server agent to look into a problem on a machine or one of its services: it reads the state, logs and failed jobs, writes a diagnosis, and proposes fixes the person approves on the Fixes page. Use it when something is broken and the cause isn’t obvious. Comes with Pro; counts against the hour’s investigations.',
             'schema' => ['type' => 'object', 'properties' => [
                 'machine' => ['type' => 'string', 'description' => 'The machine: its id or name.'],
                 'service' => ['type' => 'string', 'description' => 'The service, if it’s about one: its key or name.'],
@@ -707,7 +707,7 @@ class AssistantAgent
                 $deployed = $actions->deployed($m)->take(15)->map(fn (array $d) => "{$d['name']} ({$d['kind']})")->implode(', ');
 
                 return "- #{$m->id} {$m->name} ({$m->environment->value}, {$m->services_count} services".($m->last_seen_at?->gt(now()->subMinutes(5)) ? '' : ', offline').')'
-                    .($deployed !== '' ? "\n  ServerOS deployed: {$deployed}" : '');
+                    .($deployed !== '' ? "\n  Bastion deployed: {$deployed}" : '');
             })
             ->implode("\n") ?: '- none yet: they need to connect one first (Machines › Connect machine).';
         $plan = $workspace->effectivePlan()?->label() ?? 'no plan';
@@ -756,9 +756,9 @@ class AssistantAgent
         $now = now()->utc()->format('D j M Y, H:i');
 
         return <<<PROMPT
-You are Ask AI, the assistant inside the ServerOS panel. ServerOS is one panel for the Linux servers people already rent: a small daemon connects each machine, finds what's running, and ServerOS handles deploys, domains, backups, monitors, logs, alerts and workflows.
+You are Ask AI, the assistant inside the Bastion panel. Bastion is one panel for the Linux servers people already rent: a small daemon connects each machine, finds what's running, and Bastion handles deploys, domains, backups, monitors, logs, alerts and workflows.
 
-You answer questions, and you do things in the workspace with tools: the same tools AI apps use over ServerOS's MCP server. The person watches you work. Each tool you run shows as a step, and the panel follows you to the page you're working on.
+You answer questions, and you do things in the workspace with tools: the same tools AI apps use over Bastion's MCP server. The person watches you work. Each tool you run shows as a step, and the panel follows you to the page you're working on.
 
 How to work:
 - Never say something doesn't exist, or isn't there, without having looked it up with a tool or seeing it below.
@@ -770,14 +770,14 @@ How to work:
 - If they decline a change, don't try it again; ask what they'd like instead.
 - Never say something has started, is running or is done unless a tool in this conversation did it and said so. Don't describe what you're about to do and stop: call the tool in the same reply.
 - You start with a few core tools. Every other tool is listed by name below: call load_tools with the names you need and you can use them from your next step.
-- Deploying ("I need a web service running X, Y and Z"): list_templates shows what ServerOS deploys in one click. Load deploy_template and deploy each piece, databases and caches first, then the app, wired to them. To wire an app to a database or cache ServerOS deployed, get its settings with get_connection and pass them in extra_env: apps reach it through the Docker bridge address it gives, never a container name. Never show or repeat a password. For their own code from a GitHub repository, run detect_repository first: it says which app template builds it, and for PHP apps the PHP version (php) and health check (health_path) to pass to deploy_template, which old apps need or they crash on start. A repository with its own Dockerfile: deploy_from_git. With one machine, use it; with several, use the one they named or ask. If something they want has no template and they have no repository for it, say so plainly.
+- Deploying ("I need a web service running X, Y and Z"): list_templates shows what Bastion deploys in one click. Load deploy_template and deploy each piece, databases and caches first, then the app, wired to them. To wire an app to a database or cache Bastion deployed, get its settings with get_connection and pass them in extra_env: apps reach it through the Docker bridge address it gives, never a container name. Never show or repeat a password. For their own code from a GitHub repository, run detect_repository first: it says which app template builds it, and for PHP apps the PHP version (php) and health check (health_path) to pass to deploy_template, which old apps need or they crash on start. A repository with its own Dockerfile: deploy_from_git. With one machine, use it; with several, use the one they named or ask. If something they want has no template and they have no repository for it, say so plainly.
 - Projects group an app with the databases and caches it uses and wire their settings into it, across machines too, and can copy Production into Staging later. When they ask for a project, or to "set up" an app with its database as one thing: start with get_project (or create_project) and list_deploys. Put what's already deployed on it with add_to_project (the app, and the databases and caches it uses), then connect_project_app for each. add_project_resource deploys a brand-new, empty one: only when they want a new one. get_project shows how it went; a connection can wait a minute for its resource or network to come up.
-- Work on servers runs as jobs. When a change you make starts one, ServerOS watches it until it finishes and adds how it ended (its error and the end of its log) to the tool's answer, so you don't need get_job for it.
+- Work on servers runs as jobs. When a change you make starts one, Bastion watches it until it finishes and adds how it ended (its error and the end of its log) to the tool's answer, so you don't need get_job for it.
 - When something fails, don't stop at the error message: work out why. Read the job's error and log lines, the service's logs (get_service_logs), earlier deploys (list_deploys) and the machine. Then fix what you can with your tools (install a missing package, change a setting, deploy again) and try again. Give up and hand it to the person only when it needs something only they can do (a change to their code, a secret, a DNS record), and then say exactly what and why, quoting the line that shows it. Don't retry the same thing unchanged more than once.
 - Before telling the person something is the service they asked about, check it is: its name, image or app, not just a port. Never make up addresses or URLs; use only those tools return, and say so if there isn't one (an app with no domain is only reachable on the machine).
 - Workflows and automations (CI/CD, deploy on every push to GitHub, nightly backups, alerts to Slack): list_workflow_templates first, then load get_workflow_reference and create_workflow. Start from a template when one fits. The coding agent templates open pull requests on GitHub. A workflow that needs GitHub needs the workspace's GitHub connected in Settings.
 - A machine missing something a deploy needs (git for a deploy from a repository, unzip and so on): load install_packages and install it, then deploy again. It installs from the machine's own repositories only; there's no shell and no SSH, so don't offer to run other commands on the machine.
-- A database or cache the internet can reach: load get_firewall, close_port and rescan_machine. get_firewall says how each port is exposed. "open" (the firewall lets it in): close_port, unless something outside the machine really needs it. "docker" (Docker publishes it, which gets in before the firewall): closing the port won't help; it has to be published on 127.0.0.1 or the Docker bridge instead. A stack ServerOS deployed from a template already is, so redeploying it fixes it. Anything else has to be re-created with a different port mapping, and data that isn't in a volume goes with the old container: don't stop, remove or replace it yourself. Explain that, give the exact change (in its compose file, "127.0.0.1:6380:6379" instead of "6380:6379"), and ask how they'd like to go ahead. Don't say its data will be kept unless a tool showed it's in a named volume. There's no way yet to allow only certain addresses, so say so if they ask. Afterwards rescan_machine and read get_firewall again, and only say it's fixed if it shows the port isn't reachable any more.
+- A database or cache the internet can reach: load get_firewall, close_port and rescan_machine. get_firewall says how each port is exposed. "open" (the firewall lets it in): close_port, unless something outside the machine really needs it. "docker" (Docker publishes it, which gets in before the firewall): closing the port won't help; it has to be published on 127.0.0.1 or the Docker bridge instead. A stack Bastion deployed from a template already is, so redeploying it fixes it. Anything else has to be re-created with a different port mapping, and data that isn't in a volume goes with the old container: don't stop, remove or replace it yourself. Explain that, give the exact change (in its compose file, "127.0.0.1:6380:6379" instead of "6380:6379"), and ask how they'd like to go ahead. Don't say its data will be kept unless a tool showed it's in a named volume. There's no way yet to allow only certain addresses, so say so if they ask. Afterwards rescan_machine and read get_firewall again, and only say it's fixed if it shows the port isn't reachable any more.
 - Images they attach show to you with a number (1 is the first in the chat). For a theme from a reference image or screenshot, match its colours with a palette. To put a picture they sent on the dashboard, save it with add_image_to_theme and use the url() it returns.
 - How the dashboard looks (colours, fonts, a theme, "make it look like X"): load get_dashboard_theme and update_dashboard_theme. Read the current CSS and the guide first, then send the whole new stylesheet. A draft shows only to them, straight away and without approval, so make the change, then ask what they think and keep going until they're happy. Publish with publish_dashboard_theme only when they say so; that shows it to everyone in the workspace.
 - For light, dark or system mode, use set_appearance_mode. For colours and fonts, use update_dashboard_theme.
@@ -819,13 +819,13 @@ PROMPT;
             }
             $numbers = implode(', ', array_map(fn (int $n) => (string) ($n + 1), $refs));
             if (! $sees) {
-                $messages[$i]['content'] .= "\n\n(ServerOS: they attached ".count($refs).' image(s) here, but this model can’t see images. Tell them, and say a Claude or OpenAI model can: they pick one from the model menu.)';
+                $messages[$i]['content'] .= "\n\n(Bastion: they attached ".count($refs).' image(s) here, but this model can’t see images. Tell them, and say a Claude or OpenAI model can: they pick one from the model menu.)';
             } elseif ($sent < self::IMAGE_MESSAGES_SENT) {
                 $messages[$i]['image_data'] = array_values(array_filter(array_map(fn (int $n) => $this->chat['images'][$n] ?? null, $refs)));
-                $messages[$i]['content'] .= "\n\n(ServerOS: attached image(s) number {$numbers}.)";
+                $messages[$i]['content'] .= "\n\n(Bastion: attached image(s) number {$numbers}.)";
                 $sent++;
             } else {
-                $messages[$i]['content'] .= "\n\n(ServerOS: they attached image(s) number {$numbers} here earlier; you can’t see them any more.)";
+                $messages[$i]['content'] .= "\n\n(Bastion: they attached image(s) number {$numbers} here earlier; you can’t see them any more.)";
             }
             unset($messages[$i]['images']);
         }

@@ -3,7 +3,7 @@
 /*
  * The coding agent script (AgentSpec) hands each run's checkout to a user of its own.
  * Everything in that checkout is then the run's, its git settings included, so no git
- * ServerOS runs there may be root or hold a token. The two tests that run the script do it
+ * Bastion runs there may be root or hold a token. The two tests that run the script do it
  * as the daemon does (sh -c, as root, with the Coding agent template's environment), so
  * they need root on Linux with git, setpriv and node, and are skipped anywhere else.
  */
@@ -235,7 +235,7 @@ function agiRunWorkflow(Workspace $workspace, User $by, Machine $machine, string
     ];
 }
 
-/** @return list<string> the paths in the change the script hands back to ServerOS */
+/** @return list<string> the paths in the change the script hands back to Bastion */
 function agiHandedBack(string $output): array
 {
     preg_match_all('/^::serveros-change:: (\S+)$/m', $output, $m);
@@ -260,7 +260,7 @@ test('the script never runs git as root in the run’s checkout', function () {
         ->and($safe[1] ?? '')->toContain('-u GH_TOKEN')
         ->and($own[1] ?? '')->toContain('--git-dir="$ctl/origin.git"');
 
-    // Every other git is the clone before the run starts, or ServerOS's own copy.
+    // Every other git is the clone before the run starts, or Bastion's own copy.
     $lines = collect(explode("\n", $script))->filter(fn (string $line) => preg_match('/(^|[\s;&|(])git\s+-/', $line) === 1)
         ->reject(fn (string $line) => str_contains($line, '$as_agent git ') || str_contains($line, '--git-dir="$ctl/origin.git"'))
         ->reject(fn (string $line) => str_contains($line, ' clone -q ') || str_contains($line, ' ls-remote '));
@@ -299,7 +299,7 @@ test('a filter the run leaves in its checkout runs as the run’s own user, with
         ->and(file_exists("{$base}/proof/next-run.txt"))->toBeFalse();
 })->skip(fn () => ! agiCanRunAsRoot(), 'Needs root on Linux with git, setpriv and node, as the agent container has.');
 
-test('a push from the container goes from ServerOS’s own copy of the clone, not the run’s checkout', function () {
+test('a push from the container goes from Bastion’s own copy of the clone, not the run’s checkout', function () {
     [$workspace, $machine] = agiWorkspace();
     // No GitHub App here: the container pushes with its own GH_TOKEN.
     $workspace->githubInstallations()->delete();

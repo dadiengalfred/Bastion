@@ -191,9 +191,9 @@ test('deleting goes in the activity, and a path outside the daemon’s folders i
     expect(lastFileJob())->toBe(['type' => 'delete_file', 'path' => '/etc/passwd'])
         ->and(Activity::query()->latest('id')->first()->action)->toBe('file.delete');
 
-    finishFileJob($machine, $jobId, 'failed', error: ['phase' => 'files', 'message' => '/etc/passwd is outside the directories ServerOS may reach']);
+    finishFileJob($machine, $jobId, 'failed', error: ['phase' => 'files', 'message' => '/etc/passwd is outside the directories Bastion may reach']);
     $this->actingAs($workspace->owner)->getJson("{$url}/{$jobId}")
-        ->assertJson(['state' => 'failed', 'result' => null, 'error' => ['message' => 'ServerOS can’t reach /etc/passwd. It can only open the folders of services it runs or has adopted.']]);
+        ->assertJson(['state' => 'failed', 'result' => null, 'error' => ['message' => 'Bastion can’t reach /etc/passwd. It can only open the folders of services it runs or has adopted.']]);
 });
 
 test('an offline machine can’t take file jobs', function () {
@@ -203,7 +203,7 @@ test('an offline machine can’t take file jobs', function () {
     $this->actingAs($workspace->owner)->postJson($url, ['op' => 'list', 'path' => '/srv/bot'])->assertStatus(409);
 });
 
-test('containers ServerOS manages offer the folders mounted into them, and templates their compose files, never system folders', function () {
+test('containers Bastion manages offer the folders mounted into them, and templates their compose files, never system folders', function () {
     $workspace = Workspace::factory()->create();
     $machine = Machine::factory()->for($workspace)->create();
     $service = fn (array $s) => ['kind' => 'app', 'manager' => 'docker', 'status' => 'running', 'ports' => [], 'confidence' => 90, ...$s];
@@ -235,7 +235,7 @@ test('unlocking the console is recorded, and files staff open while viewing as s
     $this->postJson($workspace->url().'/console/unlock', ['code' => '123456'])->assertOk();
     $this->postJson($url, ['op' => 'read', 'path' => '/srv/bot/.env'])->assertAccepted();
 
-    expect(ActivityLine::sentence(Activity::query()->sole()))->toBe('ServerOS Support unlocked the console')
+    expect(ActivityLine::sentence(Activity::query()->sole()))->toBe('Bastion Support unlocked the console')
         ->and(ImpersonationView::query()->where('route', 'workspace.machines.files')->sole()->parameters)
         ->toBe(['machine' => (string) $machine->id, 'path' => '/srv/bot/.env']);
 });

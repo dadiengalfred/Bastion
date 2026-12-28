@@ -6,7 +6,7 @@ use App\Models\Integration;
 use App\Models\IntegrationEvent;
 use App\Support\Integrations\IntegrationFailed;
 
-/** A provider ServerOS sends things to, one IntegrationEvent at a time. */
+/** A provider Bastion sends things to, one IntegrationEvent at a time. */
 interface DeliversEvents
 {
     /**

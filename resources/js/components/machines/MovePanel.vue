@@ -94,7 +94,7 @@ const props = defineProps<{
 
 const target = ref<number | null>(props.targets[0]?.id ?? null);
 const check = ref<Check | null>(null);
-// The whole machine when it can move, or only the apps ServerOS deployed.
+// The whole machine when it can move, or only the apps Bastion deployed.
 const mode = ref<Mode>('machine');
 const current = ref<Move | null>(props.move);
 const busy = ref(false);
@@ -454,11 +454,11 @@ onBeforeUnmount(() => clearTimeout(timer));
             :hint="
                 enabled || current
                     ? $t(
-                          'The apps ServerOS deployed on :name and their settings, without the settings’ values.',
+                          'The apps Bastion deployed on :name and their settings, without the settings’ values.',
                           { name: machineName },
                       )
                     : $t(
-                          'The machine file lists the apps ServerOS deployed on :name and their settings, without the settings’ values. Build and start commands are in it as written. Check what a move to another machine would take. Nothing is changed on either machine.',
+                          'The machine file lists the apps Bastion deployed on :name and their settings, without the settings’ values. Build and start commands are in it as written. Check what a move to another machine would take. Nothing is changed on either machine.',
                           { name: machineName },
                       )
             "
@@ -483,7 +483,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                       )
                     : enabled || current
                       ? $t(
-                            'Copies everything on :name to a fresh machine, or only the apps ServerOS deployed. :name keeps running until you switch over, and stays there to roll back to.',
+                            'Copies everything on :name to a fresh machine, or only the apps Bastion deployed. :name keeps running until you switch over, and stays there to roll back to.',
                             { name: machineName },
                         )
                       : null
@@ -562,7 +562,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                         <span class="pt-1 text-[12px]/4 text-fg-secondary">
                             {{
                                 $t(
-                                    'Only the apps ServerOS deployed can move to :to. The whole machine can’t, because:',
+                                    'Only the apps Bastion deployed can move to :to. The whole machine can’t, because:',
                                     { to: targetName },
                                 )
                             }}

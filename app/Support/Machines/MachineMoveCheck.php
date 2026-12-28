@@ -41,7 +41,7 @@ final class MachineMoveCheck
         $warnings = [];
 
         if ($apps === []) {
-            $blocking[] = self::say('Nothing on :from was deployed by ServerOS, so there’s nothing to move.', ['from' => $from->name]);
+            $blocking[] = self::say('Nothing on :from was deployed by Bastion, so there’s nothing to move.', ['from' => $from->name]);
         }
         foreach ([$from, $to] as $machine) {
             if (($reason = $this->queue->unavailableReason($machine, 'deploy')) !== null) {
@@ -56,7 +56,7 @@ final class MachineMoveCheck
                 ? self::say('Docker isn’t installed on :to. Install it from the dashboard first (it takes a few minutes), then check the move again.', ['to' => $to->name])
                 : self::say('Docker isn’t installed on :to. Run `curl -fsSL https://get.docker.com | sh` on it as root, then check the move again.', ['to' => $to->name]);
         } elseif ($docker === null) {
-            $warnings[] = self::say(':to hasn’t been scanned yet, so ServerOS can’t tell if Docker is installed.', ['to' => $to->name]);
+            $warnings[] = self::say(':to hasn’t been scanned yet, so Bastion can’t tell if Docker is installed.', ['to' => $to->name]);
         }
 
         $taken = Placement::taken($to);
@@ -70,7 +70,7 @@ final class MachineMoveCheck
             }
             // Data kept any other way wouldn't be copied, and the app would start empty there.
             if (($unknown = array_values(array_diff($app['data'], MachineMoveCopy::METHODS))) !== []) {
-                $blocking[] = self::say(':app keeps data ServerOS can’t copy to another machine yet (:methods), so it can’t be moved.', ['app' => $app['name'], 'methods' => implode(', ', $unknown)]);
+                $blocking[] = self::say(':app keeps data Bastion can’t copy to another machine yet (:methods), so it can’t be moved.', ['app' => $app['name'], 'methods' => implode(', ', $unknown)]);
             }
             if (in_array('tar', $app['data'], true)) {
                 $warnings[] = self::say(':app keeps files outside its container. They’re copied while it runs, then again once it’s stopped for the switch-over.', ['app' => $app['name']]);
@@ -89,7 +89,7 @@ final class MachineMoveCheck
                 $blocking[] = self::say(':to’s daemon is too old to receive apps’ data. It updates itself, or run “sudo serverosd update” on it.', ['to' => $to->name]);
             }
             if (blank($to->ip_address)) {
-                $blocking[] = self::say('ServerOS doesn’t know :to’s address, so :from can’t send it data.', ['to' => $to->name, 'from' => $from->name]);
+                $blocking[] = self::say('Bastion doesn’t know :to’s address, so :from can’t send it data.', ['to' => $to->name, 'from' => $from->name]);
             }
         }
         if (($busy = MachineMoves::busy($from, $to)) !== null) {
@@ -112,8 +112,8 @@ final class MachineMoveCheck
 
         if (($ports = MachineFile::openedPorts($from)) !== []) {
             $warnings[] = Firewall::report($to) !== null
-                ? self::say('Ports ServerOS opened on :from (:ports) are opened on :to too.', ['from' => $from->name, 'to' => $to->name, 'ports' => implode(', ', $ports)])
-                : self::say('ServerOS can’t see :to’s firewall, so the ports it opened on :from (:ports) aren’t opened there. Open them yourself.', ['from' => $from->name, 'to' => $to->name, 'ports' => implode(', ', $ports)]);
+                ? self::say('Ports Bastion opened on :from (:ports) are opened on :to too.', ['from' => $from->name, 'to' => $to->name, 'ports' => implode(', ', $ports)])
+                : self::say('Bastion can’t see :to’s firewall, so the ports it opened on :from (:ports) aren’t opened there. Open them yourself.', ['from' => $from->name, 'to' => $to->name, 'ports' => implode(', ', $ports)]);
         }
 
         if ($domains !== []) {
@@ -126,7 +126,7 @@ final class MachineMoveCheck
             }
         }
         if (($count = count(MachineFile::notMoved($from, $inApps))) > 0) {
-            $warnings[] = trans_choice(':count service on :from wasn’t deployed by ServerOS and won’t move. The machine file lists it and why.|:count services on :from weren’t deployed by ServerOS and won’t move. The machine file lists them and why.', $count, ['from' => $from->name]);
+            $warnings[] = trans_choice(':count service on :from wasn’t deployed by Bastion and won’t move. The machine file lists it and why.|:count services on :from weren’t deployed by Bastion and won’t move. The machine file lists them and why.', $count, ['from' => $from->name]);
         }
         if (($count = count(MachineFile::scheduled($from))) > 0) {
             $warnings[] = trans_choice(':count scheduled task on :from won’t move. Set it up on :to yourself.|:count scheduled tasks on :from won’t move. Set them up on :to yourself.', $count, ['from' => $from->name, 'to' => $to->name]);
@@ -206,7 +206,7 @@ final class MachineMoveCheck
 
         $problems = [];
         foreach (DeployRequest::portsHeld($to, $proxy, $proxy) as $port => $program) {
-            $problems[] = self::say(':program is using port :port on :to, which apps with domains need. ServerOS won’t stop it, so free the port first.', ['program' => $program, 'port' => (string) $port, 'to' => $to->name]);
+            $problems[] = self::say(':program is using port :port on :to, which apps with domains need. Bastion won’t stop it, so free the port first.', ['program' => $program, 'port' => (string) $port, 'to' => $to->name]);
         }
 
         return $problems;

@@ -224,7 +224,7 @@ function badge(domain: Domain): { status: DashStatus; label: string } {
     }
 }
 
-/** What ServerOS did about a record in Cloudflare, if its name is in a connected zone. */
+/** What Bastion did about a record in Cloudflare, if its name is in a connected zone. */
 function dnsFor(domain: Domain, record: DnsRecord): DomainDns | null {
     return (
         domain.dns.find(
@@ -235,7 +235,7 @@ function dnsFor(domain: Domain, record: DnsRecord): DomainDns | null {
     );
 }
 
-/** The zone ServerOS put every one of a domain's records in, when it did. */
+/** The zone Bastion put every one of a domain's records in, when it did. */
 function allInCloudflare(domain: Domain): string | null {
     const entries = domain.records.map((record) => dnsFor(domain, record));
 
@@ -358,14 +358,14 @@ function purpose(record: DnsRecord): string {
                             {{
                                 allInCloudflare(domain)
                                     ? $t(
-                                          'ServerOS put these in :zone on Cloudflare. ACM checks them, which can take a few minutes.',
+                                          'Bastion put these in :zone on Cloudflare. ACM checks them, which can take a few minutes.',
                                           {
                                               zone:
                                                   allInCloudflare(domain) ?? '',
                                           },
                                       )
                                     : $t(
-                                          'Add these where the domain’s DNS is managed. ServerOS checks every few minutes.',
+                                          'Add these where the domain’s DNS is managed. Bastion checks every few minutes.',
                                       )
                             }}
                         </p>
@@ -543,7 +543,7 @@ function purpose(record: DnsRecord): string {
                                       { host: zoneHost },
                                   )
                                 : $t(
-                                      'Adds :host. ServerOS asks ACM for its certificate and puts its DNS records in Cloudflare.',
+                                      'Adds :host. Bastion asks ACM for its certificate and puts its DNS records in Cloudflare.',
                                       { host: zoneHost },
                                   )
                         }}
@@ -562,7 +562,7 @@ function purpose(record: DnsRecord): string {
                                       'It has to be in a zone on the same Cloudflare account. Cloudflare looks after its certificate.',
                                   )
                                 : $t(
-                                      'ServerOS asks ACM for its certificate and shows the DNS records to add.',
+                                      'Bastion asks ACM for its certificate and shows the DNS records to add.',
                                   )
                         }}
                         <template v-if="zoneChoices?.error && !zoneList.length">

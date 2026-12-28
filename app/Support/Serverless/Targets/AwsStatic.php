@@ -126,7 +126,7 @@ SH;
         }
         $this->createDistribution($app, $api, CloudFrontConfig::staticSite(
             'serveros-'.$app->id.'-'.now()->getTimestamp(),
-            'ServerOS: '.$app->name,
+            'Bastion: '.$app->name,
             $bucket,
             $this->region($app),
             '/'.$folder,
@@ -145,7 +145,7 @@ SH;
         $api->putBucketPolicy($this->region($app), $bucket, (string) json_encode([
             'Version' => '2012-10-17',
             'Statement' => [[
-                'Sid' => 'ServerOSCloudFront',
+                'Sid' => 'BastionCloudFront',
                 'Effect' => 'Allow',
                 'Principal' => ['Service' => 'cloudfront.amazonaws.com'],
                 'Action' => 's3:GetObject',

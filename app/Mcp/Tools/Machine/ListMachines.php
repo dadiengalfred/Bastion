@@ -31,7 +31,7 @@ final class ListMachines extends Tool
 
     public function description(): string
     {
-        return 'Lists the workspace’s machines (Linux servers running the ServerOS daemon). Each has its id and name (use either in other tools), environment (production, staging, development), status (online; offline: hasn’t reported for a minute; connecting: installed but not reported yet; demo: a sample machine with no daemon), IP, provider, OS, CPU %, memory used and fullest disk % (null unless it’s reporting now; lastReading has what it last reported and when), service count, tags, any maintenance window, and its panel URL. '
+        return 'Lists the workspace’s machines (Linux servers running the Bastion daemon). Each has its id and name (use either in other tools), environment (production, staging, development), status (online; offline: hasn’t reported for a minute; connecting: installed but not reported yet; demo: a sample machine with no daemon), IP, provider, OS, CPU %, memory used and fullest disk % (null unless it’s reporting now; lastReading has what it last reported and when), service count, tags, any maintenance window, and its panel URL. '
             .'Filter with environment, status ("maintenance" means in a maintenance window now), tags (machines with any of them, or all of them with match "all"; "none" for machines with no tag), provider, region, tier and query (part of a name, IP or provider). Sorted by name, or by cpu, memory or disk (busiest first). Up to limit machines (default 50) from offset; "more" says whether there are others. get_machine gives one machine in full.';
     }
 

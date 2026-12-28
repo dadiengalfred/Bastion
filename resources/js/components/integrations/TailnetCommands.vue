@@ -78,7 +78,7 @@ async function copy(): Promise<void> {
                 <p v-if="expires" class="text-[12px]/4 text-fg-muted">
                     {{
                         $t(
-                            'The key works once and runs out at :time. ServerOS doesn’t keep it, and links the machine as soon as it joins.',
+                            'The key works once and runs out at :time. Bastion doesn’t keep it, and links the machine as soon as it joins.',
                             { time: expires },
                         )
                     }}

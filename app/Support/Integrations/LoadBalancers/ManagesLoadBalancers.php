@@ -35,7 +35,7 @@ interface ManagesLoadBalancers
     public function syncLoadBalancer(Integration $integration, string $externalId, LoadBalancerSpec $spec, ?string $poolId = null, ?string $monitorId = null, array $meta = []): ProvisionedLoadBalancer;
 
     /**
-     * Deletes a load balancer ServerOS created. Missing resources are ignored.
+     * Deletes a load balancer Bastion created. Missing resources are ignored.
      *
      * @param  array<string, mixed>  $meta
      *

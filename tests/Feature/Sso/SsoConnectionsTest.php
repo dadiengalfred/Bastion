@@ -347,7 +347,7 @@ test('answers bigger than 1 MB are refused, and no proxy from the environment is
         return Http::response(str_repeat('x', SsoHttp::MAX_BYTES + 1));
     });
 
-    expect(fn () => SsoHttp::get('https://idp.example.com/metadata'))->toThrow(SsoException::class, 'more than ServerOS reads')
+    expect(fn () => SsoHttp::get('https://idp.example.com/metadata'))->toThrow(SsoException::class, 'more than Bastion reads')
         ->and($options['proxy'])->toBe(['no' => ['*']])
         ->and($options['progress'])->toBeCallable();
     expect(fn () => $options['progress'](SsoHttp::MAX_BYTES + 1, 0))->toThrow(SsoException::class);

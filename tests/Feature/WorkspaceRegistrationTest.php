@@ -125,7 +125,7 @@ test('signing up celebrates the trial once, on the first workspace page', functi
 
 test('throwaway inboxes can’t sign up, by their domain or by the mail service behind it', function () {
     $this->post(route('register.store'), registrationData(['email' => 'rtq7m2x9@maxxspace.com']))
-        ->assertSessionHasErrors(['email' => 'Use an email address you keep. Temporary inboxes can’t be used for a ServerOS account.']);
+        ->assertSessionHasErrors(['email' => 'Use an email address you keep. Temporary inboxes can’t be used for a Bastion account.']);
     $this->post(route('register.store'), registrationData(['email' => 'someone@mail.yopmail.com']))->assertSessionHasErrors('email');
 
     app(MailExchangers::class)->hosts['brand-new-temp.xyz'] = ['in.mail.tm'];

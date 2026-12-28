@@ -1,8 +1,8 @@
 # Local test node
 
-A fake VPS for testing ServerOS end to end on a Mac: an Ubuntu 24.04 container
+A fake VPS for testing Bastion end to end on a Mac: an Ubuntu 24.04 container
 running real systemd, with its own Docker (for deploys), SSH (for backup
-receivers) and, once you connect it, the ServerOS daemon. You connect it to
+receivers) and, once you connect it, the Bastion daemon. You connect it to
 your local panel exactly like a real server.
 
 ```

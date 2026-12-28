@@ -146,7 +146,7 @@ async function save(): Promise<void> {
         await follow(String(body.jobId));
         toast.success(
             trans(
-                'ServerOS counts :file now. Visits show up within a couple of minutes.',
+                'Bastion counts :file now. Visits show up within a couple of minutes.',
                 { file: path.value.trim() },
             ),
         );
@@ -174,7 +174,7 @@ async function save(): Promise<void> {
                 >
                     {{
                         $t(
-                            'For an app that writes an access log itself, in the common or combined format or as JSON lines. ServerOS only reads the file, and starts from its end.',
+                            'For an app that writes an access log itself, in the common or combined format or as JSON lines. Bastion only reads the file, and starts from its end.',
                         )
                     }}
                 </DialogDescription>

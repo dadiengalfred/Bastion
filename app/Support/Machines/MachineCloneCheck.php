@@ -45,7 +45,7 @@ final class MachineCloneCheck
 
         [$os, $other] = [self::os($from), self::os($to)];
         if ($os === null || $other === null) {
-            $blocking[] = self::say('ServerOS doesn’t know which OS :machine runs yet. Check again once it has reported in.', ['machine' => ($os === null ? $from : $to)->name]);
+            $blocking[] = self::say('Bastion doesn’t know which OS :machine runs yet. Check again once it has reported in.', ['machine' => ($os === null ? $from : $to)->name]);
         } elseif ($os !== $other) {
             $blocking[] = self::say(':from runs :os and :to runs :other. A whole machine moves only to one with the same OS release and architecture.', [
                 'from' => $from->name, 'os' => implode(' ', $os), 'to' => $to->name, 'other' => implode(' ', $other),
@@ -58,7 +58,7 @@ final class MachineCloneCheck
 
         [$used, $free] = [self::used($from), self::free($to)];
         if ($used === null || $free === null) {
-            $blocking[] = self::say('ServerOS doesn’t know how much disk :machine has yet. Check again once it has reported in.', ['machine' => ($used === null ? $from : $to)->name]);
+            $blocking[] = self::say('Bastion doesn’t know how much disk :machine has yet. Check again once it has reported in.', ['machine' => ($used === null ? $from : $to)->name]);
         } elseif ($free < (int) ceil($used * self::HEADROOM)) {
             $blocking[] = self::say(':to has :free free, and everything on :from takes :used. Pick a machine with more disk.', [
                 'to' => $to->name, 'free' => WorkspaceHealth::bytes($free), 'from' => $from->name, 'used' => WorkspaceHealth::bytes($used),
@@ -66,7 +66,7 @@ final class MachineCloneCheck
         }
 
         if (blank($to->ip_address)) {
-            $blocking[] = self::say('ServerOS doesn’t know :to’s address, so :from can’t send it data.', ['to' => $to->name, 'from' => $from->name]);
+            $blocking[] = self::say('Bastion doesn’t know :to’s address, so :from can’t send it data.', ['to' => $to->name, 'from' => $from->name]);
         }
         if (($busy = MachineMoves::busy($from, $to)) !== null) {
             $blocking[] = $busy;
@@ -95,7 +95,7 @@ final class MachineCloneCheck
 
     /**
      * The domains the source serves, and how each follows it: through its
-     * Cloudflare Tunnel (no change), records ServerOS keeps in a connected
+     * Cloudflare Tunnel (no change), records Bastion keeps in a connected
      * Cloudflare account (pointed for the person), or by hand.
      *
      * @return array{tunnel: bool, cloudflare: list<string>, manual: list<string>}
@@ -133,7 +133,7 @@ final class MachineCloneCheck
         }
 
         return array_values(array_filter([
-            $domains['cloudflare'] === [] ? null : self::say('ServerOS points :domains at :address in your Cloudflare account once it has switched over.', ['domains' => $list($domains['cloudflare']), 'address' => $address]),
+            $domains['cloudflare'] === [] ? null : self::say('Bastion points :domains at :address in your Cloudflare account once it has switched over.', ['domains' => $list($domains['cloudflare']), 'address' => $address]),
             $domains['manual'] === [] ? null : self::say('Point :domains at :address once it has switched over.', ['domains' => $list($domains['manual']), 'address' => $address]),
         ]));
     }
@@ -146,14 +146,14 @@ final class MachineCloneCheck
 
     /**
      * Why the destination isn't fresh: containers, services someone set up
-     * (a web server, a database, their own units), or apps ServerOS deployed.
+     * (a web server, a database, their own units), or apps Bastion deployed.
      * The base system's own services (a cloud's guest agent, Docker with
      * nothing in it) don't count.
      */
     private static function setUp(Machine $to): ?string
     {
         if (! is_array($to->inventory['services'] ?? null)) {
-            return self::say('ServerOS doesn’t know what :to runs yet. Check again once it has reported in.', ['to' => $to->name]);
+            return self::say('Bastion doesn’t know what :to runs yet. Check again once it has reported in.', ['to' => $to->name]);
         }
         $names = [];
         foreach ($to->inventory['services'] as $service) {
@@ -181,7 +181,7 @@ final class MachineCloneCheck
         }
 
         return $names === []
-            ? self::say('ServerOS has deployed apps on :to. A whole machine moves only to a fresh one, as everything on it is replaced.', ['to' => $to->name])
+            ? self::say('Bastion has deployed apps on :to. A whole machine moves only to a fresh one, as everything on it is replaced.', ['to' => $to->name])
             : self::say(':to already runs :list. A whole machine moves only to a fresh one, as everything on it is replaced.', [
                 'to' => $to->name, 'list' => implode(', ', array_slice(array_values(array_unique($names)), 0, 5)).(count($names) > 5 ? ', …' : ''),
             ]);

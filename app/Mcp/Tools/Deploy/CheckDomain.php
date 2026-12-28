@@ -27,7 +27,7 @@ final class CheckDomain extends Tool
     public function description(): string
     {
         return 'Looks up a domain’s DNS (A and AAAA records) and says whether it points at the machine, as the deploy dialog does while a domain is typed. status is "ready" (it points here: HTTPS is set up as it deploys), "missing" (no record yet), "elsewhere" (it points at other addresses, listed in found) or "proxied" (behind Cloudflare’s proxy, which blocks the certificate: set the record to DNS only, the grey cloud). '
-            .'record is the DNS record to add or change where the person manages the domain. cloudflare is set when the domain’s zone is in a connected Cloudflare account: ServerOS then adds or updates the record itself as the app deploys, so nobody edits DNS by hand. A deploy can go ahead before DNS is ready: HTTPS starts once the record points at the machine, which can take a few minutes. Only reads DNS; changes nothing.';
+            .'record is the DNS record to add or change where the person manages the domain. cloudflare is set when the domain’s zone is in a connected Cloudflare account: Bastion then adds or updates the record itself as the app deploys, so nobody edits DNS by hand. A deploy can go ahead before DNS is ready: HTTPS starts once the record points at the machine, which can take a few minutes. Only reads DNS; changes nothing.';
     }
 
     public function inputSchema(): array
@@ -69,7 +69,7 @@ final class CheckDomain extends Tool
             ...$result,
             'cloudflare' => $cloudflare,
             'advice' => $cloudflare !== null && $result['status'] !== 'ready'
-                ? "{$data['domain']} is in the Cloudflare account {$cloudflare['account']} connected to this workspace: ServerOS points it at {$machine->name} itself as the app deploys."
+                ? "{$data['domain']} is in the Cloudflare account {$cloudflare['account']} connected to this workspace: Bastion points it at {$machine->name} itself as the app deploys."
                 : self::advice($result, $machine->name),
         ];
 

@@ -27,7 +27,7 @@ class MachineReadmeController extends Controller
     {
         abort_unless($machine->workspace_id === $workspace->id, 404);
         if ($machine->inventory === null) {
-            return $this->fail(ReadmeFacts::t('ServerOS hasn’t looked around :machine yet. The readme is written after its first scan.', ['machine' => $machine->name]));
+            return $this->fail(ReadmeFacts::t('Bastion hasn’t looked around :machine yet. The readme is written after its first scan.', ['machine' => $machine->name]));
         }
         $key = MachineReadmes::writeKey($machine);
         if (RateLimiter::tooManyAttempts($key, MachineReadmes::WRITES_PER_HOUR)) {
@@ -55,7 +55,7 @@ class MachineReadmeController extends Controller
         }
         $token = $github->writeTokenFor($workspace, $repository['owner'], $repository['name']);
         if ($token === null) {
-            return $this->fail(ReadmeFacts::t('ServerOS’s GitHub App can’t write to :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
+            return $this->fail(ReadmeFacts::t('Bastion’s GitHub App can’t write to :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
         }
         $page = $readmes->page($machine, $request->user());
         if (! is_string($page['markdown'])) {
@@ -72,10 +72,10 @@ class MachineReadmeController extends Controller
                 $repository['branch'],
                 [$path => $page['markdown']],
                 null,
-                "Add {$machine->name}’s readme from ServerOS",
+                "Add {$machine->name}’s readme from Bastion",
                 "{$workspace->name} as code",
                 implode("\n", [
-                    "ServerOS wrote {$workspace->name} out as files from what it runs now. This adds {$path}, the readme of {$machine->name}.",
+                    "Bastion wrote {$workspace->name} out as files from what it runs now. This adds {$path}, the readme of {$machine->name}.",
                     '',
                     'Merging this changes nothing on your servers.',
                 ]),

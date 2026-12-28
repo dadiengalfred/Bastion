@@ -86,7 +86,7 @@ final class TailscaleProvider extends Provider
         $machines = TailscaleDevice::query()->where('integration_id', $integration->id)->whereNotNull('machine_id')->count();
 
         return match (true) {
-            $machines > 0 => $devices === 1 ? self::t('1 device, :machines on ServerOS', ['machines' => $machines]) : self::t(':count devices, :machines on ServerOS', ['count' => $devices, 'machines' => $machines]),
+            $machines > 0 => $devices === 1 ? self::t('1 device, :machines on Bastion', ['machines' => $machines]) : self::t(':count devices, :machines on Bastion', ['count' => $devices, 'machines' => $machines]),
             $devices === 1 => self::t('1 device'),
             default => self::t(':count devices', ['count' => $devices]),
         };
@@ -120,8 +120,8 @@ final class TailscaleProvider extends Provider
         };
         if ($joined > 0) {
             $out[] = $joined === 1
-                ? self::t('ServerOS put 1 machine on the tailnet with a one-off key.')
-                : self::t('ServerOS put :count machines on the tailnet with one-off keys.', ['count' => $joined]);
+                ? self::t('Bastion put 1 machine on the tailnet with a one-off key.')
+                : self::t('Bastion put :count machines on the tailnet with one-off keys.', ['count' => $joined]);
         }
 
         return $out;
@@ -134,8 +134,8 @@ final class TailscaleProvider extends Provider
         $out = [];
         if ($machines > 0) {
             $out[] = $machines === 1
-                ? self::t('1 machine stays on the tailnet, but ServerOS stops showing its address and can’t take it off.')
-                : self::t(':count machines stay on the tailnet, but ServerOS stops showing their addresses and can’t take them off.', ['count' => $machines]);
+                ? self::t('1 machine stays on the tailnet, but Bastion stops showing its address and can’t take it off.')
+                : self::t(':count machines stay on the tailnet, but Bastion stops showing their addresses and can’t take them off.', ['count' => $machines]);
         }
         if ($active > 0) {
             $out[] = $active === 1

@@ -32,7 +32,7 @@ import type { AiBrand } from '@/lib/aiBrands';
 import { onWorkspace } from '@/lib/workspaceRoute';
 import agentsRoutes from '@/routes/workspace/agents';
 
-// The Agents side of ServerOS: its own sidebar, like a chat app's. A new
+// The Agents side of Bastion: its own sidebar, like a chat app's. A new
 // task, then every task by when it last moved, then what agents run on.
 const {
     collapsed = false,

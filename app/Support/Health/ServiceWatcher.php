@@ -71,7 +71,7 @@ class ServiceWatcher
                 $this->alert($machine, $key, $name, 'service.down', "{$name} stopped on {$machine->name}", [
                     $service['status'] === 'failed'
                         ? 'It was running and has now failed.'
-                        : 'It was running and has now stopped, and nobody stopped it from ServerOS.',
+                        : 'It was running and has now stopped, and nobody stopped it from Bastion.',
                     'Its logs usually say why: a crash, running out of memory, or a bad config after a change.',
                 ], true);
                 $sent++;

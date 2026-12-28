@@ -108,7 +108,7 @@ JS;
                 'Timeout' => 30,
                 'Architectures' => [$arch],
                 'Environment' => $env,
-                'Description' => 'ServerOS: '.mb_substr($app->name, 0, 200),
+                'Description' => 'Bastion: '.mb_substr($app->name, 0, 200),
                 'Tags' => ['serveros:app' => $app->slug],
             ]));
             $app->remember(['function_name' => $name]);
@@ -121,7 +121,7 @@ JS;
         $this->settled($api, $region, $name);
 
         $version = (string) ($api->lambda($region, 'POST', $path.'/versions', [
-            'Description' => 'ServerOS deploy #'.$deployment->number.($deployment->commit ? ' ('.substr($deployment->commit, 0, 7).')' : ''),
+            'Description' => 'Bastion deploy #'.$deployment->number.($deployment->commit ? ' ('.substr($deployment->commit, 0, 7).')' : ''),
         ])['Version'] ?? '');
         if ($version === '' || $version === '$LATEST') {
             throw new ServerlessFailed(__('Lambda didn’t publish a version.'));
@@ -139,7 +139,7 @@ JS;
             $host = (string) parse_url($url, PHP_URL_HOST);
             $this->createDistribution($app, $api, CloudFrontConfig::lambdaApp(
                 'serveros-'.$app->id.'-'.now()->getTimestamp(),
-                'ServerOS: '.$app->name,
+                'Bastion: '.$app->name,
                 $host,
                 $this->hostFunction($app, $api),
             ));
@@ -197,7 +197,7 @@ JS;
             if (! $e->is('ResourceNotFoundException')) {
                 throw $e;
             }
-            $api->lambda($region, 'POST', $path, ['Name' => self::ALIAS, 'FunctionVersion' => $version, 'Description' => 'What ServerOS serves']);
+            $api->lambda($region, 'POST', $path, ['Name' => self::ALIAS, 'FunctionVersion' => $version, 'Description' => 'What Bastion serves']);
         }
     }
 
@@ -238,7 +238,7 @@ JS;
         return $url;
     }
 
-    /** The role every ServerOS function in the account runs as: it may only write its logs. */
+    /** The role every Bastion function in the account runs as: it may only write its logs. */
     private function role(ServerlessApp $app, AwsApi $api): string
     {
         if (($known = $app->resource('role_arn')) !== null) {
@@ -252,7 +252,7 @@ JS;
             }
             $arn = $api->iam('CreateRole', [
                 'RoleName' => self::ROLE,
-                'Description' => 'ServerOS: what serverless apps run as. It may only write their logs.',
+                'Description' => 'Bastion: what serverless apps run as. It may only write their logs.',
                 'AssumeRolePolicyDocument' => (string) json_encode([
                     'Version' => '2012-10-17',
                     'Statement' => [['Effect' => 'Allow', 'Principal' => ['Service' => 'lambda.amazonaws.com'], 'Action' => 'sts:AssumeRole']],

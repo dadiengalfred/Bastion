@@ -15,13 +15,13 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'Set Name ID format to EmailAddress. To send groups, add a group attribute statement named groups.',
                 ),
                 trans(
-                    'Open Show Advanced Settings and set Assertion Encryption to Encrypted. Pick AES256-GCM as the encryption algorithm (not the CBC ones, which ServerOS refuses) and RSA-OAEP as the key transport algorithm, then upload the encryption certificate from below.',
+                    'Open Show Advanced Settings and set Assertion Encryption to Encrypted. Pick AES256-GCM as the encryption algorithm (not the CBC ones, which Bastion refuses) and RSA-OAEP as the key transport algorithm, then upload the encryption certificate from below.',
                 ),
                 trans(
                     'Assign people to the app, then copy its metadata URL from the Sign On tab into the box below.',
                 ),
                 trans(
-                    'To log out of Okta too, paste Okta’s single logout URL into IdP logout URL below and save. Then in Okta, tick Enable Single Logout, paste the SLS URL into Single Logout URL and the entity ID into SP Issuer, and upload ServerOS’s signing certificate.',
+                    'To log out of Okta too, paste Okta’s single logout URL into IdP logout URL below and save. Then in Okta, tick Enable Single Logout, paste the SLS URL into Single Logout URL and the entity ID into SP Issuer, and upload Bastion’s signing certificate.',
                 ),
             ];
         case 'okta:oidc':
@@ -31,7 +31,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                 ),
                 trans('Paste the redirect URI into Sign-in redirect URIs.'),
                 trans(
-                    'Paste the post-logout redirect URI into Sign-out redirect URIs, so logging out of ServerOS logs out of Okta too.',
+                    'Paste the post-logout redirect URI into Sign-out redirect URIs, so logging out of Bastion logs out of Okta too.',
                 ),
                 trans(
                     'Copy the client ID and secret below. The issuer is your Okta address, like https://acme.okta.com.',
@@ -52,7 +52,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'To send groups, add a group claim under Attributes & Claims. Entra sends group IDs, so map those IDs to roles.',
                 ),
                 trans(
-                    'Leave Token encryption off: Entra only encrypts with AES-CBC, which ServerOS refuses, so turn off Require encrypted assertions below instead. Entra signs every assertion, and the connection still checks that.',
+                    'Leave Token encryption off: Entra only encrypts with AES-CBC, which Bastion refuses, so turn off Require encrypted assertions below instead. Entra signs every assertion, and the connection still checks that.',
                 ),
                 trans(
                     'Copy the App Federation Metadata Url into the box below, and assign people or groups to the app.',
@@ -67,7 +67,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'Paste the redirect URI there, then add a client secret under Certificates & secrets.',
                 ),
                 trans(
-                    'Add the post-logout redirect URI as another Web redirect URI, so people come back to ServerOS after logging out of Entra.',
+                    'Add the post-logout redirect URI as another Web redirect URI, so people come back to Bastion after logging out of Entra.',
                 ),
                 trans(
                     'The issuer is https://login.microsoftonline.com/your-tenant-id/v2.0.',
@@ -104,7 +104,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'The issuer is https://accounts.google.com. Google doesn’t send groups this way, so everyone gets the default role. Use SAML for groups.',
                 ),
                 trans(
-                    'Google has no logout endpoint for apps, so logging out of ServerOS doesn’t log you out of Google.',
+                    'Google has no logout endpoint for apps, so logging out of Bastion doesn’t log you out of Google.',
                 ),
             ];
         case 'keycloak:saml':
@@ -116,7 +116,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'Add the ACS URL to Valid redirect URIs, set Name ID format to email, and turn on Force name ID format.',
                 ),
                 trans(
-                    'Under Keys, turn on Encrypt assertions and import the encryption certificate from below. Keycloak’s default, AES-256-GCM, is what ServerOS takes; leave it as it is.',
+                    'Under Keys, turn on Encrypt assertions and import the encryption certificate from below. Keycloak’s default, AES-256-GCM, is what Bastion takes; leave it as it is.',
                 ),
                 trans(
                     'For logout, turn on Front channel logout and paste the SLS URL into Logout Service POST Binding URL and Logout Service Redirect Binding URL under Advanced.',
@@ -134,7 +134,7 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
                     'Paste the redirect URI into Valid redirect URIs and the post-logout redirect URI into Valid post logout redirect URIs.',
                 ),
                 trans(
-                    'Paste the back-channel logout URL into Backchannel logout URL, with Backchannel logout session required on. Signing out in Keycloak then signs out of ServerOS too.',
+                    'Paste the back-channel logout URL into Backchannel logout URL, with Backchannel logout session required on. Signing out in Keycloak then signs out of Bastion too.',
                 ),
                 trans(
                     'The issuer is https://your-keycloak/realms/your-realm. Copy the client secret from Credentials.',
@@ -143,22 +143,22 @@ export function ssoGuide(provider: SsoProvider, type: SsoType): string[] {
         case 'other:oidc':
             return [
                 trans(
-                    'Register ServerOS as a web app at your identity provider, with the redirect URI below.',
+                    'Register Bastion as a web app at your identity provider, with the redirect URI below.',
                 ),
                 trans(
-                    'Copy its issuer URL, client ID and secret below. ServerOS reads the rest from the issuer.',
+                    'Copy its issuer URL, client ID and secret below. Bastion reads the rest from the issuer.',
                 ),
                 trans(
                     'To map roles, have it send a groups claim in the ID token.',
                 ),
                 trans(
-                    'If it supports OpenID Connect Back-Channel Logout, give it the back-channel logout URL, so logging out there logs out of ServerOS too.',
+                    'If it supports OpenID Connect Back-Channel Logout, give it the back-channel logout URL, so logging out there logs out of Bastion too.',
                 ),
             ];
         default:
             return [
                 trans(
-                    'Add ServerOS as a SAML app at your identity provider, with the ACS URL and entity ID below, or our metadata URL.',
+                    'Add Bastion as a SAML app at your identity provider, with the ACS URL and entity ID below, or our metadata URL.',
                 ),
                 trans(
                     'Have it send the email as the NameID or an email attribute, and groups in a groups attribute.',

@@ -31,7 +31,7 @@ final class GetSiteTraffic extends Tool
             .'collecting says whether the machine counts traffic at all (it’s off by default and turned on in the machine’s settings), blocked says why it can’t when it can’t. No IP addresses, user agents, countries or devices are kept. '
             .'app is the name it was deployed as (list_deploys shows them), app:<name>, or one of its services. '
             .'For a site the machine’s own web servers serve (nginx, Apache, Caddy or Traefik, on the machine or in a container), pass site instead: its key from list_site_traffic (like nginx.shop.example.com or caddy.any). '
-            .'Those are counted read-only from the access logs the config already writes; existing.timed says whether their log format records response times (p50 and p95 are null when not), existing.shared that several sites write one log without saying which, so they’re counted together, and existing.unlogged that the site writes no log ServerOS can read (change_site_logging can start one when existing.canChange).';
+            .'Those are counted read-only from the access logs the config already writes; existing.timed says whether their log format records response times (p50 and p95 are null when not), existing.shared that several sites write one log without saying which, so they’re counted together, and existing.unlogged that the site writes no log Bastion can read (change_site_logging can start one when existing.canChange).';
     }
 
     public function inputSchema(): array
@@ -99,8 +99,8 @@ final class GetSiteTraffic extends Tool
             'note' => match (true) {
                 $state['blocked'] !== null => $state['blocked'],
                 ! $state['collecting'] => 'The machine doesn’t count traffic. Turn it on in the machine’s settings, under Traffic.',
-                $site['unlogged'] === 'off' => ExistingSites::where($site).' writes no access log for this site, so there’s nothing to count.'.($state['existing']['canChange'] ? ' change_site_logging can add a log of ServerOS’s own to its config.' : ($site['container'] !== null ? ' Turn on its access log in the container’s config.' : '')),
-                $site['unlogged'] === 'elsewhere' => 'This site’s log goes to syslog or the journal, which ServerOS can’t read. Point it at a file to count its visits.',
+                $site['unlogged'] === 'off' => ExistingSites::where($site).' writes no access log for this site, so there’s nothing to count.'.($state['existing']['canChange'] ? ' change_site_logging can add a log of Bastion’s own to its config.' : ($site['container'] !== null ? ' Turn on its access log in the container’s config.' : '')),
+                $site['unlogged'] === 'elsewhere' => 'This site’s log goes to syslog or the journal, which Bastion can’t read. Point it at a file to count its visits.',
                 ! $report['hasData'] => 'No visits counted in this range yet. They show up within a couple of minutes of the first one.',
                 default => null,
             },

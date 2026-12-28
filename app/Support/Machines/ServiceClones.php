@@ -17,7 +17,7 @@ final class ServiceClones
         return match (true) {
             ! str_starts_with((string) ($service['key'] ?? ''), 'docker:') => 'Only containers can be cloned for now.',
             ! DaemonJobQueue::canClone($machine) => 'This machine’s daemon is too old to clone services. It updates itself, or run “sudo serverosd update” on the server.',
-            ! ($service['managed'] ?? false) => 'Adopt this service first so ServerOS can control it.',
+            ! ($service['managed'] ?? false) => 'Adopt this service first so Bastion can control it.',
             default => app(DaemonJobQueue::class)->unavailable($machine),
         };
     }

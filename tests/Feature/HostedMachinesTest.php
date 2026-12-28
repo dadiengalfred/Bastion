@@ -77,7 +77,7 @@ test('a package’s machine joins without using the allowance, and doesn’t cou
 
 test('a package’s machine can join again as the same record, with a fresh server behind it', function () {
     $workspace = hostedFullWorkspace();
-    $machine = new Machine(['name' => 'ServerOS agents', 'ip_address' => '0.0.0.0', 'provider' => 'Latitude.sh', 'environment' => 'production', 'services_count' => 0]);
+    $machine = new Machine(['name' => 'Bastion agents', 'ip_address' => '0.0.0.0', 'provider' => 'Latitude.sh', 'environment' => 'production', 'services_count' => 0]);
     $machine->workspace()->associate($workspace);
     $machine->hosted_by = 'serveros-agents';
     $machine->save();
@@ -93,7 +93,7 @@ test('a package’s machine can join again as the same record, with a fresh serv
 
     $machine->refresh();
     expect(Machine::query()->where('hosted_by', 'serveros-agents')->count())->toBe(1)
-        ->and($machine->name)->toBe('ServerOS agents')
+        ->and($machine->name)->toBe('Bastion agents')
         ->and($machine->uid)->not->toBe($uid)
         ->and($machine->inventory)->toBeNull()
         ->and($machine->disconnected_at)->toBeNull()

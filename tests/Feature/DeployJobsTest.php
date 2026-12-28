@@ -50,7 +50,7 @@ test('a deploy the person stopped waiting on still records how it really ended',
 
     $job->refresh();
     expect($job->state)->toBe('succeeded')->and($job->error)->toBeNull()
-        ->and($job->log)->toBe(['building', 'Health check passed', 'The machine finished it after ServerOS stopped waiting: this is how it went.']);
+        ->and($job->log)->toBe(['building', 'Health check passed', 'The machine finished it after Bastion stopped waiting: this is how it went.']);
 
     // A finished job is still final.
     deployJobUpdate($machine, $job->id, ['state' => 'failed']);

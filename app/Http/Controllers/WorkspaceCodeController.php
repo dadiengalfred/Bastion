@@ -77,7 +77,7 @@ class WorkspaceCodeController extends Controller
 
         $found = collect($github->repositoriesFor($workspace))->first(fn (array $repository) => strcasecmp($repository['name'], $data['repo']) === 0);
         if ($found === null) {
-            throw ValidationException::withMessages(['repo' => __('Pick one of the repositories ServerOS’s GitHub App can reach.')]);
+            throw ValidationException::withMessages(['repo' => __('Pick one of the repositories Bastion’s GitHub App can reach.')]);
         }
         $branch = ($data['branch'] ?? '') ?: CodeRepository::BRANCH;
         if ($found['branch'] !== '' && strcasecmp($found['branch'], $branch) === 0) {
@@ -124,7 +124,7 @@ class WorkspaceCodeController extends Controller
         }
         $token = $github->writeTokenFor($workspace, $repository['owner'], $repository['name']);
         if ($token === null) {
-            return $fail(__('ServerOS’s GitHub App can’t write to :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
+            return $fail(__('Bastion’s GitHub App can’t write to :repo. Check what it can reach in Settings › GitHub.', ['repo' => $repository['repo']]));
         }
 
         $export = CodeScreens::export($workspace);
@@ -141,10 +141,10 @@ class WorkspaceCodeController extends Controller
                 $repository['branch'],
                 $files,
                 CodeRepository::prune($repository['folder']),
-                "Write {$workspace->name} as code from ServerOS",
+                "Write {$workspace->name} as code from Bastion",
                 "{$workspace->name} as code",
                 implode("\n", [
-                    "ServerOS wrote {$workspace->name} out as files from what it runs now: {$export['machines']} machines, {$export['services']} services and {$export['monitors']} monitors, in {$where}.",
+                    "Bastion wrote {$workspace->name} out as files from what it runs now: {$export['machines']} machines, {$export['services']} services and {$export['monitors']} monitors, in {$where}.",
                     '',
                     'Secrets are written as references, never their values. Merging this changes nothing on your servers.',
                 ]),

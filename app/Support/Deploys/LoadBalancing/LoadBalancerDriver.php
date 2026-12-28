@@ -47,7 +47,7 @@ abstract class LoadBalancerDriver
     abstract public function sync(AppLoadBalancer $lb, Machine $entry, string $app, array $origins, ?User $user = null): LoadBalancerSyncResult;
 
     /**
-     * Tears down any external resources ServerOS created for this app when
+     * Tears down any external resources Bastion created for this app when
      * scaling turns off, the driver changes, or the app is removed.
      */
     public function remove(AppLoadBalancer $lb, Machine $entry, string $app, ?User $user = null): void {}

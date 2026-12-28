@@ -19,7 +19,7 @@ class DeploymentController extends Controller
 
     public function index(Workspace $workspace): Response
     {
-        // ServerOS's agent machines live on the Agents side, as on Services.
+        // Bastion's agent machines live on the Agents side, as on Services.
         $jobs = DaemonJob::query()
             ->whereIn('machine_id', $workspace->countedMachines()->select('id'))
             ->whereIn('kind', DaemonJob::LONG_KINDS)

@@ -20,7 +20,7 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\FakeOpenBao;
 
-const OPENBAO_HTTPS_ONLY = 'ServerOS connects to OpenBao only over https, and this address uses http. Use the https:// address OpenBao answers at, like https://bao.example.com:8200.';
+const OPENBAO_HTTPS_ONLY = 'Bastion connects to OpenBao only over https, and this address uses http. Use the https:// address OpenBao answers at, like https://bao.example.com:8200.';
 
 beforeEach(function () {
     Sleep::fake();
@@ -515,12 +515,12 @@ test('a performance standby is an OpenBao like any other', function () {
     Http::assertSent(fn (HttpRequest $r) => str_contains($r->url(), '/sys/health?') && str_contains($r->url(), 'perfstandbyok=true'));
 });
 
-test('a certificate ServerOS doesn’t trust is said in words about the certificate, without trying again', function () {
+test('a certificate Bastion doesn’t trust is said in words about the certificate, without trying again', function () {
     $bao = FakeOpenBao::install();
     $bao->untrusted = true;
     $workspace = Workspace::factory()->create();
 
-    openBaoConnect($workspace)->assertSessionHasErrors(['credentials.url' => 'ServerOS doesn’t trust that address’s certificate. Use an address whose certificate is from a public authority, like Let’s Encrypt, and names that host.']);
+    openBaoConnect($workspace)->assertSessionHasErrors(['credentials.url' => 'Bastion doesn’t trust that address’s certificate. Use an address whose certificate is from a public authority, like Let’s Encrypt, and names that host.']);
     expect(serialize(session('errors')))->not->toContain('bao.example.com');
 
     expect($bao->called())->toBe(['GET sys/health']);

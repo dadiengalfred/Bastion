@@ -19,12 +19,12 @@ class ServerCardController extends Controller
 
         return self::card([
             'name' => McpServer::NAME,
-            'title' => 'ServerOS',
+            'title' => 'Bastion',
             'version' => McpServer::VERSION,
             'description' => 'Run the servers you already own: machines, the apps and services on them, deploys, logs, uptime monitors, status pages, backups, OS updates and workflows. Each workspace has its own server, signed in with OAuth.',
             'websiteUrl' => $site,
             'documentationUrl' => 'https://docs.'.$domain.'/guides/ai-apps',
-            'serverInfo' => ['name' => McpServer::NAME, 'title' => 'ServerOS', 'version' => McpServer::VERSION],
+            'serverInfo' => ['name' => McpServer::NAME, 'title' => 'Bastion', 'version' => McpServer::VERSION],
             'remotes' => [[
                 'type' => 'streamable-http',
                 'url' => Dashboard::root().'/{workspace}/mcp',

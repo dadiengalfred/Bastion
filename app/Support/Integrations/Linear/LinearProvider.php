@@ -35,7 +35,7 @@ final class LinearProvider extends Provider implements RoutesIncidents
             new ConnectField(
                 key: 'api_key',
                 label: self::t('Personal API key'),
-                help: self::t('In Linear, open Settings › Security & access › Personal API keys and make a key. ServerOS opens, comments on and closes issues as you.'),
+                help: self::t('In Linear, open Settings › Security & access › Personal API keys and make a key. Bastion opens, comments on and closes issues as you.'),
                 link: 'https://linear.app/settings/account/security',
                 linkLabel: self::t('Open Linear settings'),
                 placeholder: 'lin_api_…',
@@ -218,7 +218,7 @@ final class LinearProvider extends Provider implements RoutesIncidents
         return match ($event->action) {
             'open' => $this->open($integration, $client, $event, $incident),
             'update' => $this->comment($client, $incident, $this->body($event)),
-            'resolve' => $this->close($integration, $client, $incident, trim(((string) $event->input('note')).' ServerOS closed this issue.')),
+            'resolve' => $this->close($integration, $client, $incident, trim(((string) $event->input('note')).' Bastion closed this issue.')),
             default => ['skipped' => true],
         };
     }
@@ -253,7 +253,7 @@ final class LinearProvider extends Provider implements RoutesIncidents
                 'projectId' => $s['project']['id'] ?? null,
                 'labelIds' => isset($s['label']['id']) ? [$s['label']['id']] : null,
                 'title' => mb_substr($event->subject, 0, 255),
-                'description' => $this->body($event)."\n\nOpened by ServerOS. It comments here and closes this when it’s fixed.",
+                'description' => $this->body($event)."\n\nOpened by Bastion. It comments here and closes this when it’s fixed.",
                 'priority' => ($event->payload['critical'] ?? true) ? 1 : 2,
             ], fn ($v) => $v !== null)]);
             $issue = is_array($created['issueCreate']['issue'] ?? null) ? $created['issueCreate']['issue'] : null;
@@ -323,7 +323,7 @@ final class LinearProvider extends Provider implements RoutesIncidents
         $lines = array_map('strval', array_values((array) ($event->payload['lines'] ?? [])));
         $url = (string) ($event->payload['url'] ?? '');
 
-        return trim(implode("\n\n", $lines).($url !== '' ? "\n\n[Open in ServerOS]({$url})" : ''));
+        return trim(implode("\n\n", $lines).($url !== '' ? "\n\n[Open in Bastion]({$url})" : ''));
     }
 
     private function client(Integration $integration): LinearClient

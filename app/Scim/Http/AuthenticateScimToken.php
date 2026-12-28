@@ -29,7 +29,7 @@ class AuthenticateScimToken
 
             return Scim::error(401, $secret === null
                 ? 'Send the workspace’s SCIM token as a bearer token: Authorization: Bearer scim_…'
-                : 'That SCIM token is invalid, has been revoked, or is for another workspace.', null, ['WWW-Authenticate' => 'Bearer realm="ServerOS SCIM"']);
+                : 'That SCIM token is invalid, has been revoked, or is for another workspace.', null, ['WWW-Authenticate' => 'Bearer realm="Bastion SCIM"']);
         }
 
         $workspace = $token->workspace;

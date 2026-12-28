@@ -46,10 +46,10 @@ const args = computed(() => ({
 type Filter = 'all' | 'machines' | 'other';
 const filter = ref<Filter>('all');
 const devices = computed(() => account?.devices ?? []);
-const onServerOS = computed(() => devices.value.filter((d) => d.machine));
+const onBastion = computed(() => devices.value.filter((d) => d.machine));
 const shown = computed(() =>
     filter.value === 'machines'
-        ? onServerOS.value
+        ? onBastion.value
         : filter.value === 'other'
           ? devices.value.filter((d) => !d.machine)
           : devices.value,
@@ -59,23 +59,23 @@ const pills = computed(() => [
     {
         value: 'machines' as const,
         label: trans('Machines'),
-        count: onServerOS.value.length,
+        count: onBastion.value.length,
     },
     {
         value: 'other' as const,
         label: trans('Other devices'),
-        count: devices.value.length - onServerOS.value.length,
+        count: devices.value.length - onBastion.value.length,
     },
 ]);
 const meta = computed(() =>
     account
         ? devices.value.length === 1
-            ? trans('1 device, :machines on ServerOS', {
-                  machines: String(onServerOS.value.length),
+            ? trans('1 device, :machines on Bastion', {
+                  machines: String(onBastion.value.length),
               })
-            : trans(':count devices, :machines on ServerOS', {
+            : trans(':count devices, :machines on Bastion', {
                   count: String(devices.value.length),
-                  machines: String(onServerOS.value.length),
+                  machines: String(onBastion.value.length),
               })
         : null,
 );
@@ -374,7 +374,7 @@ const fieldClass =
                         <span v-else class="text-[12px]/4 text-fg-muted">{{
                             device.external
                                 ? $t('Shared with you')
-                                : $t('Not in ServerOS')
+                                : $t('Not in Bastion')
                         }}</span>
                     </span>
                 </li>
@@ -447,7 +447,7 @@ const fieldClass =
                     <DialogDescription class="text-[13px]/5 text-fg-tertiary">
                         {{
                             $t(
-                                'ServerOS installs Tailscale on each one with a one-off key that runs out in minutes, then links the device that turns up.',
+                                'Bastion installs Tailscale on each one with a one-off key that runs out in minutes, then links the device that turns up.',
                             )
                         }}
                     </DialogDescription>

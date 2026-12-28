@@ -75,7 +75,7 @@ test('an OpenAI-compatible API needs an address and a model, and only it takes a
     Http::assertNothingSent();
 });
 
-test('on ServerOS cloud the address must be https and must not point into a private network', function (string $url, string $error) {
+test('on Bastion cloud the address must be https and must not point into a private network', function (string $url, string $error) {
     Http::fake();
     $workspace = Workspace::factory()->onPlan(Plan::Pro)->create();
 
@@ -188,7 +188,7 @@ test('moving to another address checks the saved key there first', function () {
     Http::assertSent(fn (Request $r) => $r->url() === 'https://api.deepseek.com/models' && $r->header('Authorization')[0] === 'Bearer sk-or-v1-theirs');
 });
 
-test('server fixes run on the OpenAI-compatible API, not on ServerOS’s model', function () {
+test('server fixes run on the OpenAI-compatible API, not on Bastion’s model', function () {
     $workspace = Workspace::factory()->onPlan(Plan::Pro)->create();
     customAiKey($workspace, 'https://api.deepseek.com', 'deepseek-chat');
     $machine = Machine::factory()->for($workspace)->create(['name' => 'web-1']);

@@ -109,7 +109,7 @@ function answerDatabaseJob(DaemonJob $job, array|string $output, int $code = 0, 
     ])->save();
 }
 
-test('the Database tab is offered for database containers ServerOS manages, and nothing else', function () {
+test('the Database tab is offered for database containers Bastion manages, and nothing else', function () {
     [$workspace, , $url] = databaseMachine();
     $tab = fn (string $key) => $this->actingAs($workspace->owner)->get($url.$key);
 
@@ -122,7 +122,7 @@ test('the Database tab is offered for database containers ServerOS manages, and 
     $this->actingAs($workspace->owner)->postJson($url.'docker:ddd444ddd444/database', ['action' => 'tables'])
         ->assertStatus(409);
     $this->actingAs($workspace->owner)->postJson($url.'docker:eee555eee555/database', ['action' => 'tables'])
-        ->assertStatus(409)->assertJson(['error' => 'Adopt this service first so ServerOS can control it.']);
+        ->assertStatus(409)->assertJson(['error' => 'Adopt this service first so Bastion can control it.']);
 });
 
 test('opening a database needs machine access, two-factor and an unlock', function () {
@@ -397,7 +397,7 @@ test('a daemon too old for databases on the machine itself is asked to update, w
 
     $this->actingAs($owner)->postJson($url.'systemd:postgresql@16-main.service/database', ['action' => 'tables'])
         ->assertStatus(409)
-        ->assertJsonPath('error', "Update the ServerOS daemon on {$machine->name} to open databases installed on the machine itself. Containers work on any version.");
+        ->assertJsonPath('error', "Update the Bastion daemon on {$machine->name} to open databases installed on the machine itself. Containers work on any version.");
     $this->actingAs($owner)->postJson($url.'docker:aaa111aaa111/database', ['action' => 'tables'])->assertAccepted();
 });
 

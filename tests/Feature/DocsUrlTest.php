@@ -13,7 +13,7 @@ test('docs links go to the docs site when the install has one, and to serveros.c
 
     $router->setRoutes(new RouteCollection);
     try {
-        expect(DocsUrl::page('guides', 'api'))->toBe('https://docs.serveros.com/guides/api');
+        expect(DocsUrl::page('guides', 'api'))->toBe('https://github.com/dadiengalfred/Bastion/tree/main/docs');
     } finally {
         $router->setRoutes($routes);
     }

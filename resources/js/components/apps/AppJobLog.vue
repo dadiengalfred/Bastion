@@ -349,7 +349,7 @@ function copy(text: string): void {
                     :loading="stopping"
                     :title="
                         $t(
-                            'ServerOS asks the machine to cancel it, and stops waiting for it.',
+                            'Bastion asks the machine to cancel it, and stops waiting for it.',
                         )
                     "
                     @click="stop"

@@ -22,7 +22,7 @@ watchEffect(() => {
             : {
                   title: trans('Enter your code'),
                   description: trans(
-                      'Open your authenticator app and enter the 6-digit code for ServerOS.',
+                      'Open your authenticator app and enter the 6-digit code for Bastion.',
                   ),
               },
     );

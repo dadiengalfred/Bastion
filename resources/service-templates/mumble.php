@@ -14,7 +14,7 @@ return [
     'env' => [
         ['key' => 'MUMBLE_SUPERUSER_PASSWORD', 'label' => 'SuperUser password', 'default' => '{random:24}', 'secret' => true],
         ['key' => 'MUMBLE_CONFIG_SERVER_PASSWORD', 'label' => 'Join password', 'hint' => 'Leave empty for an open server.'],
-        ['key' => 'MUMBLE_CONFIG_WELCOMETEXT', 'label' => 'Welcome message', 'default' => 'Welcome! Hosted with ServerOS.'],
+        ['key' => 'MUMBLE_CONFIG_WELCOMETEXT', 'label' => 'Welcome message', 'default' => 'Welcome! Hosted with Bastion.'],
         ['key' => 'MUMBLE_CONFIG_USERS', 'label' => 'Max users', 'default' => '100'],
     ],
     'files' => [

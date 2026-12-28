@@ -9,7 +9,7 @@ class GrantAdmin extends Command
 {
     protected $signature = 'admin:grant {email : The account to make an admin} {--revoke : Take admin away instead}';
 
-    protected $description = 'Let someone open the ServerOS admin pages (or stop them)';
+    protected $description = 'Let someone open the Bastion admin pages (or stop them)';
 
     public function handle(): int
     {

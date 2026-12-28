@@ -47,7 +47,7 @@ onMounted(() => {
         :title="$t('The panel’s address')"
         :description="
             $t(
-                'Where you and your team open ServerOS. Workspaces open on its subdomains, like acme.panel.example.com.',
+                'Where you and your team open Bastion. Workspaces open on its subdomains, like acme.panel.example.com.',
             )
         "
     />

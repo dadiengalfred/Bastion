@@ -1,4 +1,4 @@
-// ServerOS: zips a folder for Lambda, following links (pnpm's node_modules)
+// Bastion: zips a folder for Lambda, following links (pnpm's node_modules)
 // and keeping file modes, with nothing but Node itself.
 //   node zip.mjs <dir> <out.zip>
 import {

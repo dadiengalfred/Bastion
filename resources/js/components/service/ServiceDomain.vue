@@ -183,7 +183,7 @@ function cloudflareLine(entry: CloudflareDomain): string {
     }
 
     return trans(
-        'In your Cloudflare account :account, not pointed by ServerOS yet',
+        'In your Cloudflare account :account, not pointed by Bastion yet',
         {
             account: entry.account ?? '',
         },

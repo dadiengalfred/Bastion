@@ -134,7 +134,7 @@ final class GrafanaPush
             $response = Http::timeout(self::TIMEOUT)->connectTimeout(5)
                 ->withOptions($options)
                 ->withBasicAuth($instance, $token)
-                ->withHeaders(['User-Agent' => 'ServerOS'])
+                ->withHeaders(['User-Agent' => 'Bastion'])
                 ->acceptJson()
                 ->withBody((string) json_encode(WorkspaceMetrics::otlp($workspace, $series, now()->getTimestamp()), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 'application/json')
                 ->post($url);

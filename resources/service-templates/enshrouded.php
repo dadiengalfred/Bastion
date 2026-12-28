@@ -12,7 +12,7 @@ return [
     'health' => null,
     'notes' => 'Uses UDP port 15637, open to the internet. Players find it by this machine’s IP and that port.',
     'env' => [
-        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'ServerOS Enshrouded'],
+        ['key' => 'SERVER_NAME', 'label' => 'Server name', 'default' => 'Bastion Enshrouded'],
         ['key' => 'SERVER_PASSWORD', 'label' => 'Server password', 'default' => '{random:10}', 'secret' => true],
         ['key' => 'SERVER_SLOTS', 'label' => 'Slots', 'default' => '16', 'hint' => 'Up to 16.'],
     ],

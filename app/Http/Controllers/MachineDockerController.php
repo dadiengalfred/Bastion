@@ -94,7 +94,7 @@ class MachineDockerController extends Controller
         $request->validate(['confirm' => ['accepted']], ['confirm.accepted' => __('Confirm you want Docker installed on this machine.')]);
 
         if (! DaemonJobQueue::canDeployBuild($machine)) {
-            return response()->json(['error' => __('Its ServerOS daemon is too old to install Docker. Update it from the machine’s page first, or run “curl -fsSL https://get.docker.com | sh” on it as root.')], 409);
+            return response()->json(['error' => __('Its Bastion daemon is too old to install Docker. Update it from the machine’s page first, or run “curl -fsSL https://get.docker.com | sh” on it as root.')], 409);
         }
         if (($reason = $queue->unavailable($machine)) !== null) {
             return response()->json(['error' => $reason], 409);
@@ -127,7 +127,7 @@ class MachineDockerController extends Controller
     private static function unavailable(Machine $machine, DaemonJobQueue $queue): ?string
     {
         if (! DaemonJobQueue::canManageImages($machine)) {
-            return __('Its ServerOS daemon is too old to list images and volumes. Update it from the machine’s page first.');
+            return __('Its Bastion daemon is too old to list images and volumes. Update it from the machine’s page first.');
         }
 
         return $queue->unavailable($machine);

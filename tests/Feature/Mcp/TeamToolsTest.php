@@ -241,7 +241,7 @@ test('invite_member invites by email with a role, sends the email and records it
         $mail = $notification->toMail($notifiable);
 
         return $notifiable->routes['mail'] === 'sam@example.com'
-            && $mail->subject === 'Join Northwind on ServerOS'
+            && $mail->subject === 'Join Northwind on Bastion'
             && WorkspaceInvitation::findByToken($notification->plainToken)?->is($invitation);
     });
     expect($result['text'])->not->toContain($plainToken)->not->toContain($invitation->token);

@@ -160,7 +160,7 @@ const statusLabel: Record<string, string> = {
                     >
                         {{
                             $t(
-                                'ServerOS reads your :platform projects and shows what each one becomes here. Nothing moves and nothing on your machines changes yet.',
+                                'Bastion reads your :platform projects and shows what each one becomes here. Nothing moves and nothing on your machines changes yet.',
                                 { platform: platformName },
                             )
                         }}
@@ -271,7 +271,7 @@ const statusLabel: Record<string, string> = {
                             class="text-[12px]/4 text-(--ds-text-muted)"
                             >{{
                                 $t(
-                                    'In Coolify, turn on the API under Settings, Advanced, then make a token under Keys & Tokens, API tokens, with read and read:sensitive. ServerOS only reads with it.',
+                                    'In Coolify, turn on the API under Settings, Advanced, then make a token under Keys & Tokens, API tokens, with read and read:sensitive. Bastion only reads with it.',
                                 )
                             }}</span
                         >
@@ -280,7 +280,7 @@ const statusLabel: Record<string, string> = {
                             class="text-[12px]/4 text-(--ds-text-muted)"
                             >{{
                                 $t(
-                                    'In Dokploy, go to Settings, Profile, API keys and make one as an owner or admin. ServerOS only reads with it.',
+                                    'In Dokploy, go to Settings, Profile, API keys and make one as an owner or admin. Bastion only reads with it.',
                                 )
                             }}</span
                         >

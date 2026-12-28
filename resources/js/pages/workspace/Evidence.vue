@@ -286,7 +286,7 @@ function since(item: AccessItem): string {
             >
                 {{
                     $t(
-                        'A pack for SOC 2 or ISO 27001, made from what ServerOS already records: how fast security fixes went on, who has access and the reviews of it, every change and deploy, and your backups.',
+                        'A pack for SOC 2 or ISO 27001, made from what Bastion already records: how fast security fixes went on, who has access and the reviews of it, every change and deploy, and your backups.',
                     )
                 }}
             </p>
@@ -299,7 +299,7 @@ function since(item: AccessItem): string {
             <p class="text-[14px]/5 font-medium text-fg-primary">
                 {{
                     selfHosted
-                        ? $t('Evidence packs need a ServerOS license')
+                        ? $t('Evidence packs need the paid edition')
                         : $t('Evidence packs are part of paid workspaces')
                 }}
             </p>

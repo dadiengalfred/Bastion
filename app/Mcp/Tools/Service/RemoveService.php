@@ -29,11 +29,11 @@ final class RemoveService extends Tool
     public function description(): string
     {
         return 'Removes a service from its machine: a container, or a systemd service (on a daemon new enough). This can’t be undone: tell the person exactly what will go (and whether data will), get their go-ahead, then pass confirm set to the service’s name on the machine exactly (foundAs in list_services, which the dashboard asks to type too). '
-            .'Created by ServerOS (managedBy in get_service): its containers stop and are deleted, and if it belongs to a Compose project (details.composeProject), everything in that project goes with it; delete_data also deletes its volumes for good. '
+            .'Created by Bastion (managedBy in get_service): its containers stop and are deleted, and if it belongs to a Compose project (details.composeProject), everything in that project goes with it; delete_data also deletes its volumes for good. '
             .'Adopted: only that one container goes, nothing else in its Compose project. Its Docker volumes are kept unless delete_data and delete_adopted_volumes are both true; folders on the machine it uses (bind mounts) are never touched. '
             .'A systemd service stops, won’t start at boot, and its unit file is deleted if it was made on the machine (a package’s stays; uninstall the package to remove it completely); its files and data are never touched, so delete_data doesn’t apply. Units the machine needs (SSH, Docker, systemd’s own) are refused. '
-            .'Discovered only (not adopted): it is adopted first, and the removal follows once that succeeds; the job returned is the adopt. Parts of ServerOS itself are refused. Needs an online machine. Returns the job; pass wait (up to 25 seconds) or follow it with get_job. '
-            .'An app whose deploys all failed (it never ran, so it has no container; get_app shows lastFailure) is removed from ServerOS straight away, with no job: pass its app name as service and as confirm. Its settings go, and deploying the same name later starts fresh.';
+            .'Discovered only (not adopted): it is adopted first, and the removal follows once that succeeds; the job returned is the adopt. Parts of Bastion itself are refused. Needs an online machine. Returns the job; pass wait (up to 25 seconds) or follow it with get_job. '
+            .'An app whose deploys all failed (it never ran, so it has no container; get_app shows lastFailure) is removed from Bastion straight away, with no job: pass its app name as service and as confirm. Its settings go, and deploying the same name later starts fresh.';
     }
 
     public function inputSchema(): array
@@ -84,7 +84,7 @@ final class RemoveService extends Tool
             return [
                 'service' => ['key' => "app:{$app}", 'name' => $app, 'machine' => ['id' => $machine->id, 'name' => $machine->name]],
                 'removed' => true,
-                'note' => "{$app} never ran on {$machine->name}, so it was removed from ServerOS: its settings and page are gone. Deploying the same name again starts fresh.",
+                'note' => "{$app} never ran on {$machine->name}, so it was removed from Bastion: its settings and page are gone. Deploying the same name again starts fresh.",
             ];
         }
         [$machine, $service] = ServiceWork::find($context, $data);
@@ -94,7 +94,7 @@ final class RemoveService extends Tool
         if (! $container && ! (str_starts_with($key, 'systemd:') && DaemonJobQueue::canRemoveSystemd($machine))) {
             throw new ToolError(str_starts_with($key, 'systemd:')
                 ? "{$machine->name}’s daemon is too old to remove a systemd service. It updates itself, or run “sudo serverosd update” on the machine."
-                : 'ServerOS can only remove containers and systemd services.');
+                : 'Bastion can only remove containers and systemd services.');
         }
         if (! $container && ($data['delete_data'] ?? false)) {
             throw new ToolError('A systemd service has no volumes: removing it never touches its files or data. Leave delete_data out.');

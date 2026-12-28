@@ -29,7 +29,7 @@ import settingsRoutes from '@/routes/workspace/settings';
 import welcomeRoutes from '@/routes/workspace/welcome';
 import type { Workspace } from '@/types';
 
-// The welcome steps a new workspace goes through before its dashboard: what it runs, what ServerOS
+// The welcome steps a new workspace goes through before its dashboard: what it runs, what Bastion
 // should do on its servers, then connecting the first one. It's laid out like serveros.com's sign-up
 // and onboarding (the form on the navy, the pixel band beside it showing the part of the dashboard
 // each step is about), so a self-hosted panel starts the same way. There's no plan to pick.
@@ -126,7 +126,7 @@ function show(next: Step): void {
 
 // ---- 1. about ---------------------------------------------------------------
 
-// What ServerOS does on their servers (step 2), set from what they run until they change it.
+// What Bastion does on their servers (step 2), set from what they run until they change it.
 const control = ref<PolicySettings>({
     ...(props.answers.control ??
         props.presets[props.answers.segment ?? 'own'] ??
@@ -540,7 +540,7 @@ onBeforeUnmount(() =>
                     />
                     <span
                         class="text-[19px]/[22px] font-semibold tracking-[-0.03em]"
-                        >ServerOS</span
+                        >Bastion</span
                     >
                 </span>
                 <button type="button" class="wl-quiet" @click="signOut">
@@ -591,7 +591,7 @@ onBeforeUnmount(() =>
                         <p class="wl-lede">
                             {{
                                 $t(
-                                    'We’ll set ServerOS up to match. You can change it later.',
+                                    'We’ll set Bastion up to match. You can change it later.',
                                 )
                             }}
                         </p>
@@ -733,13 +733,13 @@ onBeforeUnmount(() =>
                         </p>
                     </section>
 
-                    <!-- 2. What ServerOS should do -->
+                    <!-- 2. What Bastion should do -->
                     <section
                         v-else-if="step === 'control'"
                         aria-labelledby="wl-control"
                     >
                         <h1 id="wl-control" class="wl-title">
-                            {{ $t('What should ServerOS do?') }}
+                            {{ $t('What should Bastion do?') }}
                         </h1>
                         <p class="wl-lede">
                             {{
@@ -1162,7 +1162,7 @@ onBeforeUnmount(() =>
     --wl-ground: #14131e;
     --wl-surface: #1a1927;
     --wl-sunk: #0f0e18;
-    --wl-royal: #4455d9;
+    --wl-royal: #f05a28;
     --wl-muted: #8b8e98;
     --wl-soft: #b4b6c0;
     --wl-ok: #7ee2a8;
@@ -1271,8 +1271,8 @@ onBeforeUnmount(() =>
 }
 @media (hover: hover) and (pointer: fine) {
     .wl-btn-primary:hover:not(:disabled) {
-        background: #5566e3;
-        border-color: #5566e3;
+        background: #f3703f;
+        border-color: #f3703f;
     }
     .wl-btn-secondary:hover:not(:disabled) {
         filter: brightness(1.12);
@@ -1352,7 +1352,7 @@ onBeforeUnmount(() =>
     transition: background-color 150ms var(--wl-ease);
 }
 .wl-option:has(:checked) {
-    background: rgb(68 85 217 / 0.14);
+    background: rgb(240 90 40 / 0.14);
 }
 .wl-option:has(:focus-visible) {
     outline: 2px solid var(--wl-muted);

@@ -31,7 +31,7 @@ final class BuildSettings
 
     public const string IMAGE = 'image';
 
-    // ServerOS's own Dockerfile for a framework (a template's files).
+    // Bastion's own Dockerfile for a framework (a template's files).
     public const string TEMPLATE = 'template';
 
     /** What a person can choose. A template's own Dockerfile is only ever kept. */
@@ -564,7 +564,7 @@ final class BuildSettings
 
     /**
      * Every setting's value a spec holds, from `env` and `build.args`,
-     * without the ones ServerOS adds itself.
+     * without the ones Bastion adds itself.
      *
      * @param  array<string, mixed>  $spec
      * @return array<string, string>

@@ -28,7 +28,7 @@ final class SetMachineIcon extends Tool
 
     public function description(): string
     {
-        return 'Sets the icon shown next to a machine in the panel, from a public https:// image URL (PNG, JPEG, WebP or GIF, up to 2 MB and 4000×4000 pixels; not SVG). ServerOS downloads it once and keeps its own copy, replacing any icon the machine had. Use the image file’s own address (not a page that shows it, and not one that redirects). Returns the new icon’s URL.';
+        return 'Sets the icon shown next to a machine in the panel, from a public https:// image URL (PNG, JPEG, WebP or GIF, up to 2 MB and 4000×4000 pixels; not SVG). Bastion downloads it once and keeps its own copy, replacing any icon the machine had. Use the image file’s own address (not a page that shows it, and not one that redirects). Returns the new icon’s URL.';
     }
 
     public function inputSchema(): array

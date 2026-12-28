@@ -168,7 +168,7 @@ test('setting up backups makes an R2 bucket, its lifecycle rules and an account 
     $token = $this->r2->madeToken();
     $tokenId = array_key_last($this->r2->made);
     expect($token['kind'])->toBe('account')
-        ->and($token['name'])->toBe('ServerOS backups serveros-acme-backups')
+        ->and($token['name'])->toBe('Bastion backups serveros-acme-backups')
         ->and($token['policies'])->toBe([[
             'effect' => 'allow',
             'resources' => ["com.cloudflare.edge.r2.bucket.{$account}_eu_serveros-acme-backups" => '*'],
@@ -280,7 +280,7 @@ test('a bucket name already in the account gets a number, and a clash on create 
         ->and(IntegrationBucket::query()->sole()->bucket)->toBe($names[1]);
 });
 
-test('disconnecting with the keys ticked deletes the account token ServerOS made and leaves the bucket', function () {
+test('disconnecting with the keys ticked deletes the account token Bastion made and leaves the bucket', function () {
     $workspace = r2Workspace();
     $integration = r2Account($workspace);
     r2SetUp($workspace, $integration)->assertSessionHasNoErrors();
@@ -288,7 +288,7 @@ test('disconnecting with the keys ticked deletes the account token ServerOS made
 
     $this->delete($workspace->url('/integrations/'.$integration->id), ['choices' => ['keys'], 'confirm' => 'Acme'])
         ->assertRedirect()
-        ->assertInertiaFlash('toast.message', 'Disconnected Acme and deleted 1 key ServerOS made. The buckets and backups stay at Cloudflare R2.');
+        ->assertInertiaFlash('toast.message', 'Disconnected Acme and deleted 1 key Bastion made. The buckets and backups stay at Cloudflare R2.');
 
     expect($this->r2->called())->toContain('DELETE accounts/'.FakeR2::ACCOUNT.'/tokens/'.$bucket->key_id)
         ->and($this->r2->made)->toBe([])

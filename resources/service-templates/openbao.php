@@ -10,7 +10,7 @@ return [
     'web' => true,
     'port_editable' => true,
     'health' => '/v1/sys/health?uninitcode=200&sealedcode=200',
-    'notes' => 'Open /ui to initialise it and save the unseal keys and root token somewhere safe: they are shown once, and ServerOS never sees them. It starts sealed after every restart, so unseal it again from the UI. To connect it under Integrations, give it a domain, then make a key-value mount, a read-only policy and an AppRole: docs/openbao.md in the panel repository has the commands.',
+    'notes' => 'Open /ui to initialise it and save the unseal keys and root token somewhere safe: they are shown once, and Bastion never sees them. It starts sealed after every restart, so unseal it again from the UI. To connect it under Integrations, give it a domain, then make a key-value mount, a read-only policy and an AppRole: docs/openbao.md in the panel repository has the commands.',
     'env' => [],
     'files' => [
         'compose.yaml' => <<<'YAML'
@@ -41,7 +41,7 @@ storage "raft" {
 # No TLS here: the machine's proxy has the certificate. OpenBao listens on
 # every interface in its container, since Docker forwards the published port
 # to the container's own address, so on the machine itself it answers plain
-# http. ServerOS connects it only over https.
+# http. Bastion connects it only over https.
 listener "tcp" {
   address     = "0.0.0.0:8200"
   tls_disable = true

@@ -153,7 +153,7 @@ async function confirm(): Promise<void> {
                     />
                     <span>{{
                         $t(
-                            'It has no Elastic IP, so it comes back with a new public IP address. ServerOS keeps working with it, but DNS records and firewalls that use :ip need the new one.',
+                            'It has no Elastic IP, so it comes back with a new public IP address. Bastion keeps working with it, but DNS records and firewalls that use :ip need the new one.',
                             { ip: cloud.server.ipv4 ?? '' },
                         )
                     }}</span>

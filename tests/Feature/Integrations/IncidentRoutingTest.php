@@ -181,7 +181,7 @@ test('a monitor going down pages once with a stable dedup key and a link back, a
         ->and($trigger['payload']['source'])->toBe('https://shop.example.com/')
         ->and($trigger['payload']['custom_details']['details'])->toContain('Connection refused')
         ->and($trigger['links'][0]['href'])->toBe($workspace->url('/monitors/'.$monitor->id))
-        ->and($trigger['client'])->toBe('ServerOS')
+        ->and($trigger['client'])->toBe('Bastion')
         ->and(IntegrationIncident::query()->whereNotNull('open_key')->count())->toBe(1);
 
     irUp($monitor);
@@ -194,7 +194,7 @@ test('a monitor going down pages once with a stable dedup key and a link back, a
         ->and(IntegrationIncident::query()->count())->toBe(2);
 
     $lines = Activity::query()->whereIn('action', ['integration.incident_open', 'integration.incident_resolve'])->oldest('id')->get()->map(fn ($a) => ActivityLine::sentence($a))->all();
-    expect($lines)->toBe(['ServerOS opened Shop is down in PagerDuty', 'ServerOS closed Shop is down in PagerDuty', 'ServerOS opened Shop is down in PagerDuty']);
+    expect($lines)->toBe(['Bastion opened Shop is down in PagerDuty', 'Bastion closed Shop is down in PagerDuty', 'Bastion opened Shop is down in PagerDuty']);
 
     $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$integration->id))
         ->assertInertia(fn (Assert $page) => $page
@@ -345,7 +345,7 @@ test('only people who manage machines change what pages, send tests or retry, an
         ->and(Activity::query()->where('action', 'like', 'integration.%')->count())->toBe(0);
 });
 
-test('disconnecting PagerDuty resolves the alerts ServerOS left open', function () {
+test('disconnecting PagerDuty resolves the alerts Bastion left open', function () {
     $pagerduty = FakePagerDuty::install();
     $workspace = Workspace::factory()->create();
     $integration = irAccount($workspace, 'pagerduty');
@@ -416,7 +416,7 @@ test('a monitor that stays down opens one Linear issue, and its recovery comment
         ->and($issue['input']['title'])->toBe('Shop is down')
         ->and($issue['input']['priority'])->toBe(1)
         ->and($issue['input']['description'])->toContain('Connection refused')
-        ->and($issue['input']['description'])->toContain('[Open in ServerOS]('.$workspace->url('/monitors/'.$monitor->id).')');
+        ->and($issue['input']['description'])->toContain('[Open in Bastion]('.$workspace->url('/monitors/'.$monitor->id).')');
 
     $incident = IntegrationIncident::query()->sole();
     expect($incident->external_key)->toBe('ENG-101')->and($incident->external_url)->toBe('https://linear.app/acme/issue/ENG-101');

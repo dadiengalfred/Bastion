@@ -11,7 +11,7 @@ use App\Support\Workflows\ReleaseSpec;
 
 /**
  * What an agent task starts from, when it's started from something that went
- * wrong: a failed deploy, a machine's logs, a monitor that's down. ServerOS
+ * wrong: a failed deploy, a machine's logs, a monitor that's down. Bastion
  * already has the evidence, so the agent gets it without anyone pasting logs.
  *
  * A ref is job:<uuid>, logs:<machine>[:<service key>] or monitor:<id>.

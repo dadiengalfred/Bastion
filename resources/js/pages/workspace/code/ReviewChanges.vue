@@ -242,7 +242,7 @@ function retry(): void {
                     >
                         {{
                             $t(
-                                'ServerOS can’t apply changes from code yet. Make them in the panel for now.',
+                                'Bastion can’t apply changes from code yet. Make them in the panel for now.',
                             )
                         }}
                     </TooltipContent>
@@ -635,7 +635,7 @@ function retry(): void {
                     >
                         {{
                             $t(
-                                'ServerOS can’t read checks on this repository.',
+                                'Bastion can’t read checks on this repository.',
                             ) + ' '
                         }}<a
                             :href="pullRequest.url + '/checks'"
@@ -669,7 +669,7 @@ function retry(): void {
                         v-if="pullRequest.reviews === null"
                         class="text-[12px]/[18px] text-fg-tertiary"
                     >
-                        {{ $t('ServerOS couldn’t read the reviews.') }}
+                        {{ $t('Bastion couldn’t read the reviews.') }}
                     </p>
                     <p
                         v-else-if="!pullRequest.reviews.length"

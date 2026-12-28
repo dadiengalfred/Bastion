@@ -64,52 +64,52 @@ const label = computed(() => {
 const written = computed(() => {
     void now.value;
     if (writing.value)
-        return trans('ServerOS is writing this from what’s running now');
+        return trans('Bastion is writing this from what’s running now');
     const at = props.readme?.generatedAt;
 
     return at
-        ? trans('Written by ServerOS from what’s running now · updated :ago', {
+        ? trans('Written by Bastion from what’s running now · updated :ago', {
               ago: timeAgo(at),
           })
-        : trans('Written by ServerOS from what’s running now');
+        : trans('Written by Bastion from what’s running now');
 });
 
 const about = computed(() => {
     const name = props.machineName;
     if (writing.value)
         return trans(
-            'ServerOS is reading :name’s processes, ports, config files and disks, and writing this in plain English.',
+            'Bastion is reading :name’s processes, ports, config files and disks, and writing this in plain English.',
             { name },
         );
     switch (props.readme?.reason) {
         case 'no_model':
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks. There’s no AI model on this panel, so it wrote the words itself. Add a key in Settings › AI and MCP for plainer English.',
+                'Bastion read :name’s processes, ports, config files and disks. There’s no AI model on this panel, so it wrote the words itself. Add a key in Settings › AI and MCP for plainer English.',
                 { name },
             );
         case 'quota':
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks. This hour’s Ask AI messages were used up, so it wrote the words itself. It tries again when something changes.',
+                'Bastion read :name’s processes, ports, config files and disks. This hour’s Ask AI messages were used up, so it wrote the words itself. It tries again when something changes.',
                 { name },
             );
         case 'error':
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks, but couldn’t get an answer from the AI model, so it wrote the words itself.',
+                'Bastion read :name’s processes, ports, config files and disks, but couldn’t get an answer from the AI model, so it wrote the words itself.',
                 { name },
             );
         case 'rejected':
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks. The AI model’s answer didn’t match the facts, so ServerOS wrote the words itself.',
+                'Bastion read :name’s processes, ports, config files and disks. The AI model’s answer didn’t match the facts, so Bastion wrote the words itself.',
                 { name },
             );
         case 'slow':
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks. The AI model is taking a while, so these are ServerOS’s own words for now.',
+                'Bastion read :name’s processes, ports, config files and disks. The AI model is taking a while, so these are Bastion’s own words for now.',
                 { name },
             );
         default:
             return trans(
-                'ServerOS read :name’s processes, ports, config files and disks, and wrote this in plain English. It updates itself when something changes.',
+                'Bastion read :name’s processes, ports, config files and disks, and wrote this in plain English. It updates itself when something changes.',
                 { name },
             );
     }
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
             >
                 {{
                     $t(
-                        'ServerOS writes this readme after its first look around :name. It shows up here once the daemon reports what’s running.',
+                        'Bastion writes this readme after its first look around :name. It shows up here once the daemon reports what’s running.',
                         { name: machineName },
                     )
                 }}
@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
                         class="px-4 py-3.5 text-[13px]/5 text-fg-muted"
                     >
                         {{
-                            $t('ServerOS didn’t find any services on :name.', {
+                            $t('Bastion didn’t find any services on :name.', {
                                 name: machineName,
                             })
                         }}
@@ -486,7 +486,7 @@ onBeforeUnmount(() => {
                         class="px-4 py-3.5 text-[13px]/5 text-fg-muted"
                     >
                         {{
-                            $t('ServerOS didn’t find any data on :name.', {
+                            $t('Bastion didn’t find any data on :name.', {
                                 name: machineName,
                             })
                         }}
@@ -570,7 +570,7 @@ onBeforeUnmount(() => {
                     >
                         {{
                             $t(
-                                'Nothing ServerOS can see needs fixing on :name.',
+                                'Nothing Bastion can see needs fixing on :name.',
                                 { name: machineName },
                             )
                         }}

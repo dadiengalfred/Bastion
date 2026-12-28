@@ -1,4 +1,4 @@
-# ServerOS, self-hosted: the panel with PostgreSQL 16 and Redis, from one
+# Bastion, self-hosted: the panel with PostgreSQL 16 and Redis, from one
 # image. The install script (docker/self-hosted/install.sh) puts this file and a
 # .env next to it in /opt/serveros; see docs/self-hosting.md.
 #
@@ -26,7 +26,7 @@ x-panel: &panel
     environment: &panel-env
         SERVEROS_EDITION: self-hosted
         SERVEROS_DOMAIN: ${SERVEROS_DOMAIN:?Set SERVEROS_DOMAIN in .env}
-        APP_NAME: ${APP_NAME:-ServerOS}
+        APP_NAME: ${APP_NAME:-Bastion}
         APP_ENV: production
         APP_DEBUG: 'false'
         APP_KEY: ${APP_KEY:?Set APP_KEY in .env}

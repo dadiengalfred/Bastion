@@ -25,8 +25,8 @@ final class GetService extends Tool
 
     public function description(): string
     {
-        return 'Returns one service on a machine as its page in ServerOS shows it: the service (key, name, status, managed, container, image, ports, group, latest stats), details (compose project, restart policy, version, user, working directory, executable, config files, any warning), links (where its ports open, on a local test node), usage over a window (range: 15m, 1h (default), 6h or 24h; averages, peaks, latest, network rates and a 12-point trend), its recent jobs (start, stop, restart, logs, commands, adopt, remove, and deploys of an app), and app (for an app ServerOS deployed from code: repo or upload, commit, domains, when). '
-            .'controls says what can be done now: whether it is adopted, whether the machine can take work, and why not. Refer to the service by key, name, the label given in ServerOS, or a deployed app’s name.';
+        return 'Returns one service on a machine as its page in Bastion shows it: the service (key, name, status, managed, container, image, ports, group, latest stats), details (compose project, restart policy, version, user, working directory, executable, config files, any warning), links (where its ports open, on a local test node), usage over a window (range: 15m, 1h (default), 6h or 24h; averages, peaks, latest, network rates and a 12-point trend), its recent jobs (start, stop, restart, logs, commands, adopt, remove, and deploys of an app), and app (for an app Bastion deployed from code: repo or upload, commit, domains, when). '
+            .'controls says what can be done now: whether it is adopted, whether the machine can take work, and why not. Refer to the service by key, name, the label given in Bastion, or a deployed app’s name.';
     }
 
     public function inputSchema(): array
@@ -78,7 +78,7 @@ final class GetService extends Tool
                 'unavailable' => $unavailable,
                 'note' => match (true) {
                     ! $canManage => 'Your role can look but not act on services.',
-                    ! $service['managed'] => 'ServerOS found this service but doesn’t control it yet: adopt_service adopts it (it changes nothing about the service itself).',
+                    ! $service['managed'] => 'Bastion found this service but doesn’t control it yet: adopt_service adopts it (it changes nothing about the service itself).',
                     default => null,
                 },
             ],

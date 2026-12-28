@@ -49,7 +49,7 @@ const props = defineProps<{
         weeklySummary: boolean;
         getsAlerts: boolean;
     };
-    /** Whether they get ServerOS's emails about updates and offers; null where it isn't asked (self-hosted). */
+    /** Whether they get Bastion's emails about updates and offers; null where it isn't asked (self-hosted). */
     marketingEmails: boolean | null;
     /** Sample phone alerts, with the phone layout on (SERVEROS_MOBILE). */
     pushTests?: { key: string; message: PhoneNotification }[] | null;
@@ -332,7 +332,7 @@ function saveMarketingEmails(on: boolean): void {
     <Tile
         v-if="props.marketingEmails !== null"
         id="news"
-        :title="$t('Emails from ServerOS')"
+        :title="$t('Emails from Bastion')"
         :description="$t('Only for you, in every workspace.')"
         :icon="Mail"
     >
@@ -344,7 +344,7 @@ function saveMarketingEmails(on: boolean): void {
                 <span class="text-xs/4 text-(--ds-text-muted)">
                     {{
                         $t(
-                            'Occasional emails about ServerOS updates, new features, community events and exclusive offers.',
+                            'Occasional emails about Bastion updates, new features, community events and exclusive offers.',
                         )
                     }}
                 </span>

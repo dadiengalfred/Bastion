@@ -35,8 +35,8 @@ class PanelUpdateController extends Controller
         $available = PanelUpdates::available();
         Inertia::flash('toast', match (true) {
             ! $check['reached'] => ['type' => 'warning', 'message' => __('Couldn’t reach :host to check for updates.', ['host' => (string) parse_url((string) config('serveros.updates.feed_url'), PHP_URL_HOST)])],
-            $available !== null => ['type' => 'success', 'message' => __('ServerOS :version is out.', ['version' => $available['version']])],
-            default => ['type' => 'success', 'message' => __('ServerOS is up to date.')],
+            $available !== null => ['type' => 'success', 'message' => __('Bastion :version is out.', ['version' => $available['version']])],
+            default => ['type' => 'success', 'message' => __('Bastion is up to date.')],
         });
 
         return back();

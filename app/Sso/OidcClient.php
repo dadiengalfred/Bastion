@@ -107,7 +107,7 @@ final class OidcClient
         $header = $this->header($token);
         $alg = $header['alg'] ?? null;
         if (! is_string($alg) || ! in_array($alg, self::ALGORITHMS, true)) {
-            throw new SsoException('The logout token isn’t signed in a way ServerOS accepts.', 'alg '.(is_string($alg) ? $alg : 'missing').'.');
+            throw new SsoException('The logout token isn’t signed in a way Bastion accepts.', 'alg '.(is_string($alg) ? $alg : 'missing').'.');
         }
         if (isset($header['typ']) && ! in_array(strtolower((string) $header['typ']), ['logout+jwt', 'jwt'], true)) {
             throw new SsoException('That isn’t a logout token.', 'typ is '.json_encode($header['typ']).'.');
@@ -242,7 +242,7 @@ final class OidcClient
         $header = $this->header($idToken);
         $alg = $header['alg'] ?? null;
         if (! is_string($alg) || ! in_array($alg, self::ALGORITHMS, true)) {
-            throw new SsoException('The provider signed the sign-in in a way ServerOS doesn’t accept.', 'ID token algorithm '.(is_string($alg) ? $alg : 'missing').' isn’t allowed. Use RS256 or ES256.');
+            throw new SsoException('The provider signed the sign-in in a way Bastion doesn’t accept.', 'ID token algorithm '.(is_string($alg) ? $alg : 'missing').' isn’t allowed. Use RS256 or ES256.');
         }
         $kid = is_string($header['kid'] ?? null) ? $header['kid'] : null;
 

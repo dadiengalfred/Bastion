@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('serverless_domains', function (Blueprint $table) {
-            // The records ServerOS put in a connected Cloudflare zone for the domain, and how each went.
+            // The records Bastion put in a connected Cloudflare zone for the domain, and how each went.
             $table->json('dns')->nullable()->after('records');
         });
     }

@@ -13,9 +13,9 @@ use App\Support\Integrations\IntegrationFailed;
  * The DNS records an AWS app's custom domain needs (ACM's validation record,
  * and the name pointed at CloudFront), put in for the person when the name is
  * in a zone of a connected Cloudflare account. The same rules as the rest of
- * ServerOS's Cloudflare DNS: a record already there with the right value is
+ * Bastion's Cloudflare DNS: a record already there with the right value is
  * left as it is, one pointing elsewhere is left alone and said so, and only
- * records ServerOS made are ever changed or deleted. They're DNS only (not
+ * records Bastion made are ever changed or deleted. They're DNS only (not
  * proxied): ACM can't validate through the proxy, and CloudFront is the CDN.
  *
  * @phpstan-type Entry array{type: string, name: string, content: string, zone: string, zoneId: string, integration: int, recordId: string|null, created: bool, status: string, error: string|null}
@@ -32,7 +32,7 @@ final class ServerlessDns
 
     public function __construct(private readonly CloudflareDns $dns, private readonly CloudflareProvider $provider) {}
 
-    /** Puts the domain's records in its Cloudflare zone, and takes out ones ServerOS made that it no longer needs. */
+    /** Puts the domain's records in its Cloudflare zone, and takes out ones Bastion made that it no longer needs. */
     public function sync(ServerlessDomain $domain, int $workspaceId): void
     {
         $before = collect($domain->dns ?? [])->keyBy(fn (array $entry) => self::key($entry['type'], $entry['name']));
@@ -60,7 +60,7 @@ final class ServerlessDns
         }
     }
 
-    /** Takes out the records ServerOS made for a domain that's going. Ones it found there stay. */
+    /** Takes out the records Bastion made for a domain that's going. Ones it found there stay. */
     public function forget(ServerlessDomain $domain): void
     {
         foreach ($domain->dns ?? [] as $entry) {
@@ -95,7 +95,7 @@ final class ServerlessDns
                     return [...$entry, 'recordId' => (string) $existing['id'], 'created' => ($previous['recordId'] ?? null) === $existing['id'] && ($previous['created'] ?? false)];
                 }
             }
-            // One ServerOS made before, for a value that's changed since: it's ours to change.
+            // One Bastion made before, for a value that's changed since: it's ours to change.
             $ours = $previous !== null && $previous['created'] && $previous['recordId'] !== null
                 ? collect($there)->firstWhere('id', $previous['recordId'])
                 : null;
@@ -105,7 +105,7 @@ final class ServerlessDns
                 return [...$entry, 'recordId' => $previous['recordId'], 'created' => true];
             }
             if ($there !== []) {
-                return [...$entry, 'status' => self::CLASH, 'error' => __('Cloudflare already has a record for :name (:type) that points somewhere else. ServerOS left it: change it to this value, or delete it, then check again.', ['type' => (string) $there[0]['type'], 'name' => $entry['name']])];
+                return [...$entry, 'status' => self::CLASH, 'error' => __('Cloudflare already has a record for :name (:type) that points somewhere else. Bastion left it: change it to this value, or delete it, then check again.', ['type' => (string) $there[0]['type'], 'name' => $entry['name']])];
             }
 
             $made = $client->post('zones/'.rawurlencode($zoneId).'/dns_records', [

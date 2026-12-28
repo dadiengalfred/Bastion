@@ -45,10 +45,10 @@ const open = defineModel<boolean>('open', { default: false });
                             {{
                                 requestUrl
                                     ? $t(
-                                          'You can’t connect it from ServerOS yet. Ask for it and we’ll use the requests to pick what we build next.',
+                                          'You can’t connect it from Bastion yet. Ask for it and we’ll use the requests to pick what we build next.',
                                       )
                                     : $t(
-                                          'You can’t connect it from ServerOS yet.',
+                                          'You can’t connect it from Bastion yet.',
                                       )
                             }}
                         </DialogDescription>

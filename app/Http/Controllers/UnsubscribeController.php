@@ -106,7 +106,7 @@ class UnsubscribeController extends Controller
         return match ($list) {
             'alerts' => [
                 'ask' => "Stop alert emails from {$name}?",
-                'askBody' => 'You won’t be emailed when something breaks in this workspace. Its other owners and admins still will be, and the problems still show in ServerOS.',
+                'askBody' => 'You won’t be emailed when something breaks in this workspace. Its other owners and admins still will be, and the problems still show in Bastion.',
                 'doneTitle' => 'Alert emails are off',
                 'doneBody' => "You won’t get alert emails from {$name}. You can turn them back on, or pick only some kinds, in its settings.",
                 'settings' => $workspace ? $workspace->url('/settings') : null,
@@ -133,7 +133,7 @@ class UnsubscribeController extends Controller
                 'settings' => null,
             ],
             default => [
-                'ask' => 'Unsubscribe from ServerOS emails?',
+                'ask' => 'Unsubscribe from Bastion emails?',
                 'askBody' => 'We’ll stop emailing '.($email ?? 'you').', apart from emails about your account, like resetting a password.',
                 'doneTitle' => 'You’re unsubscribed',
                 'doneBody' => 'We won’t email '.($email ?? 'you').' again, apart from emails about your account.',

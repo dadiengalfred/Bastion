@@ -40,7 +40,7 @@ final class SsoSignIn
         DB::transaction(function () use ($connection, $profile, $user): void {
             $taken = $connection->identities()->where('subject', $profile->subject)->lockForUpdate()->first();
             if ($taken !== null && $taken->user_id !== $user->id) {
-                throw new SsoException('That sign-in is linked to a different ServerOS account. Ask an admin of '.$connection->workspace->name.' for help.');
+                throw new SsoException('That sign-in is linked to a different Bastion account. Ask an admin of '.$connection->workspace->name.' for help.');
             }
             if ($taken === null && $connection->identities()->where('user_id', $user->id)->exists()) {
                 throw self::linkedElsewhere($connection);
@@ -106,7 +106,7 @@ final class SsoSignIn
     private static function linkedElsewhere(WorkspaceSsoConnection $connection): SsoException
     {
         return new SsoException(
-            "Your ServerOS account is already linked to a different {$connection->name} sign-in. Ask an admin of {$connection->workspace->name} for help.",
+            "Your Bastion account is already linked to a different {$connection->name} sign-in. Ask an admin of {$connection->workspace->name} for help.",
             'The account is linked to another subject on this connection.',
         );
     }

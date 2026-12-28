@@ -173,7 +173,7 @@ class ServerlessAppController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $atProvider
             ? __('Removing :name and what it made at its provider. A CloudFront distribution takes a few minutes to go.', ['name' => $app->name])
-            : __('Removing :name from ServerOS. What it made at its provider stays.', ['name' => $app->name])]);
+            : __('Removing :name from Bastion. What it made at its provider stays.', ['name' => $app->name])]);
 
         return to_route('workspace.serverless.index', ['workspace' => $workspace->slug]);
     }
@@ -278,7 +278,7 @@ class ServerlessAppController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $domain->refresh()->state === ServerlessDomain::ACTIVE
             ? __(':domain is on :app.', ['domain' => $hostname, 'app' => $app->name])
-            : __('Add the DNS records shown for :domain. ServerOS checks every few minutes.', ['domain' => $hostname])]);
+            : __('Add the DNS records shown for :domain. Bastion checks every few minutes.', ['domain' => $hostname])]);
 
         return back();
     }
@@ -340,7 +340,7 @@ class ServerlessAppController extends Controller
             'env.*.key' => ['required', 'string', 'max:128', 'regex:/^[A-Za-z_][A-Za-z0-9_]*$/', 'not_regex:/^(SERVEROS_|CLOUDFLARE_API_TOKEN$|AWS_)|_PROXY$/i'],
             'env.*.value' => ['nullable', 'string', 'max:8000'],
         ], [
-            'env.*.key.not_regex' => __('Settings can’t start with SERVEROS_ or AWS_, end in _PROXY, or be CLOUDFLARE_API_TOKEN: ServerOS sets those for the build, and builds don’t go through a proxy.'),
+            'env.*.key.not_regex' => __('Settings can’t start with SERVEROS_ or AWS_, end in _PROXY, or be CLOUDFLARE_API_TOKEN: Bastion sets those for the build, and builds don’t go through a proxy.'),
         ], ['integrationId' => __('account'), 'builderMachineId' => __('build machine'), 'baseDir' => __('folder'), 'outputDir' => __('output folder')]);
 
         $machine = Machine::query()->find((int) $data['builderMachineId']);

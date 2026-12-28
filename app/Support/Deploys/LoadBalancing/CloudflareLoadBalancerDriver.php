@@ -47,7 +47,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
 
     public const array TLS_MODES = ['dns01', 'origin_ca', 'tunnel'];
 
-    private const string DNS_COMMENT = 'Managed by ServerOS (load balanced)';
+    private const string DNS_COMMENT = 'Managed by Bastion (load balanced)';
 
     private const int CAPABILITY_MINUTES = 10;
 
@@ -123,7 +123,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
                 'hasLoadBalancing' => $hasLb,
                 'fallbackReason' => $hasLb
                     ? null
-                    : self::t('Cloudflare Load Balancing isn’t enabled on this token or account, so ServerOS will use free proxied multi-origin DNS with automatic failover.'),
+                    : self::t('Cloudflare Load Balancing isn’t enabled on this token or account, so Bastion will use free proxied multi-origin DNS with automatic failover.'),
             ],
         ];
     }
@@ -296,7 +296,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
         // 1. Upsert Account Monitor
         $monitorPayload = [
             'type' => $allTunnels ? 'https' : 'https',
-            'description' => "ServerOS: {$app} ({$entry->name})",
+            'description' => "Bastion: {$app} ({$entry->name})",
             'method' => 'GET',
             'path' => $healthPath,
             'expected_codes' => $expected,
@@ -336,7 +336,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
 
         $poolPayload = [
             'name' => $this->poolName($entry, $app),
-            'description' => "ServerOS pool for {$app}",
+            'description' => "Bastion pool for {$app}",
             'enabled' => true,
             'minimum_origins' => 1,
             'monitor' => $monitorId,
@@ -373,7 +373,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
 
             $lbPayload = [
                 'name' => $hostname,
-                'description' => "ServerOS load balancer for {$app}",
+                'description' => "Bastion load balancer for {$app}",
                 'proxied' => true,
                 'enabled' => true,
                 'default_pools' => [$poolId],
@@ -401,7 +401,7 @@ final class CloudflareLoadBalancerDriver extends LoadBalancerDriver
             $this->clearConflictingManagedDns($entry, $app, $hostname, $client);
         }
 
-        // Remove ServerOS-created multi-origin DNS fallback records only after
+        // Remove Bastion-created multi-origin DNS fallback records only after
         // Zone LBs are live. Records Cloudflare wouldn't delete are kept to try again.
         $leftRecords = $this->cleanupFallbackDnsRecords($client, $zone['id'], $config);
 

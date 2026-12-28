@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 final class AuditContext
 {
-    public const string SUPPORT = 'ServerOS Support';
+    public const string SUPPORT = 'Bastion Support';
 
     /** Chats people act from (buttons and commands), kept as an entry's via. */
     public const array CHATS = ['slack', 'discord', 'telegram', 'teams'];

@@ -13,7 +13,7 @@ defineProps<{ command: string; docker: boolean }>();
 
 <template>
     <StepHeading
-        :title="$t('Set up ServerOS')"
+        :title="$t('Set up Bastion')"
         :description="
             $t(
                 'Enter the setup code to start. Only someone who can get into this server has it.',

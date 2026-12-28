@@ -181,12 +181,12 @@ const statusHint = computed(() => {
     if (!props.store) {
         return selfHosted.value
             ? trans('Not set up. Logs are kept in this panel’s database.')
-            : trans('Not set up. Logs are kept by ServerOS.');
+            : trans('Not set up. Logs are kept by Bastion.');
     }
     if (!props.store.enabled) {
         return selfHosted.value
             ? trans('Off. New lines go to this panel’s database.')
-            : trans('Off. New lines go to ServerOS’s storage.');
+            : trans('Off. New lines go to Bastion’s storage.');
     }
     if (paused.value) {
         return selfHosted.value
@@ -194,11 +194,11 @@ const statusHint = computed(() => {
                   'Paused while the workspace has no license for it. New lines go to this panel’s database.',
               )
             : trans(
-                  'Paused while the workspace isn’t on Scale. New lines go to ServerOS’s storage.',
+                  'Paused while the workspace isn’t on Scale. New lines go to Bastion’s storage.',
               );
     }
     if (props.store.status === 'unreachable') {
-        return trans('ServerOS can’t reach it right now.');
+        return trans('Bastion can’t reach it right now.');
     }
     return props.store.lastOkAt
         ? trans('New lines go to your database. Last worked :when.', {
@@ -232,13 +232,13 @@ async function copyIp(): Promise<void> {
                               'This workspace’s license doesn’t include your own log storage any more, so new lines go to this panel’s database. Lines already in your database stay there. Add a license that includes it and new lines go to your database again.',
                           )
                         : $t(
-                              'Keeping logs in a Postgres database you own needs a ServerOS license.',
+                              'Keeping logs in a Postgres database you own needs the paid edition.',
                           )
                 }}</template>
                 <template v-else>{{
                     paused
                         ? $t(
-                              'Your plan doesn’t include your own log storage any more, so new lines go to ServerOS’s storage, with its daily limit. Lines already in your database stay there. Move to Scale and new lines go to your database again.',
+                              'Your plan doesn’t include your own log storage any more, so new lines go to Bastion’s storage, with its daily limit. Lines already in your database stay there. Move to Scale and new lines go to your database again.',
                           )
                         : $t(
                               'Keeping logs in a Postgres database you own comes with Scale.',
@@ -451,7 +451,7 @@ async function copyIp(): Promise<void> {
                         :label="$t('Allow this address')"
                         :hint="
                             $t(
-                                'ServerOS connects from here. Let it through your firewall on the port above.',
+                                'Bastion connects from here. Let it through your firewall on the port above.',
                             )
                         "
                     >
@@ -489,7 +489,7 @@ async function copyIp(): Promise<void> {
                 <p>
                     {{
                         $t(
-                            'You need Postgres 13 or newer, reachable over SSL, and a user that can CREATE in the public schema. ServerOS makes two tables there: log_entries and log_counts.',
+                            'You need Postgres 13 or newer, reachable over SSL, and a user that can CREATE in the public schema. Bastion makes two tables there: log_entries and log_counts.',
                         )
                     }}
                 </p>
@@ -551,14 +551,14 @@ async function copyIp(): Promise<void> {
                     {{
                         dialogKind === 'remove'
                             ? $t(
-                                  'ServerOS forgets how to reach it. Lines already in that database stay there.',
+                                  'Bastion forgets how to reach it. Lines already in that database stay there.',
                               )
                             : selfHosted
                               ? $t(
                                     'New lines go back to this panel’s database. Lines already in your database stay there, but the panel can’t show them until you turn it on again.',
                                 )
                               : $t(
-                                    'New lines go back to ServerOS’s storage. Lines already in your database stay there, but ServerOS can’t show them until you turn it on again.',
+                                    'New lines go back to Bastion’s storage. Lines already in your database stay there, but Bastion can’t show them until you turn it on again.',
                                 )
                     }}
                 </DialogDescription>

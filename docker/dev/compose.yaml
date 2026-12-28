@@ -1,4 +1,4 @@
-# Local development for the ServerOS panel, for Linux hosts.
+# Local development for the Bastion panel, for Linux hosts.
 # Start it with docker/dev/dev.sh (see docker/dev/README.md).
 #
 # Host networking: the panel and Vite listen on your machine's own

@@ -5,7 +5,7 @@ namespace App\Support\Push;
 use App\Models\Workspace;
 
 /**
- * Sample alerts for trying phone notifications in the ServerOS app: worded the way the real ones
+ * Sample alerts for trying phone notifications in the Bastion app: worded the way the real ones
  * will be, about this workspace's own machines, and opening its own pages when tapped.
  */
 final class TestPushes

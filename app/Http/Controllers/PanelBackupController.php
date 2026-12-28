@@ -42,7 +42,7 @@ class PanelBackupController extends Controller
         $after = PanelBackups::settings();
 
         if ($before !== $after) {
-            Activity::record($workspace, 'panel.backups', 'ServerOS', meta: ['from' => $before, 'to' => $after]);
+            Activity::record($workspace, 'panel.backups', 'Bastion', meta: ['from' => $before, 'to' => $after]);
         } else {
             AuditContext::nothingChanged();
         }
@@ -65,7 +65,7 @@ class PanelBackupController extends Controller
         $made = PanelBackupCipher::makeKey();
         PanelBackups::savePendingKey($made['public']);
         $fingerprint = PanelBackupCipher::fingerprint($made['public']);
-        Activity::record($workspace, 'panel.backup_key_made', 'ServerOS', meta: ['key' => $fingerprint]);
+        Activity::record($workspace, 'panel.backup_key_made', 'Bastion', meta: ['key' => $fingerprint]);
 
         return response()->json(['key' => $made['key'], 'fingerprint' => $fingerprint])
             ->header('Cache-Control', 'no-store');
@@ -98,7 +98,7 @@ class PanelBackupController extends Controller
         }
 
         $fingerprint = PanelBackupCipher::fingerprint($public);
-        Activity::record($workspace, 'panel.backup_key', 'ServerOS', meta: ['key' => $fingerprint, 'replaced' => $offsite['public_key'] !== null]);
+        Activity::record($workspace, 'panel.backup_key', 'Bastion', meta: ['key' => $fingerprint, 'replaced' => $offsite['public_key'] !== null]);
 
         return response()->json(['fingerprint' => $fingerprint])->header('Cache-Control', 'no-store');
     }

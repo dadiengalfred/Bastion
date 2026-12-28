@@ -92,7 +92,7 @@ function rate(part: number, whole: number): string {
     return `${p < 10 ? fixed(p, 1) : Math.round(p)}%`;
 }
 
-/** The site's own log, not the copy ServerOS may have added. */
+/** The site's own log, not the copy Bastion may have added. */
 function ownLog(row: ExistingSiteRow): string {
     const site = row.existing;
     if (!site) return '—';
@@ -236,10 +236,10 @@ const settingsUrl = computed(
                 {{
                     role === 'app'
                         ? $t(
-                              'Turn on Traffic in the machine’s settings to count visits from the access logs your web servers already write. ServerOS only reads them, and visitor IPs never leave the machine.',
+                              'Turn on Traffic in the machine’s settings to count visits from the access logs your web servers already write. Bastion only reads them, and visitor IPs never leave the machine.',
                           )
                         : $t(
-                              'Turn on Traffic in the machine’s settings to count visits to :server’s sites from the access logs it already writes. ServerOS only reads them, and visitor IPs never leave the machine.',
+                              'Turn on Traffic in the machine’s settings to count visits to :server’s sites from the access logs it already writes. Bastion only reads them, and visitor IPs never leave the machine.',
                               { server },
                           )
                 }}
@@ -261,14 +261,14 @@ const settingsUrl = computed(
                 {{
                     traffic.ports?.length
                         ? $t(
-                              'ServerOS counts visits from the web server in front of an app, and none on :name sends requests to it. It may answer on port :port itself, or behind a load balancer elsewhere, where HTTPS hides each request from the machine.',
+                              'Bastion counts visits from the web server in front of an app, and none on :name sends requests to it. It may answer on port :port itself, or behind a load balancer elsewhere, where HTTPS hides each request from the machine.',
                               {
                                   name: machineName,
                                   port: String(traffic.ports[0]),
                               },
                           )
                         : $t(
-                              'ServerOS counts visits from the web server in front of an app, and none on :name sends requests to it.',
+                              'Bastion counts visits from the web server in front of an app, and none on :name sends requests to it.',
                               { name: machineName },
                           )
                 }}
@@ -298,7 +298,7 @@ const settingsUrl = computed(
             <p class="max-w-md text-(--ds-text-muted)">
                 {{
                     $t(
-                        'ServerOS found no site in :server’s config. Sites show up here within a minute of being added.',
+                        'Bastion found no site in :server’s config. Sites show up here within a minute of being added.',
                         { server },
                     )
                 }}
@@ -458,7 +458,7 @@ const settingsUrl = computed(
         >
             {{
                 $t(
-                    'Counted on :name from the access logs already written, which ServerOS only reads. Errors are the share of server errors (5xx).',
+                    'Counted on :name from the access logs already written, which Bastion only reads. Errors are the share of server errors (5xx).',
                     { name: machineName },
                 )
             }}

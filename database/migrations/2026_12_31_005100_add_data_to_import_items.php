@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('data_job_id', 36)->nullable()->index()->after('data_state');
             $table->text('data_note')->nullable()->after('data_job_id');
             $table->timestamp('data_at')->nullable()->after('data_note');
-            // The Dokploy container ServerOS adopted to copy from, until the machine says it let go again.
+            // The Dokploy container Bastion adopted to copy from, until the machine says it let go again.
             $table->string('data_adopted', 191)->nullable()->after('data_at');
         });
     }

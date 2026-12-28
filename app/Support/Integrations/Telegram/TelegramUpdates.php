@@ -100,7 +100,7 @@ final class TelegramUpdates
             $post = ChatPost::query()->whereKey((int) $m[2])->where('workspace_id', $workspace->id)->where('chat', self::CHAT)->first();
         }
         if ($post === null || $action === null) {
-            $this->answer($workspace, $id, 'That button doesn’t work any more. Open ServerOS instead.', true);
+            $this->answer($workspace, $id, 'That button doesn’t work any more. Open Bastion instead.', true);
 
             return;
         }
@@ -129,7 +129,7 @@ final class TelegramUpdates
         $user = $code === '' ? null : ChatLinks::redeem(self::CHAT, $workspace, $code, (string) ($from['id'] ?? ''), $handle ?? ($name !== '' ? $name : null));
 
         return $user === null
-            ? 'That code didn’t work. Make a new one in your ServerOS profile, under Chat accounts. Codes work once, for '.ChatLinks::MINUTES.' minutes.'
+            ? 'That code didn’t work. Make a new one in your Bastion profile, under Chat accounts. Codes work once, for '.ChatLinks::MINUTES.' minutes.'
             : "Linked to {$user->name} in {$workspace->name}. The buttons on alerts now work for you, as far as your role allows.";
     }
 
@@ -170,7 +170,7 @@ final class TelegramUpdates
 
     private static function stranger(): string
     {
-        return 'This chat doesn’t get alerts from ServerOS. Ask in the alerts chat, or link your account with /link and the code from your ServerOS profile.';
+        return 'This chat doesn’t get alerts from Bastion. Ask in the alerts chat, or link your account with /link and the code from your Bastion profile.';
     }
 
     private function send(Workspace $workspace, string $chatId, string $text, ?int $replyTo = null): void

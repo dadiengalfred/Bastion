@@ -42,7 +42,7 @@ const hints = computed<Record<DataKind, string>>(() => ({
         'CPU, memory, disk and per-service usage charts. They start again from now.',
     ),
     services: trans(
-        'Services nobody adopted or deployed, open ports and firewall rules. ServerOS will find what’s running again on the next scan.',
+        'Services nobody adopted or deployed, open ports and firewall rules. Bastion will find what’s running again on the next scan.',
     ),
 }));
 

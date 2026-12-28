@@ -42,11 +42,11 @@ final class TailnetChanges
         private readonly TailscaleDevices $devices,
     ) {}
 
-    /** Why ServerOS can't install Tailscale on the machine itself right now, or null when it can. */
+    /** Why Bastion can't install Tailscale on the machine itself right now, or null when it can. */
     public static function blocker(Machine $machine): ?string
     {
         if (TailscaleInstall::native($machine)) {
-            return self::t('Tailscale already runs on :name outside ServerOS, so it isn’t installed again. Log it in to this tailnet with the commands instead.', ['name' => $machine->name]);
+            return self::t('Tailscale already runs on :name outside Bastion, so it isn’t installed again. Log it in to this tailnet with the commands instead.', ['name' => $machine->name]);
         }
         $reason = app(DaemonJobQueue::class)->unavailable($machine, 'deploy');
 
@@ -66,7 +66,7 @@ final class TailnetChanges
             ->where('updated_at', '<', now()->subMinutes(self::LOST_MINUTES))
             ->update([
                 'state' => 'failed',
-                'error' => self::t('ServerOS lost track of this. Check the machine in the Tailscale admin console.'),
+                'error' => self::t('Bastion lost track of this. Check the machine in the Tailscale admin console.'),
                 'finished_at' => now(),
                 'updated_at' => now(),
             ]);
@@ -154,7 +154,7 @@ final class TailnetChanges
 
     /**
      * Takes the machine off the tailnet: logs out and removes Tailscale on
-     * the machine when ServerOS runs it there, then deletes the device.
+     * the machine when Bastion runs it there, then deletes the device.
      * When the daemon can't, the device is deleted now and the commands to
      * clean up the machine come back.
      *
@@ -251,7 +251,7 @@ final class TailnetChanges
 
     public function giveUp(TailscaleChange $change): void
     {
-        $this->fail($change, self::t('Something went wrong on ServerOS’s side. Check the machine in the Tailscale admin console.'));
+        $this->fail($change, self::t('Something went wrong on Bastion’s side. Check the machine in the Tailscale admin console.'));
     }
 
     private function advanceJoin(TailscaleChange $change): ?int
@@ -373,7 +373,7 @@ final class TailnetChanges
         }
 
         try {
-            return $provider->client($integration)->createKey($tags, TailscaleInstall::keyMinutes() * 60, 'ServerOS '.$machine->name);
+            return $provider->client($integration)->createKey($tags, TailscaleInstall::keyMinutes() * 60, 'Bastion '.$machine->name);
         } catch (IntegrationFailed $e) {
             throw new TailnetRefused($e->getMessage());
         }
@@ -415,7 +415,7 @@ final class TailnetChanges
         return match (true) {
             $job->isStale() => self::t(':name stopped answering while it was working on this.', ['name' => $machine->name]),
             str_contains($lower, 'read-only') || ($job->error['phase'] ?? null) === 'policy' => self::t('The daemon on :name is in read-only mode, so it can’t change the machine.', ['name' => $machine->name]),
-            str_contains($lower, 'docker') && (str_contains($lower, 'not found') || str_contains($lower, 'no such file') || str_contains($lower, 'cannot connect')) => self::t('Docker isn’t running on :name, and ServerOS runs Tailscale in a container.', ['name' => $machine->name]),
+            str_contains($lower, 'docker') && (str_contains($lower, 'not found') || str_contains($lower, 'no such file') || str_contains($lower, 'cannot connect')) => self::t('Docker isn’t running on :name, and Bastion runs Tailscale in a container.', ['name' => $machine->name]),
             $message !== '' => self::t('It didn’t work on :name: :reason', ['name' => $machine->name, 'reason' => rtrim($message, '.').'.']),
             default => self::t('It didn’t work on :name. Its job log says why.', ['name' => $machine->name]),
         };

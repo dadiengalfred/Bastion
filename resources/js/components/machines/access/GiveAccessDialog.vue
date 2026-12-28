@@ -476,7 +476,7 @@ function submit(): void {
                                 }}</span>
                                 <span class="text-[12px]/4 text-fg-muted">{{
                                     $t(
-                                        'The login ServerOS looks after on :name',
+                                        'The login Bastion looks after on :name',
                                         {
                                             name: machineName,
                                         },
@@ -523,14 +523,14 @@ function submit(): void {
                         <span>{{
                             externals.length === 1
                                 ? $t(
-                                      ':email isn’t in :workspace. ServerOS adds the key you paste for them and takes it off when their access ends. They don’t get a ServerOS account.',
+                                      ':email isn’t in :workspace. Bastion adds the key you paste for them and takes it off when their access ends. They don’t get a Bastion account.',
                                       {
                                           email: externals[0]!.email,
                                           workspace: workspaceName,
                                       },
                                   )
                                 : $t(
-                                      ':count people aren’t in :workspace. ServerOS adds the keys you paste for them and takes them off when their access ends. They don’t get a ServerOS account.',
+                                      ':count people aren’t in :workspace. Bastion adds the keys you paste for them and takes them off when their access ends. They don’t get a Bastion account.',
                                       {
                                           count: String(externals.length),
                                           workspace: workspaceName,

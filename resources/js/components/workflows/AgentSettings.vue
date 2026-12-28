@@ -174,7 +174,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
             {{
                 ' ' +
                 $t(
-                    'ServerOS adds what started the run, and a failed deploy’s build log. You can use',
+                    'Bastion adds what started the run, and a failed deploy’s build log. You can use',
                 ) +
                 ' '
             }}
@@ -217,7 +217,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
         <span :class="hint">
             {{
                 $t(
-                    'Cloned fresh for each run, through ServerOS’s GitHub App or the container’s GH_TOKEN. Leave it empty for none.',
+                    'Cloned fresh for each run, through Bastion’s GitHub App or the container’s GH_TOKEN. Leave it empty for none.',
                 )
             }}
         </span>
@@ -335,7 +335,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
                     />
                     <span :class="hint">{{
                         $t(
-                            'The agent is asked to make it pass; ServerOS runs it again after, and opens nothing if it fails.',
+                            'The agent is asked to make it pass; Bastion runs it again after, and opens nothing if it fails.',
                         )
                     }}</span>
                 </label>
@@ -419,7 +419,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
     <span v-if="sharedOn" class="text-[12px]/4 text-(--ds-amber)">
         {{
             $t(
-                'Update the ServerOS daemon on :machine to give each run a fresh container. Until then, runs share the Coding agent container.',
+                'Update the Bastion daemon on :machine to give each run a fresh container. Until then, runs share the Coding agent container.',
                 { machine: sharedOn },
             )
         }}

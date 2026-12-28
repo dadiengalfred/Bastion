@@ -157,7 +157,7 @@ test('connecting Proxmox tidies the address and token, names it after the cluste
         ->where('provider.fields.0.key', 'url')
         ->where('provider.fields.1.secret', true)
         ->where('provider.fields.2.key', 'fingerprint')
-        ->where('usage', fn ($usage) => collect($usage)->contains('1 container is listed read only. ServerOS doesn’t change containers.')));
+        ->where('usage', fn ($usage) => collect($usage)->contains('1 container is listed read only. Bastion doesn’t change containers.')));
     $deferred = pveDeferred($show);
     $list = collect($deferred['servers']['list'])->keyBy('id');
     expect(collect($deferred['servers']['list'])->firstWhere('name', 'pihole')['can'])->toBe(['servers'])
@@ -184,7 +184,7 @@ test('a pinned certificate fingerprint is checked in the handshake, against the 
     $workspace = Workspace::factory()->create();
     $shown = strtoupper(implode(':', str_split(FakeProxmox::FINGERPRINT, 2)));
 
-    pveConnect($workspace)->assertSessionHasErrors(['credentials.fingerprint' => 'ServerOS doesn’t trust that address’s certificate. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.']);
+    pveConnect($workspace)->assertSessionHasErrors(['credentials.fingerprint' => 'Bastion doesn’t trust that address’s certificate. Proxmox makes its own, so pin it: paste its SHA-256 fingerprint from the node’s System › Certificates.']);
     pveConnect($workspace, ['fingerprint' => str_repeat('0f', 32)])->assertSessionHasErrors(['credentials.fingerprint' => 'The certificate there doesn’t match the fingerprint you pinned. If you renewed it, connect again with the new fingerprint.']);
     expect(serialize(session('errors')))->not->toContain('pve.example.com');
     expect(collect($pve->calls)->pluck('path')->unique()->values()->all())->toBe(['version'])
@@ -273,7 +273,7 @@ test('a token Proxmox turns down, or one that can’t see VMs, is never saved, a
             && collect($facts)->contains(['label' => 'Missing privileges', 'value' => 'VM.Snapshot, VM.Monitor'])));
 });
 
-test('a new VM is cloned from the template, sized, given cloud-init, started, and ServerOS goes in through the guest agent', function () {
+test('a new VM is cloned from the template, sized, given cloud-init, started, and Bastion goes in through the guest agent', function () {
     config()->set('daemon.install_ready', true);
     Queue::fake([AdvanceIntegrationOperation::class]);
     $pve = FakeProxmox::install()
@@ -304,7 +304,7 @@ test('a new VM is cloned from the template, sized, given cloud-init, started, an
 
     $post()->assertCreated()->assertJsonPath('operation.steps.0', ['key' => 'create', 'label' => 'Make the server', 'state' => 'current']);
 
-    expect($pve->bodyOf('POST', 'nodes/pve2/qemu/9000/clone'))->toBe(['newid' => 200, 'name' => 'web-3', 'full' => 1, 'description' => 'Made from ServerOS.']);
+    expect($pve->bodyOf('POST', 'nodes/pve2/qemu/9000/clone'))->toBe(['newid' => 200, 'name' => 'web-3', 'full' => 1, 'description' => 'Made from Bastion.']);
     $operation = IntegrationOperation::query()->sole();
     $row = IntegrationServer::query()->sole();
     expect($operation->only(['kind', 'step']))->toBe(['kind' => 'create', 'step' => 'create'])
@@ -335,7 +335,7 @@ test('a new VM is cloned from the template, sized, given cloud-init, started, an
     $exec = collect($pve->execs)->first();
     expect($exec['command'])->toBe(['bash', '-s'])
         ->and($exec['input'])->toContain('cloud-init status --wait')->toContain('get.docker.com')->toContain('--token=')
-        ->and(ServerOperations::props($operation->fresh()))->toMatchArray(['note' => 'Installing ServerOS through the guest agent.', 'command' => null]);
+        ->and(ServerOperations::props($operation->fresh()))->toMatchArray(['note' => 'Installing Bastion through the guest agent.', 'command' => null]);
     preg_match('/--token=\x27([a-f0-9]{64})\x27/', $exec['input'], $match);
     $enrolment = DaemonEnrolment::query()->sole();
     expect(hash('sha256', $match[1] ?? ''))->toBe($enrolment->token_hash);

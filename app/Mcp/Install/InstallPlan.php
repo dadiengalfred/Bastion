@@ -80,7 +80,7 @@ class InstallPlan
         if ($target === null) {
             $questions[] = [
                 'id' => 'target',
-                'question' => 'Where should ServerOS run?',
+                'question' => 'Where should Bastion run?',
                 'options' => [
                     ['value' => 'server', 'label' => 'On a server I reach over SSH', 'description' => 'A VPS or dedicated server with Linux. The usual choice: your machines connect to it from anywhere.'],
                     ['value' => 'this_computer', 'label' => 'On this computer, which is a server', 'description' => 'You’re running this AI app on the Linux server itself.'],
@@ -174,8 +174,8 @@ class InstallPlan
                     ['step' => 3, 'title' => 'Open it', 'tell_the_person' => "Open https://{$domain} in Chrome or Firefox (Safari doesn’t open .localhost subdomains), accept the certificate warning (it was made on this computer), enter the setup code and follow the steps."],
                 ],
                 'notes' => [
-                    'Ports 80 and 443 must be free on this computer. If another web server holds them (Herd, Valet, MAMP, nginx), stop it while you try ServerOS.',
-                    'A local panel is for trying ServerOS. Machines on the internet can’t connect to it.',
+                    'Ports 80 and 443 must be free on this computer. If another web server holds them (Herd, Valet, MAMP, nginx), stop it while you try Bastion.',
+                    'A local panel is for trying Bastion. Machines on the internet can’t connect to it.',
                     'Stop it with: cd ~/serveros && docker compose down. Remove it with: cd ~/serveros && docker compose down -v && rm -rf ~/serveros',
                 ],
             ];
@@ -191,14 +191,14 @@ class InstallPlan
             ['step' => 1, 'title' => 'Check the server', 'run' => $checkCommand, 'changes_nothing' => true, 'then' => 'Call check_server with everything it printed. It says whether the server is ready and gives its public address.'],
             ['step' => 2, 'title' => 'Check DNS', 'tool' => 'check_dns', 'with' => array_filter(['domain' => $domain, 'server_ip' => 'the address check_server found', 'gateway_host' => $gateway]), 'then' => 'If records are missing, tell the person exactly which to add (check_dns lists them) and wait until they say they’re done, then check again. New records can take a few minutes.'],
             ['step' => 3, 'title' => 'Check the firewall', 'tool' => 'check_ports', 'with' => ['host' => 'the address check_server found'], 'then' => 'Any port marked blocked has to be opened in the server’s and the provider’s firewall first.'],
-            ['step' => 4, 'title' => 'Install', 'run' => $install, 'confirm_first' => "Show the person this command and what it does (installs Docker if needed, then ServerOS {$where}, in /opt/serveros) and run it only after they say yes.", 'takes' => '3 to 10 minutes. Run it with a long timeout, and keep its output.', 'then' => 'Its last lines show the setup code. If it fails, show the person the error line as it is.'],
+            ['step' => 4, 'title' => 'Install', 'run' => $install, 'confirm_first' => "Show the person this command and what it does (installs Docker if needed, then Bastion {$where}, in /opt/serveros) and run it only after they say yes.", 'takes' => '3 to 10 minutes. Run it with a long timeout, and keep its output.', 'then' => 'Its last lines show the setup code. If it fails, show the person the error line as it is.'],
             ['step' => 5, 'title' => 'Check it from the internet', 'tool' => 'check_panel', 'with' => ['domain' => $domain]],
             ['step' => 6, 'title' => 'Hand over', 'tell_the_person' => "Open https://{$domain}, enter the setup code, and follow the steps: the database and address are already done; then email (can be skipped), your account and your first workspace. The welcome page has the command to connect the first machine."],
         ];
 
         $notes = [
             'If check_server says sudo needs a password, don’t run step 4 yourself: give the person the command to run in their own terminal, and carry on from step 5 when they say it finished.',
-            'Running the install again later is safe: it keeps the settings and data and brings ServerOS up to date.',
+            'Running the install again later is safe: it keeps the settings and data and brings Bastion up to date.',
         ];
         if ($gateway !== null) {
             array_unshift($notes, 'The install needs the Cloudflare Tunnel token. It’s a secret: have the person run step 4 themselves, with CLOUDFLARE_TUNNEL_TOKEN set in their own terminal (export CLOUDFLARE_TUNNEL_TOKEN=... on the server), and never paste it into the chat.');

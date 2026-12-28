@@ -883,7 +883,7 @@ const heading = 'text-[13px]/5 font-medium tracking-[-0.005em] text-fg-primary';
                 >
                 <DialogDescription class="text-[13px]/5 text-fg-tertiary">{{
                     $t(
-                        'Someone at ServerOS looks it over before it’s listed. Until then only your workspace sees it.',
+                        'Someone at Bastion looks it over before it’s listed. Until then only your workspace sees it.',
                     )
                 }}</DialogDescription>
             </div>

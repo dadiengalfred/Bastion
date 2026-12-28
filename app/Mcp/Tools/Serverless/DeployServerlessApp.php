@@ -32,7 +32,7 @@ final class DeployServerlessApp extends Tool
 
     public function description(): string
     {
-        return 'Deploys a serverless app: its build machine builds the branch’s newest commit (or the commit given) in a throwaway container and uploads it, then ServerOS makes it live at Cloudflare or AWS. It goes live on its own when the build works, so say what you’ll deploy and get the person’s go-ahead first. Returns the deploy straight away; follow it with get_serverless_app (a build takes a few minutes). A deploy of the same commit that’s still running is returned instead of starting another.';
+        return 'Deploys a serverless app: its build machine builds the branch’s newest commit (or the commit given) in a throwaway container and uploads it, then Bastion makes it live at Cloudflare or AWS. It goes live on its own when the build works, so say what you’ll deploy and get the person’s go-ahead first. Returns the deploy straight away; follow it with get_serverless_app (a build takes a few minutes). A deploy of the same commit that’s still running is returned instead of starting another.';
     }
 
     public function inputSchema(): array

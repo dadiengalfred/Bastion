@@ -424,7 +424,7 @@ const labelClass = 'text-[13px]/5 font-medium text-(--ds-text-muted)';
                 }}
                 {{
                     $t(
-                        'Health (CPU, memory, disk and network) is always sent: it’s how ServerOS knows a machine is up. Give a machine its own policy in its settings, or give a policy rules to match its tags.',
+                        'Health (CPU, memory, disk and network) is always sent: it’s how Bastion knows a machine is up. Give a machine its own policy in its settings, or give a policy rules to match its tags.',
                     )
                 }}
             </p>

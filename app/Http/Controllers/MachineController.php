@@ -44,7 +44,7 @@ class MachineController extends Controller
 
     public function index(Request $request, Workspace $workspace): Response
     {
-        // ServerOS's agent machines live on the Agents side.
+        // Bastion's agent machines live on the Agents side.
         $machines = $workspace->countedMachines()->with('tags')->orderBy('name')->get();
         MachineResource::preload($machines);
 

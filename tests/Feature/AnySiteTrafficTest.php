@@ -187,10 +187,10 @@ test('with traffic off or an older daemon the tab still shows, saying what to do
     $this->actingAs($workspace->owner)->get($base."/machines/{$machine->id}/services/systemd:caddy.service/traffic")
         ->assertInertia(fn ($page) => $page->where('siteTraffic.role', 'server')
             ->where('siteTraffic.sites', [])
-            ->where('siteTraffic.update', 'Update the ServerOS daemon on web-1 to v0.1.1-pre.48 or later to count this service’s traffic.'));
+            ->where('siteTraffic.update', 'Update the Bastion daemon on web-1 to v0.1.1-pre.48 or later to count this service’s traffic.'));
     $this->actingAs($workspace->owner)->get($base."/machines/{$machine->id}/services/systemd:other.service/traffic")
         ->assertInertia(fn ($page) => $page->where('siteTraffic.canAddFile', false)
-            ->where('siteTraffic.update', 'Update the ServerOS daemon on web-1 to v0.1.1-pre.48 or later to count this service’s traffic.'));
+            ->where('siteTraffic.update', 'Update the Bastion daemon on web-1 to v0.1.1-pre.48 or later to count this service’s traffic.'));
 });
 
 test('the machine’s table links each site to its web server’s page and lists unlogged ones last', function () {
@@ -222,18 +222,18 @@ test('a site’s log is started and stopped by someone who manages machines, dry
     $this->actingAs($workspace->owner)->postJson($url, ['action' => 'add', 'apply' => true])->assertStatus(202);
     expect(ActivityLine::describe(Activity::query()->where('action', 'machine.traffic_logging')->sole(), false)['verb'])->toBe('started logging quiet.test on');
 
-    // Nothing ServerOS added to take out; containers aren't changed; old daemons can't.
+    // Nothing Bastion added to take out; containers aren't changed; old daemons can't.
     $this->actingAs($workspace->owner)->postJson($url, ['action' => 'remove', 'apply' => false])->assertStatus(409);
     $this->actingAs($workspace->owner)->postJson($base."/machines/{$machine->id}/sites/nginx-web.quiet.test/logging", ['action' => 'add', 'apply' => false])
         ->assertStatus(409)
-        ->assertJsonPath('error', 'This site’s server runs in the container web, so ServerOS won’t change its config. Turn on its access log in the container’s config instead.');
+        ->assertJsonPath('error', 'This site’s server runs in the container web, so Bastion won’t change its config. Turn on its access log in the container’s config instead.');
     $this->actingAs($workspace->owner)->postJson($url, ['action' => 'sideways', 'apply' => false])->assertStatus(422);
 
     $machine->forceFill(['daemon_version' => '0.1.1-pre.47'])->save();
     $this->actingAs($workspace->owner)->postJson($url, ['action' => 'add', 'apply' => false])->assertStatus(409);
 });
 
-test('a log ServerOS added can be taken out again', function () {
+test('a log Bastion added can be taken out again', function () {
     [$workspace, $machine, $base] = anySiteMachine();
     $sites = $machine->traffic_sites;
     $sites['sites'][3] = [...$sites['sites'][3], 'copy' => true, 'unlogged' => null, 'logs' => ['/var/log/serveros-traffic/existing/caddy.quiet.test.log']];
@@ -243,7 +243,7 @@ test('a log ServerOS added can be taken out again', function () {
     $this->actingAs($workspace->owner)->postJson($url, ['action' => 'add', 'apply' => false])->assertStatus(409);
     $jobId = $this->actingAs($workspace->owner)->postJson($url, ['action' => 'remove', 'apply' => true])->assertStatus(202)->json('jobId');
     expect(DaemonJob::query()->findOrFail($jobId)->command['job']['action'])->toBe('remove')
-        ->and(ActivityLine::describe(Activity::query()->where('action', 'machine.traffic_logging')->sole(), false)['verb'])->toBe('took ServerOS’s log out of quiet.test’s config on');
+        ->and(ActivityLine::describe(Activity::query()->where('action', 'machine.traffic_logging')->sole(), false)['verb'])->toBe('took Bastion’s log out of quiet.test’s config on');
 });
 
 test('an app’s own log file can be counted and stopped', function () {
@@ -275,7 +275,7 @@ test('list_site_traffic, get_site_traffic and change_site_logging cover every ki
         ->and(collect($list['data']['sites'])->firstWhere('site', 'caddy.quiet.test'))->toMatchArray(['server' => 'Caddy', 'unlogged' => 'off']);
 
     $one = mcpCall($workspace, $read, 'get_site_traffic', ['machine' => 'web-1', 'site' => 'caddy.quiet.test']);
-    expect($one['data']['note'])->toBe('Caddy writes no access log for this site, so there’s nothing to count. change_site_logging can add a log of ServerOS’s own to its config.');
+    expect($one['data']['note'])->toBe('Caddy writes no access log for this site, so there’s nothing to count. change_site_logging can add a log of Bastion’s own to its config.');
     $container = mcpCall($workspace, $read, 'get_site_traffic', ['machine' => 'web-1', 'site' => 'nginx-web.quiet.test']);
     expect($container['data']['note'])->toBe('nginx in web writes no access log for this site, so there’s nothing to count. Turn on its access log in the container’s config.');
 

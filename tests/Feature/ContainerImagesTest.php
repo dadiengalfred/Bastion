@@ -195,7 +195,7 @@ test('only people who manage machines can update, on machines whose daemon knows
     $machine->forceFill(['daemon_version' => 'v0.1.1-pre.48'])->save();
     $this->actingAs($workspace->owner)->postJson($workspace->url().'/container-images/update', ['ids' => [$db->id]])
         ->assertConflict()
-        ->assertJsonFragment(['error' => 'Its ServerOS daemon is too old to update container images. Update it from the machine’s page first.']);
+        ->assertJsonFragment(['error' => 'Its Bastion daemon is too old to update container images. Update it from the machine’s page first.']);
 
     // Another workspace's container isn't found.
     $other = Workspace::factory()->create();

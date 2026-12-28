@@ -5,7 +5,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the browser’s language is used, if ServerOS speaks it', function () {
+test('the browser’s language is used, if Bastion speaks it', function () {
     $this->get('/login', ['Accept-Language' => 'de-DE,de;q=0.9,en;q=0.8'])
         ->assertInertia(fn (Assert $page) => $page->where('locale', 'de')->where('locales.es', 'Español'));
 
@@ -39,7 +39,7 @@ test('a visitor’s choice is kept in a cookie', function () {
         ->assertInertia(fn (Assert $page) => $page->where('locale', 'de'));
 });
 
-test('only languages ServerOS speaks can be chosen', function () {
+test('only languages Bastion speaks can be chosen', function () {
     $this->post('/locale', ['locale' => 'xx'])->assertSessionHasErrors('locale');
 });
 

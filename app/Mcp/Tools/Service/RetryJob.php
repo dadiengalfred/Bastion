@@ -55,7 +55,7 @@ final class RetryJob extends Tool
             throw new ToolError("Only deploys can be retried. This is a {$job->kind} job: do the action again instead.");
         }
         if (! $job->isRetryable()) {
-            throw new ToolError('This deploy was sent before ServerOS kept deploy settings, so it can’t be retried. Deploy it again from the library.');
+            throw new ToolError('This deploy was sent before Bastion kept deploy settings, so it can’t be retried. Deploy it again from the library.');
         }
         if ($job->isActive() && ! $job->isStale()) {
             throw new ToolError('This deploy is still running.');

@@ -91,7 +91,7 @@ test('a private repository says how to connect GitHub, or to share it', function
     $workspace->githubInstallations()->create(['installation_id' => 9, 'account_login' => 'acme']);
     $this->actingAs($workspace->owner)
         ->postJson(workspaceUrl($workspace, '/services/detect'), ['repository' => 'acme/secret-app'])
-        ->assertJsonPath('errors.repository.0', fn (string $m) => str_contains($m, 'shared with ServerOS'));
+        ->assertJsonPath('errors.repository.0', fn (string $m) => str_contains($m, 'shared with Bastion'));
 });
 
 test('a private deploy goes with a fresh token that is never stored', function () {

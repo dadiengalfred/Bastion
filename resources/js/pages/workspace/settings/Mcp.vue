@@ -339,7 +339,7 @@ const snippet = computed(() =>
             :title="$t('Model for each feature')"
             :description="
                 $t(
-                    'Pick which of your keys and models each feature runs on. Automatic uses the first key connected, or ServerOS’s own model.',
+                    'Pick which of your keys and models each feature runs on. Automatic uses the first key connected, or Bastion’s own model.',
                 )
             "
             icon="sliders"
@@ -416,7 +416,7 @@ const snippet = computed(() =>
                             {{
                                 ' ' +
                                 $t(
-                                    'I understand MCP is experimental, may cause data loss, and I accept the ServerOS MCP terms.',
+                                    'I understand MCP is experimental, may cause data loss, and I accept the Bastion MCP terms.',
                                 ) +
                                 ' '
                             }}
@@ -548,7 +548,7 @@ const snippet = computed(() =>
                         {{
                             client.oauth && !withKey
                                 ? $t(
-                                      'Signs in with OAuth: you approve it in ServerOS, no key to copy.',
+                                      'Signs in with OAuth: you approve it in Bastion, no key to copy.',
                                   )
                                 : $t(
                                       'Uses an API key: make one with New API key, under Keys and connected apps.',

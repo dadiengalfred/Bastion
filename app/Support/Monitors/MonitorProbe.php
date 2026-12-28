@@ -12,7 +12,7 @@ use Throwable;
 
 class MonitorProbe
 {
-    public const USER_AGENT = 'ServerOS-Monitor/1.0 (+https://serveros.com)';
+    public const USER_AGENT = 'Bastion-Monitor/1.0 (+https://github.com/dadiengalfred/Bastion)';
 
     // cURL can read the CA bundle once per handshake on the same thread.
     // Space HTTPS starts before cURL starts the clock for each request.

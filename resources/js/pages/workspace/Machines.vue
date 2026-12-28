@@ -2049,7 +2049,7 @@ function formatBytes(bytes: number | undefined): string {
                 <DialogDescription>
                     {{
                         $t(
-                            'It disappears from ServerOS along with its deploy history. Nothing on the machine itself is touched, so you can connect it again later.',
+                            'It disappears from Bastion along with its deploy history. Nothing on the machine itself is touched, so you can connect it again later.',
                         )
                     }}
                 </DialogDescription>

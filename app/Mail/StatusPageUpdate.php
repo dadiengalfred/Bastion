@@ -55,7 +55,7 @@ class StatusPageUpdate extends Mailable
                 'sections' => [['rows' => [['name' => $this->state, 'dot' => $tone, 'value' => now()->utc()->format('H:i').' UTC', 'tone' => 'mono']]]],
                 'after' => array_values(array_filter(preg_split('/\R+/', $this->body) ?: [], fn (string $line) => trim($line) !== '')),
                 'button' => ['label' => 'Open the status page', 'url' => route('status.show', $this->subscriber->subscribable->slug)],
-                'footer' => ["You asked for updates from {$this->pageTitle}. Sent by ServerOS."],
+                'footer' => ["You asked for updates from {$this->pageTitle}. Sent by Bastion."],
                 'unsubscribe' => ['url' => $this->subscriber->unsubscribeUrl(), 'label' => 'Unsubscribe'],
             ]),
         );

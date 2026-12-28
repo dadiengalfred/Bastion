@@ -68,7 +68,7 @@ services:
         require_once ABSPATH.'wp-admin/includes/upgrade.php';
         wp_install(getenv('WP_TITLE'), getenv('WP_ADMIN_USER'), getenv('WP_ADMIN_EMAIL'), true, '', wp_slash(getenv('WP_ADMIN_PASSWORD')));
         update_option('permalink_structure', '/%postname%/');
-        fwrite(STDERR, "ServerOS: installed WordPress at $$url\n");
+        fwrite(STDERR, "Bastion: installed WordPress at $$url\n");
         PHP
         setpriv --reuid=www-data --regid=www-data --init-groups php /tmp/serveros-install.php
         exec docker-entrypoint.sh apache2-foreground

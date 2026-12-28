@@ -8,7 +8,7 @@ The panel never refers to a package. Each one registers itself from its service 
 
 Ask the workspace, never the plan: `$workspace->hasFeature(Feature::CustomDomains)`, `$workspace->limitOf(Limit::Machines)`, `$workspace->isActive()`. `App\Support\Entitlements` answers from the plan on serveros.com (`SERVEROS_EDITION=cloud`) and from the edition on a self-hosted install (`SERVEROS_EDITION=self-hosted`).
 
-On a self-hosted install with panel-ee, a workspace's ServerOS Business license adds to the free edition: panel-ee puts its `LicenseEntitlements` in front of `SelfHostedEntitlements` (with `$app->extend`), adding the key's features and machine allowance. Keys are signed by serveros.com's license server and checked offline.
+On a self-hosted install with panel-ee, a workspace's paid-edition license adds to the free edition: panel-ee puts its `LicenseEntitlements` in front of `SelfHostedEntitlements` (with `$app->extend`), adding the key's features and machine allowance. Keys are signed by serveros.com's license server and checked offline.
 
 ## Routes
 
@@ -57,7 +57,7 @@ The panel has no website of its own: `/` opens on the dashboard (or on signing i
 - **Its fonts:** a package's `resources/fonts/web/fonts.json` names the families it brings, `{"JetBrains Mono": {"weights": [400, 500], "preload": [500]}}`, with their files beside it (`jetbrains-mono-400.woff2`). `vite.config.ts` adds them after the panel's own, so its root view can list them in `@fonts` and a build without the package has only the panel's.
 - **Its icons:** `node scripts/solar-icons.mjs` also writes the site's `lib/solarIcons.tsx` and `lib/docIcons.tsx` into the package that has `resources/js/marketing/lib`, and the build splits the site's icon imports one module per icon, as it does the panel's.
 
-A package's write routes in a workspace, account settings or `/admin` say whether they're audited (`#[Audited]` or `#[NotAudited('why')]`) like the panel's: the audit coverage test checks `ServerOS\` controllers too.
+A package's write routes in a workspace, account settings or `/admin` say whether they're audited (`#[Audited]` or `#[NotAudited('why')]`) like the panel's: the audit coverage test checks `Bastion\` controllers too.
 
 ## Sidebar sections and settings pages
 
@@ -172,7 +172,7 @@ Workspace pages get it as the `upgrade` prop, `{href: '/billing', label: 'Billin
 
 ## The Powered by link
 
-A workspace's public status pages say "Powered by ServerOS" and its workflow emails "Sent with ServerOS", linking to the install's own address. A package can send that link somewhere else, per workspace:
+A workspace's public status pages say "Powered by Bastion" and its workflow emails "Sent with Bastion", linking to the install's own address. A package can send that link somewhere else, per workspace:
 
 ```php
 $extensions->setPoweredByLink(fn (Workspace $workspace) => 'https://example.com/?ref='.$workspace->slug);
@@ -347,7 +347,7 @@ Extend `App\Support\Deploys\LoadBalancing\LoadBalancerDriver` and return its key
 
 ## Setup profiles
 
-A setup profile is something a new cloud server installs on its first start, after ServerOS. The panel ships none. A package adds one, and `create_cloud_server` (`POST /api/v1/cloud-servers`) takes it as `setup`:
+A setup profile is something a new cloud server installs on its first start, after Bastion. The panel ships none. A package adds one, and `create_cloud_server` (`POST /api/v1/cloud-servers`) takes it as `setup`:
 
 ```php
 use App\Support\Servers\SetupField;
@@ -360,7 +360,7 @@ $extensions->addSetupProfile(new SetupProfile(
 ));
 ```
 
-- `lines` gives shell lines, which cloud-init runs as root in the script that installed ServerOS, so a failed line stops the rest.
+- `lines` gives shell lines, which cloud-init runs as root in the script that installed Bastion, so a failed line stops the rest.
 - Each value is checked with its field's rules, and refused if it has a line break or another control character. `lines` gets the values already quoted for the shell: put them in as they are, never inside quotes of your own. An optional field that was left out isn't there.
 - The panel doesn't keep the values. They're in the server's user data at its provider, which programs on the server can read, so ask for tokens that work once.
 

@@ -450,7 +450,7 @@ function submit(): void {
                               query: query.trim(),
                           })
                         : github?.connected
-                          ? $t('No repositories are shared with ServerOS yet.')
+                          ? $t('No repositories are shared with Bastion yet.')
                           : $t('No projects to deploy yet.')
                 }}
             </li>

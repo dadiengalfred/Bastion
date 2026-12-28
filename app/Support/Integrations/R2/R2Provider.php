@@ -52,7 +52,7 @@ final class R2Provider extends Provider implements HasAccountPage, StoresBackups
             new ConnectField(
                 key: 'token',
                 label: self::t('API token'),
-                help: self::t('In Cloudflare, create a custom token with Account › Workers R2 Storage › Edit. Add Account › Account API Tokens › Edit so ServerOS can make a key for just the backup bucket, and Account › Account Analytics › Read to see how much is stored.'),
+                help: self::t('In Cloudflare, create a custom token with Account › Workers R2 Storage › Edit. Add Account › Account API Tokens › Edit so Bastion can make a key for just the backup bucket, and Account › Account Analytics › Read to see how much is stored.'),
                 link: 'https://dash.cloudflare.com/profile/api-tokens',
                 linkLabel: self::t('Open Cloudflare API tokens'),
                 placeholder: self::t('Paste the token'),
@@ -160,7 +160,7 @@ final class R2Provider extends Provider implements HasAccountPage, StoresBackups
     {
         return array_values(array_filter([
             is_string($integration->meta['account'] ?? null) ? ['label' => self::t('Account'), 'value' => $integration->meta['account']] : null,
-            ['label' => self::t('Buckets ServerOS made'), 'value' => (string) IntegrationBucket::query()->where('integration_id', $integration->id)->count()],
+            ['label' => self::t('Buckets Bastion made'), 'value' => (string) IntegrationBucket::query()->where('integration_id', $integration->id)->count()],
         ]));
     }
 
@@ -232,7 +232,7 @@ final class R2Provider extends Provider implements HasAccountPage, StoresBackups
         $client = $this->client($integration);
         $account = self::account($integration);
         $resource = 'com.cloudflare.edge.r2.bucket.'.$account.'_'.($bucket->jurisdiction ?? 'default').'_'.$bucket->bucket;
-        $name = mb_substr('ServerOS backups '.$bucket->bucket, 0, 120);
+        $name = mb_substr('Bastion backups '.$bucket->bucket, 0, 120);
 
         foreach (['account' => "accounts/{$account}/tokens", 'user' => 'user/tokens'] as $kind => $path) {
             try {
@@ -372,7 +372,7 @@ final class R2Provider extends Provider implements HasAccountPage, StoresBackups
 
     public function keysHelp(Integration $integration, IntegrationBucket $bucket): string
     {
-        return self::t('This token can’t make API tokens, so ServerOS can’t make a key for just :bucket. In Cloudflare, open R2 › Manage API tokens, create an Account API token with Object Read & Write for :bucket, and paste its Access Key ID and Secret Access Key here. Or give this token Account › Account API Tokens › Edit and try again.', ['bucket' => $bucket->bucket]);
+        return self::t('This token can’t make API tokens, so Bastion can’t make a key for just :bucket. In Cloudflare, open R2 › Manage API tokens, create an Account API token with Object Read & Write for :bucket, and paste its Access Key ID and Secret Access Key here. Or give this token Account › Account API Tokens › Edit and try again.', ['bucket' => $bucket->bucket]);
     }
 
     public function pathStyle(): bool

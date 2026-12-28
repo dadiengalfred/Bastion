@@ -27,7 +27,7 @@ final class ImportFromDokploy extends Tool
 
     public function description(): string
     {
-        return 'Reads a Dokploy install through its API, as Import from Dokploy on the Projects page does: every project, environment and service, with their domains, env and mounts. It only reads: nothing in Dokploy or on any machine changes, and nothing moves yet. Needs Dokploy’s address and an API key an owner or admin made in Dokploy (Settings, Profile, API keys); the key isn’t kept once it’s read. To read an import again after changing something in Dokploy, give its id as import with a key: what it read stays until the new read is in. Reading runs in the background: follow it with get_import, which shows what each service would become in ServerOS and what it needs first.';
+        return 'Reads a Dokploy install through its API, as Import from Dokploy on the Projects page does: every project, environment and service, with their domains, env and mounts. It only reads: nothing in Dokploy or on any machine changes, and nothing moves yet. Needs Dokploy’s address and an API key an owner or admin made in Dokploy (Settings, Profile, API keys); the key isn’t kept once it’s read. To read an import again after changing something in Dokploy, give its id as import with a key: what it read stays until the new read is in. Reading runs in the background: follow it with get_import, which shows what each service would become in Bastion and what it needs first.';
     }
 
     public function inputSchema(): array
@@ -69,7 +69,7 @@ final class ImportFromDokploy extends Tool
         }
         $url = DokployApi::normalise($data['url']);
         if ($url === null) {
-            throw new ToolError('That isn’t an address ServerOS can read. Give the one Dokploy opens at, like https://dokploy.example.com.');
+            throw new ToolError('That isn’t an address Bastion can read. Give the one Dokploy opens at, like https://dokploy.example.com.');
         }
         if (mb_strlen($url) > 255) {
             throw new ToolError('That address is too long. Give the one Dokploy opens at, like https://dokploy.example.com.');
@@ -105,7 +105,7 @@ final class ImportFromDokploy extends Tool
         if ($import->status === Import::READING || Imports::reading($context->workspace)) {
             throw new ToolError('An import is still being read. Wait for it to finish (get_import), then read it again.');
         }
-        $url = DokployApi::normalise($import->label) ?? throw new ToolError('ServerOS can’t read that address again. Import it again with import_from_dokploy and its address.');
+        $url = DokployApi::normalise($import->label) ?? throw new ToolError('Bastion can’t read that address again. Import it again with import_from_dokploy and its address.');
         $import = Imports::readAgain($import, ['url' => $url, 'key' => $key]);
         $context->record('import.read', $import->label, null, ['source' => 'api']);
 

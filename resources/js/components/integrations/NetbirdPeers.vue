@@ -38,7 +38,7 @@ const pills = computed(() => [
     },
     {
         value: 'other' as const,
-        label: trans('Not in ServerOS'),
+        label: trans('Not in Bastion'),
         count: peers.value.length - linked.value.length,
     },
 ]);
@@ -201,7 +201,7 @@ const meta = computed(() =>
                                 />
                             </Link>
                             <span v-else class="text-[12px]/4 text-fg-muted">{{
-                                $t('Not in ServerOS')
+                                $t('Not in Bastion')
                             }}</span>
                         </span>
                     </DashTd>

@@ -353,7 +353,7 @@ test('settings change the next deploy, and where it runs stays as it is', functi
         ->and($app->settings())->toBe(['API_URL' => 'https://api2.example.com']);
 });
 
-test('settings ServerOS sets for the build can’t be overridden', function () {
+test('settings Bastion sets for the build can’t be overridden', function () {
     [$workspace, $machine, $integration] = slWorkspace();
     $app = slApp($workspace, $machine, $integration);
 

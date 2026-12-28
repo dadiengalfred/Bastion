@@ -46,7 +46,7 @@ test('code no template knows builds with Railpack, saying what it found, unless 
 
     $old = $detector->describe(array_keys($files), $files, autoBuild: false);
     expect($old)->detected->toBeFalse()->template->toBeNull()
-        ->and($old['needsUpdate'])->toContain('Update the ServerOS daemon')
+        ->and($old['needsUpdate'])->toContain('Update the Bastion daemon')
         ->and($old['railpack'])->toMatchArray($hint);
 })->with([
     'a Python worker' => [['requirements.txt' => "requests\nrq", '.python-version' => '3.12', 'uv.lock' => ''], 'Python', ['language' => 'Python', 'packageManager' => 'uv', 'version' => '3.12']],

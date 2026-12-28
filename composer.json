@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "serveroshq/panel",
     "type": "project",
-    "description": "ServerOS: one panel for the servers you already own. The open source panel.",
+    "description": "Bastion: one panel for the servers you already own. The open source panel.",
     "keywords": [
         "serveros",
         "server",
@@ -11,13 +11,13 @@
         "self-hosted",
         "laravel"
     ],
-    "homepage": "https://github.com/serveroshq/panel",
+    "homepage": "https://github.com/dadiengalfred/Bastion",
     "license": "AGPL-3.0-only",
     "support": {
-        "issues": "https://github.com/serveroshq/panel/issues",
-        "source": "https://github.com/serveroshq/panel",
+        "issues": "https://github.com/dadiengalfred/Bastion/issues",
+        "source": "https://github.com/dadiengalfred/Bastion",
         "docs": "https://docs.serveros.com",
-        "security": "https://github.com/serveroshq/panel/security/policy"
+        "security": "https://github.com/dadiengalfred/Bastion/security/policy"
     },
     "require": {
         "php": "^8.3",

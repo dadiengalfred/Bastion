@@ -80,7 +80,7 @@ final class B2Client extends ProviderClient
         $storage = (array) ($body['apiInfo']['storageApi'] ?? []);
         $allowed = (array) ($storage['allowed'] ?? []);
         if (! is_string($body['authorizationToken'] ?? null) || ! is_string($storage['apiUrl'] ?? null)) {
-            throw new IntegrationFailed($this->t('Backblaze answered in a way ServerOS didn’t expect. Try again in a few minutes.'), IntegrationFailed::UNAVAILABLE);
+            throw new IntegrationFailed($this->t('Backblaze answered in a way Bastion didn’t expect. Try again in a few minutes.'), IntegrationFailed::UNAVAILABLE);
         }
 
         return $this->auth = [

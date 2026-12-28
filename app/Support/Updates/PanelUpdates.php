@@ -97,7 +97,7 @@ final class PanelUpdates
             $named = $note['name'] !== null && ltrim($note['name'], 'v') !== $note['version'];
             $entries[] = [
                 'id' => count($entries) + 1,
-                'title' => $named ? $note['name'] : 'ServerOS '.$note['version'],
+                'title' => $named ? $note['name'] : 'Bastion '.$note['version'],
                 'slug' => $note['version'],
                 'category' => 'feature',
                 'categoryLabel' => 'v'.$note['version'],
@@ -200,7 +200,7 @@ final class PanelUpdates
             throw new RuntimeException(__('The server isn’t running the updater, so this install can’t update from here yet.'));
         }
         $choices = self::choices(self::lastCheck()['versions'] ?? []);
-        $version ??= $choices['upgrades'][0] ?? throw new RuntimeException(__('This install already runs the newest ServerOS.'));
+        $version ??= $choices['upgrades'][0] ?? throw new RuntimeException(__('This install already runs the newest Bastion.'));
         if ($version === $choices['rollback']) {
             if (! $confirmRollback) {
                 throw new RuntimeException(__('Confirm the rollback first.'));
@@ -281,7 +281,7 @@ final class PanelUpdates
                 continue;
             }
         }
-        Activity::system($workspace, 'panel.updated', 'ServerOS', meta: ['from' => $update->from_version, 'to' => $running, 'machines' => $sent]);
+        Activity::system($workspace, 'panel.updated', 'Bastion', meta: ['from' => $update->from_version, 'to' => $running, 'machines' => $sent]);
 
         return $sent;
     }
@@ -295,7 +295,7 @@ final class PanelUpdates
     private static function recordFailure(PanelUpdate $update, ?string $error): void
     {
         if ($update->workspace_id !== null) {
-            Activity::system($update->workspace_id, 'panel.update_failed', 'ServerOS', meta: ['version' => $update->version, 'error' => $error]);
+            Activity::system($update->workspace_id, 'panel.update_failed', 'Bastion', meta: ['version' => $update->version, 'error' => $error]);
         }
     }
 
@@ -372,7 +372,7 @@ final class PanelUpdates
         }
         try {
             $response = Http::timeout(10)->connectTimeout(5)->acceptJson()
-                ->withUserAgent('ServerOS/'.self::current())
+                ->withUserAgent('Bastion/'.self::current())
                 ->get($feed);
         } catch (ConnectionException) {
             return false;

@@ -145,7 +145,7 @@ final class SlackBlocks
             ]);
         }
         if (is_string($p['url'] ?? null) && $p['url'] !== '') {
-            $buttons[] = self::link((string) ($p['open'] ?? 'Open in ServerOS'), (string) $p['url']);
+            $buttons[] = self::link((string) ($p['open'] ?? 'Open in Bastion'), (string) $p['url']);
         }
         if ($buttons !== []) {
             $blocks[] = ['type' => 'actions', 'block_id' => 'serveros-'.$post, 'elements' => array_slice($buttons, 0, 5)];

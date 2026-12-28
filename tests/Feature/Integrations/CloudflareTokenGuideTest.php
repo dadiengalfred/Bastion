@@ -23,7 +23,7 @@ test('the create-token link holds exactly the permissions of the base set, a nam
 
     expect($link['origin'])->toBe('https://dash.cloudflare.com/profile/api-tokens')
         ->and(array_keys($link['query']))->toBe(['permissionGroupKeys', 'accountId', 'zoneId', 'name'])
-        ->and($link['query']['name'])->toBe('ServerOS')
+        ->and($link['query']['name'])->toBe('Bastion')
         ->and($link['query']['accountId'])->toBe('*')
         ->and($link['query']['zoneId'])->toBe('all')
         ->and($link['keys'])->toBe([
@@ -38,7 +38,7 @@ test('the link is encoded the way Cloudflare documents it, and is never the acco
     $url = Guide::link([Guide::SERVERLESS]);
 
     expect($url)->toContain('permissionGroupKeys=%5B%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D')
-        ->and($url)->toContain('&accountId=%2A&zoneId=all&name=ServerOS')
+        ->and($url)->toContain('&accountId=%2A&zoneId=all&name=Bastion')
         ->and($url)->not->toContain('to=')
         ->and($url)->not->toContain(':account')
         ->and($url)->not->toContain(' ');
@@ -64,7 +64,7 @@ test('serverless apps add the Workers permissions to the link, and load balancer
 });
 
 test('serverless apps keep Workers Routes in the link, the prompt and the list to follow by hand, because custom domains need it', function () {
-    // The wrangler config ServerOS writes only sets workers_dev, but CloudflareWorkers adds and removes
+    // The wrangler config Bastion writes only sets workers_dev, but CloudflareWorkers adds and removes
     // custom domains through accounts/{id}/workers/domains, and Cloudflare's docs say that needs
     // Zone > Workers Routes > Write on each zone (workers/authorization/workers/#routes-and-custom-domains).
     $permission = collect(Guide::permissions())->firstWhere('key', 'workers_routes');
@@ -178,7 +178,7 @@ test('the link starts the form on all zones, and the dialog says so and where to
             ->and($variant['hint'])->toContain('set to all')
             ->and($variant['hint'])->toContain('all zones')
             ->and($variant['hint'])->toContain('Under Policies, set the scope')
-            ->and($variant['hint'])->toContain('only the zones ServerOS may change')
+            ->and($variant['hint'])->toContain('only the zones Bastion may change')
             ->and($variant['hint'])->not->toContain('—');
 
         // With an account permission the form also starts on all accounts.
@@ -199,9 +199,9 @@ test('the prompt asks for the right token and holds nothing private', function (
     $prompt = Guide::prompt([Guide::LOAD_BALANCERS, Guide::SERVERLESS]);
 
     expect($prompt)->toContain('user API token')
-        ->and($prompt)->toContain('“ServerOS”')
+        ->and($prompt)->toContain('“Bastion”')
         ->and($prompt)->toContain('exactly these permissions')
-        ->and($prompt)->toContain('Limit it to the zones ServerOS may change')
+        ->and($prompt)->toContain('Limit it to the zones Bastion may change')
         ->and($prompt)->toContain('show me the plan and wait for my OK')
         ->and($prompt)->toContain('Show the token only to me')
         ->and($prompt)->toContain('Don’t ask me to paste an existing key or token into this chat')
@@ -216,7 +216,7 @@ test('with an extra the link asks for an account permission, so the prompt says 
         ->and(Guide::needsAccount([Guide::LOAD_BALANCERS]))->toBeTrue()
         ->and(Guide::needsAccount([Guide::SERVERLESS]))->toBeTrue();
 
-    expect(Guide::prompt([]))->toContain('Limit it to the zones ServerOS may change. Ask me which zones if you don’t know.')
+    expect(Guide::prompt([]))->toContain('Limit it to the zones Bastion may change. Ask me which zones if you don’t know.')
         ->and(Guide::prompt([]))->not->toContain('account they are in')
         ->and(Guide::prompt([Guide::SERVERLESS]))->toContain('and to the account they are in. Ask me which zones and which account if you don’t know.')
         ->and(Guide::prompt([Guide::LOAD_BALANCERS]))->toContain('and to the account they are in');

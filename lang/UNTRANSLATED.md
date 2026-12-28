@@ -97,10 +97,10 @@ resources/js/pages/workspace/settings/StatusPage.vue
 
 - `resources/js/components/AuthDivider.vue:2` — the default `label = 'or'` is the divider between sign-in options.
 - `resources/js/components/ui/dialog/DialogContent.vue:49` — `<span class="sr-only">Close</span>` is the dialog close button's accessible name.
-- `resources/js/layouts/AdminLayout.vue:186,190,261` — `ServerOS`, `Admin`, `Category` are literal labels.
+- `resources/js/layouts/AdminLayout.vue:186,190,261` — `Bastion`, `Admin`, `Category` are literal labels.
 - `app/Http/Controllers/GitHubConnectionController.php:45` — `->with('status', 'Connect GitHub from a workspace…')`.
 - `app/Http/Controllers/GitHubAppSetupController.php:129` — `->with('status', 'That GitHub App setup link has expired…')`.
-- `app/Http/Controllers/AppDeployController.php:257` — `abort(404, 'This app wasn’t deployed by ServerOS.')`.
+- `app/Http/Controllers/AppDeployController.php:257` — `abort(404, 'This app wasn’t deployed by Bastion.')`.
 - `app/Support/Backups/BackupDestinations.php:56` — `withMessages(['endpoint' => 'Use the storage endpoint\'s host…'])`.
 
 ## 3. Notes for a pull request
@@ -114,7 +114,7 @@ resources/js/pages/workspace/settings/StatusPage.vue
 These helpers return English units (`min`, `s`, `h`, `d`, `ago`) with a template literal instead of `trans()`, so the unit stays English in every language when the value lands in a translated sentence. Sizes (`GB`, `MB`, `KB`, `TB`) and `ms` are left alone: they are the same in Korean.
 
 - `resources/js/components/monitors/monitors.ts:61` — `every()` returns `1 min` / `30 s`.
-    - `resources/js/pages/workspace/Monitors.vue:563` — the empty state reads "ServerOS가 1 min마다 확인하고…".
+    - `resources/js/pages/workspace/Monitors.vue:563` — the empty state reads "Bastion가 1 min마다 확인하고…".
     - `resources/js/pages/workspace/Monitors.vue:995` — `$t('every :value')` reads "1 min마다".
     - `resources/js/components/monitors/MonitorDialog.vue:282` — shown as is.
 - `resources/js/components/monitors/monitors.ts:75` — `ms()` returns `1.2 s` once it is over 1000 ms.

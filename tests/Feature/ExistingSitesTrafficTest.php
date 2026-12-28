@@ -174,7 +174,7 @@ test('machines whose daemon doesn’t count web server sites say so on the tab a
         ->assertInertia(fn ($page) => $page->where('siteTraffic.role', 'server')
             ->where('siteTraffic.server', 'nginx')
             ->where('siteTraffic.blocked', null)
-            ->where('siteTraffic.update', 'Update the ServerOS daemon on web-1 to v0.1.1-pre.47 or later to count this service’s traffic.')
+            ->where('siteTraffic.update', 'Update the Bastion daemon on web-1 to v0.1.1-pre.47 or later to count this service’s traffic.')
             ->where('siteTraffic.sites', []));
     $this->actingAs($workspace->owner)->getJson($base."/machines/{$machine->id}/sites/nginx.shop.example.com/traffic")->assertNotFound();
     expect(TrafficSwitch::props($machine)['existing'])->toBeNull();
@@ -199,7 +199,7 @@ test('the machine’s traffic table lists the apps and the web server’s sites 
         ->json('sites');
 
     expect(array_column($sites, 'site'))->toBe(['shop', 'nginx.api.example.com', 'nginx.log.access.log-1a2b3c', 'apache.legacy.example.com', 'nginx.shop.example.com'])
-        ->and($sites[0])->toMatchArray(['kind' => 'app', 'name' => 'shop', 'server' => 'ServerOS', 'names' => ['shop.acme.io'], 'requests' => 900, 'url' => "/machines/{$machine->id}/services/app:shop/traffic"])
+        ->and($sites[0])->toMatchArray(['kind' => 'app', 'name' => 'shop', 'server' => 'Bastion', 'names' => ['shop.acme.io'], 'requests' => 900, 'url' => "/machines/{$machine->id}/services/app:shop/traffic"])
         ->and($sites[1])->toMatchArray(['kind' => 'existing', 'server' => 'nginx', 'requests' => 200, 'errors' => 10, 'timed' => true, 'url' => "/machines/{$machine->id}/services/systemd:nginx.service/traffic?site=nginx.api.example.com"])
         ->and($sites[3]['url'])->toBe("/machines/{$machine->id}/services/systemd:apache2.service/traffic?site=apache.legacy.example.com");
 });
@@ -219,7 +219,7 @@ test('response times for a site are asked for first, then added, by someone who 
         ->and($job->command['job'])->toBe(['type' => 'traffic_timing', 'site' => 'nginx.shop.example.com', 'apply' => false])
         ->and(Activity::query()->where('action', 'machine.traffic_timing')->count())->toBe(0);
 
-    $lines = ['# Added by ServerOS: a copy of this site’s access log with response times.', 'access_log /var/log/serveros-traffic/existing/nginx.shop.example.com.log serveros_timed;'];
+    $lines = ['# Added by Bastion: a copy of this site’s access log with response times.', 'access_log /var/log/serveros-traffic/existing/nginx.shop.example.com.log serveros_timed;'];
     sendEnvelopesForJob($machine, $jobId, 'succeeded', ['site' => 'nginx.shop.example.com', 'applied' => false, 'changes' => [['file' => '/etc/nginx/sites-enabled/shop', 'new' => false, 'at' => 'server block 1 (shop.example.com), before its closing line', 'lines' => $lines]], 'check' => 'nginx -t', 'reload' => 'nginx -s reload']);
     $this->actingAs($viewer)->getJson("{$url}/{$jobId}")
         ->assertOk()

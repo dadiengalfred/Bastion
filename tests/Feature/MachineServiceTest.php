@@ -355,7 +355,7 @@ test('any container can show its docker inspect, adopted or not, once the daemon
         ->assertInertia(fn (Assert $page) => $page->where('inspect', null));
 });
 
-test('removing a container ServerOS only found adopts it first, then removes it once that’s done', function () {
+test('removing a container Bastion only found adopts it first, then removes it once that’s done', function () {
     [$workspace, $machine, $url] = serviceMachine();
     $inventory = $machine->inventory;
     $inventory['services'][] = ['key' => 'docker:1a2b3c4d5e6f', 'name' => 'old-app', 'kind' => 'app', 'manager' => 'docker',

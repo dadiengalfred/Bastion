@@ -3397,7 +3397,7 @@ html.dark {
 }
 
 /*
- * The new dashboard in serveros.com's colours: the site's ink and white, its blue (#4455d9) for the
+ * The new dashboard in serveros.com's colours: the site's ink and white, its blue (#f05a28) for the
  * main buttons, and greys with a little of the ink's violet in them. Set on <html> so menus and
  * dialogs, which render outside the page, get them too. A workspace's own theme still wins: it's
  * added last, at the same weight.
@@ -3446,19 +3446,19 @@ html.dark {
     --dash-tree: #d6d6de;
     --dash-underline: #14131e;
 
-    --dash-blue: #4455d9;
-    --dash-blue-from: #5163e0;
-    --dash-blue-to: #4455d9;
-    --dash-blue-hover-from: #5a6be4;
-    --dash-blue-hover-to: #4a5bdc;
+    --dash-blue: #f05a28;
+    --dash-blue-from: #f26a3a;
+    --dash-blue-to: #f05a28;
+    --dash-blue-hover-from: #f4794d;
+    --dash-blue-hover-to: #e9521f;
     --dash-shadow-panel:
         0 1px 2px rgb(20 19 30 / 0.05), 0 2px 8px rgb(20 19 30 / 0.04);
     --dash-ground-hover: rgb(20 19 30 / 0.045);
 
-    --ds-primary-bg: #4455d9;
-    --ds-primary-bg-hover: #3646c9;
-    --ds-primary-border: rgb(68 85 217 / 0.6);
-    --ds-primary-border-hover: #5566e3;
+    --ds-primary-bg: #f05a28;
+    --ds-primary-bg-hover: #d4461a;
+    --ds-primary-border: rgb(240 90 40 / 0.6);
+    --ds-primary-border-hover: #f3703f;
     --ds-frame: #f7f7fa;
     --ds-panel: #ffffff;
     --ds-card: #ffffff;
@@ -3484,9 +3484,9 @@ html.dark {
     --ds-text-subtle: #9a99a5;
     --ds-inverse: #14131e;
     --ds-code: #f7f7fa;
-    --ds-ring: #4455d9;
-    --ds-blue: #4455d9;
-    --ds-blue-strong: #3646c9;
+    --ds-ring: #f05a28;
+    --ds-blue: #f05a28;
+    --ds-blue-strong: #d4461a;
     --ds-blue-bg: #eef0ff;
     --ds-blue-border: #c9cff8;
     --ds-panel-ring: #e2e2ea;
@@ -3539,9 +3539,9 @@ html.dark {
     --dash-tree: #34333d;
     --dash-underline: #ededed;
 
-    --dash-blue: #5566e3;
-    --dash-blue-from: #5566e3;
-    --dash-blue-to: #4455d9;
+    --dash-blue: #f3703f;
+    --dash-blue-from: #f3703f;
+    --dash-blue-to: #f05a28;
     --dash-blue-hover-from: #6070ea;
     --dash-blue-hover-to: #4e5fe0;
     --dash-button-from: #24232c;
@@ -3551,8 +3551,8 @@ html.dark {
     --dash-shadow-panel: 0 0 2px rgb(0 0 0 / 0.5), 0 1px 4px rgb(0 0 0 / 0.45);
     --dash-ground-hover: rgb(255 255 255 / 0.045);
 
-    --ds-primary-bg: #4455d9;
-    --ds-primary-bg-hover: #5566e3;
+    --ds-primary-bg: #f05a28;
+    --ds-primary-bg-hover: #f3703f;
     --ds-primary-border: rgb(85 102 227 / 0.6);
     --ds-primary-border-hover: #7684ee;
     --ds-frame: #1a1920;
@@ -3582,7 +3582,7 @@ html.dark {
     --ds-code: #111017;
     --ds-inverse-text: #16151c;
     --ds-ring: #6a78f0;
-    --ds-blue: #8c98ff;
+    --ds-blue: #ff9a73;
     --ds-blue-strong: #aab3ff;
     --ds-blue-bg: #191b3a;
     --ds-blue-border: #2c3270;
@@ -4126,8 +4126,8 @@ html.dark {
 .au {
     --au-ground: #14131e;
     --au-sunk: #0f0e18;
-    --au-royal: #4455d9;
-    --au-royal-hover: #5566e3;
+    --au-royal: #f05a28;
+    --au-royal-hover: #f3703f;
     --au-ink: #edeef0;
     --au-soft: #b4b6c0;
     --au-muted: #8b8e98;

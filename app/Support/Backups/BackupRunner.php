@@ -200,8 +200,8 @@ class BackupRunner
         $managed = array_filter($machine->inventory['services'] ?? [], fn ($s) => is_array($s) && ($s['details']['managed'] ?? null) === 'true');
 
         return $managed === []
-            ? 'Nothing on it is managed by ServerOS yet. Deploy or adopt a service first.'
-            : 'Nothing ServerOS manages on it has data to back up. Deploy or adopt an app or database first.';
+            ? 'Nothing on it is managed by Bastion yet. Deploy or adopt a service first.'
+            : 'Nothing Bastion manages on it has data to back up. Deploy or adopt an app or database first.';
     }
 
     /**

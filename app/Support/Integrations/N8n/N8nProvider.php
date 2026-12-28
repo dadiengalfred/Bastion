@@ -14,9 +14,9 @@ use App\Support\Integrations\Provider;
 use Carbon\CarbonImmutable;
 
 /**
- * n8n, on n8n Cloud or self-hosted. ServerOS starts its workflows from a
+ * n8n, on n8n Cloud or self-hosted. Bastion starts its workflows from a
  * workflow step (N8nStep) and makes a starter workflow there that calls the
- * ServerOS API (N8nStarter).
+ * Bastion API (N8nStarter).
  */
 final class N8nProvider extends Provider implements HasAccountPage
 {
@@ -102,13 +102,13 @@ final class N8nProvider extends Provider implements HasAccountPage
     {
         $users = N8nWorkflows::users($integration->workspace, $integration);
         $out = [match (count($users)) {
-            0 => self::t('No ServerOS workflow starts one of its workflows yet. Add a Run an n8n workflow step to one.'),
+            0 => self::t('No Bastion workflow starts one of its workflows yet. Add a Run an n8n workflow step to one.'),
             1 => self::t(':name starts an n8n workflow here.', ['name' => $users[0]['name']]),
-            default => self::t(':count ServerOS workflows start n8n workflows here.', ['count' => count($users)]),
+            default => self::t(':count Bastion workflows start n8n workflows here.', ['count' => count($users)]),
         }];
         $starter = N8nStarter::of($integration);
         if ($starter !== null) {
-            $out[] = self::t('ServerOS made the starter workflow :name here :when, with a read-only API key.', [
+            $out[] = self::t('Bastion made the starter workflow :name here :when, with a read-only API key.', [
                 'name' => $starter['name'],
                 'when' => CarbonImmutable::parse($starter['at'])->diffForHumans(),
             ]);
@@ -127,7 +127,7 @@ final class N8nProvider extends Provider implements HasAccountPage
                 : self::t(':count workflows can’t start their n8n steps any more.', ['count' => count($users)]);
         }
         if (N8nStarter::key($integration) !== null) {
-            $out[] = self::t('The API key ServerOS made for the starter workflow is revoked, so n8n can’t call ServerOS with it.');
+            $out[] = self::t('The API key Bastion made for the starter workflow is revoked, so n8n can’t call Bastion with it.');
         }
 
         return $out;
@@ -142,7 +142,7 @@ final class N8nProvider extends Provider implements HasAccountPage
         }
         $key->revoke();
 
-        return self::t('Disconnected :name and revoked the API key ServerOS made for n8n.', ['name' => $integration->label]);
+        return self::t('Disconnected :name and revoked the API key Bastion made for n8n.', ['name' => $integration->label]);
     }
 
     public function accountPage(Integration $integration): array

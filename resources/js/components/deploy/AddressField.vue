@@ -111,7 +111,7 @@ const proxyOptions = computed<SelectMenuOption<Proxy>[]>(() => [
                   value: 'none' as Proxy,
                   label: trans('None'),
                   hint: trans(
-                      'A proxy you run yourself, or a Cloudflare Tunnel. ServerOS won’t install or start one.',
+                      'A proxy you run yourself, or a Cloudflare Tunnel. Bastion won’t install or start one.',
                   ),
               },
           ]
@@ -265,7 +265,7 @@ function chooseMode(next: AddressMode): void {
                 {{
                     chosenProxy === 'none'
                         ? $t(
-                              'The name points at this machine. ServerOS won’t serve it. Point your tunnel or proxy at the app’s port.',
+                              'The name points at this machine. Bastion won’t serve it. Point your tunnel or proxy at the app’s port.',
                           )
                         : $t(
                               'Works as soon as it’s deployed, with HTTPS. Swap in your own domain any time.',
@@ -481,7 +481,7 @@ function chooseMode(next: AddressMode): void {
                 <p v-if="chosenProxy === 'none'" :class="hint">
                     {{
                         $t(
-                            'ServerOS won’t install or start a reverse proxy, or stop the one already on this machine. Point your tunnel or proxy at the app’s port.',
+                            'Bastion won’t install or start a reverse proxy, or stop the one already on this machine. Point your tunnel or proxy at the app’s port.',
                         )
                     }}
                 </p>

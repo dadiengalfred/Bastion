@@ -22,7 +22,7 @@ defineOptions({
     inheritAttrs: false,
     layout: {
         title: trans('Connect an AI app'),
-        description: trans('An app wants to work in ServerOS for you.'),
+        description: trans('An app wants to work in Bastion for you.'),
     },
 });
 
@@ -191,7 +191,7 @@ function decide(decision: 'approve' | 'deny'): void {
                 {{
                     ' ' +
                     $t(
-                        'ServerOS can’t verify this app. Only continue if you started this from an app you trust.',
+                        'Bastion can’t verify this app. Only continue if you started this from an app you trust.',
                     ) +
                     ' '
                 }}

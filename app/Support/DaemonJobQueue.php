@@ -109,7 +109,7 @@ class DaemonJobQueue
         }
 
         if ($machine->uid === null || $machine->disconnected_at !== null || $machine->last_seen_at === null || $machine->last_seen_at->lt(now()->subSeconds(60))) {
-            return [':machine is offline, so it can’t take work right now. Check the machine is on and the ServerOS daemon is running.', ['machine' => $machine->name]];
+            return [':machine is offline, so it can’t take work right now. Check the machine is on and the Bastion daemon is running.', ['machine' => $machine->name]];
         }
 
         return null;
@@ -118,7 +118,7 @@ class DaemonJobQueue
     /** @param  array<string, mixed>  $job */
     public static function needsPlan(Machine $machine, string $kind, array $job = []): ?string
     {
-        // A package's own machine is paid for by the package (agent time on ServerOS's machines).
+        // A package's own machine is paid for by the package (agent time on Bastion's machines).
         if (! in_array($kind, self::NEEDS_PLAN, true) || $machine->hosted_by !== null || $machine->workspace->isActive()) {
             return null;
         }
@@ -709,11 +709,11 @@ class DaemonJobQueue
     {
         $since = config('daemon.deploy_secrets_since');
         if (! is_string($since) || $since === '' || ! self::versionKnown($machine)) {
-            return __('This machine’s daemon, or the gateway between it and ServerOS, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.');
+            return __('This machine’s daemon, or the gateway between it and Bastion, is too old to fetch secrets from OpenBao. Update whichever is older, then deploy again.');
         }
 
         return self::atLeast($machine, $since)
-            ? __('This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and ServerOS is older and leaves that out. Update the gateway, then deploy again.')
+            ? __('This machine’s daemon can fetch secrets from OpenBao, but the gateway between it and Bastion is older and leaves that out. Update the gateway, then deploy again.')
             : __('This machine’s daemon can’t fetch secrets from OpenBao yet. Update it, then deploy again.');
     }
 
@@ -804,10 +804,10 @@ class DaemonJobQueue
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
     private const array FIELD_FEATURES = [
-        'read_only_volumes' => ['daemon.read_only_volumes_since', 'Read-only volumes aren’t available yet: no ServerOS daemon release has them.', ':machine’s daemon can’t mount a volume read-only yet. It updates itself, or run “sudo serverosd update” on the server.'],
-        'shared_storage' => ['daemon.shared_storage_since', 'Copies on shared storage aren’t available yet: no ServerOS daemon release has them.', ':machine’s daemon can’t run copies on shared storage yet. It updates itself, or run “sudo serverosd update” on the server.'],
-        'coordinated_rollout' => ['daemon.coordinated_rollout_since', 'Staging a release on every machine first isn’t available yet: no ServerOS daemon release has it.', ':machine’s daemon can’t take a staged release back yet. It updates itself, or run “sudo serverosd update” on the server.'],
-        'multi_entry' => ['daemon.multi_entry_since', 'Serving an app from other machines isn’t available yet: no ServerOS daemon release has it.', ':machine’s daemon can’t serve another machine’s app yet. It updates itself, or run “sudo serverosd update” on the server.'],
+        'read_only_volumes' => ['daemon.read_only_volumes_since', 'Read-only volumes aren’t available yet: no Bastion daemon release has them.', ':machine’s daemon can’t mount a volume read-only yet. It updates itself, or run “sudo serverosd update” on the server.'],
+        'shared_storage' => ['daemon.shared_storage_since', 'Copies on shared storage aren’t available yet: no Bastion daemon release has them.', ':machine’s daemon can’t run copies on shared storage yet. It updates itself, or run “sudo serverosd update” on the server.'],
+        'coordinated_rollout' => ['daemon.coordinated_rollout_since', 'Staging a release on every machine first isn’t available yet: no Bastion daemon release has it.', ':machine’s daemon can’t take a staged release back yet. It updates itself, or run “sudo serverosd update” on the server.'],
+        'multi_entry' => ['daemon.multi_entry_since', 'Serving an app from other machines isn’t available yet: no Bastion daemon release has it.', ':machine’s daemon can’t serve another machine’s app yet. It updates itself, or run “sudo serverosd update” on the server.'],
     ];
 
     /**

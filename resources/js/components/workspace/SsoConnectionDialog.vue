@@ -319,7 +319,7 @@ const toggles = computed<
         key: 'allow_idp_initiated',
         label: trans('Allow sign-in from the IdP’s app list'),
         hint: trans(
-            'Off, sign-ins have to start from ServerOS, which is safer.',
+            'Off, sign-ins have to start from Bastion, which is safer.',
         ),
     },
 ]);
@@ -406,7 +406,7 @@ const textarea =
                                 {{
                                     type === 'saml'
                                         ? $t(
-                                              'SAML works with almost every identity provider, can send groups, and encrypts each sign-in to ServerOS.',
+                                              'SAML works with almost every identity provider, can send groups, and encrypts each sign-in to Bastion.',
                                           )
                                         : $t(
                                               'OpenID Connect is quicker to set up where your provider has it.',
@@ -716,10 +716,10 @@ const textarea =
                                 {{
                                     connection.idpLogout
                                         ? $t(
-                                              'Logging out of ServerOS logs out at your provider too.',
+                                              'Logging out of Bastion logs out at your provider too.',
                                           )
                                         : $t(
-                                              'Your provider doesn’t list a logout endpoint, so logging out of ServerOS only logs out of ServerOS.',
+                                              'Your provider doesn’t list a logout endpoint, so logging out of Bastion only logs out of Bastion.',
                                           )
                                 }}
                             </p>
@@ -778,7 +778,7 @@ const textarea =
                                                   'Saving reads the entity ID, sign-in and logout URLs and certificates from it.',
                                               )
                                             : $t(
-                                                  'Saving reads the entity ID, sign-in and logout URLs and certificates from it, and ServerOS reads it again each day for new certificates.',
+                                                  'Saving reads the entity ID, sign-in and logout URLs and certificates from it, and Bastion reads it again each day for new certificates.',
                                               )
                                     }}
                                 </p>
@@ -917,7 +917,7 @@ const textarea =
                                 <p :class="hint">
                                     {{
                                         $t(
-                                            'With one, logging out of ServerOS logs out at your IdP too, with a signed request. Logouts your IdP sends to the SLS URL end people’s ServerOS sessions.',
+                                            'With one, logging out of Bastion logs out at your IdP too, with a signed request. Logouts your IdP sends to the SLS URL end people’s Bastion sessions.',
                                         )
                                     }}
                                 </p>
@@ -1007,7 +1007,7 @@ const textarea =
                                 <p class="-mt-2" :class="hint">
                                     {{
                                         $t(
-                                            'Left empty, ServerOS looks for the usual names, Entra’s included.',
+                                            'Left empty, Bastion looks for the usual names, Entra’s included.',
                                         )
                                     }}
                                 </p>

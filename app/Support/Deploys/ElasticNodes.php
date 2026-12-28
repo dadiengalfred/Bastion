@@ -667,7 +667,7 @@ final class ElasticNodes
             }
 
             if ($row->created_at !== null && $row->created_at->lt(now()->subMinutes(self::PROVISION_TIMEOUT_MINUTES))) {
-                $this->scheduleCleanup($row, $entry, $app, $actor, __('Timed out waiting for the cloud server to join ServerOS.'));
+                $this->scheduleCleanup($row, $entry, $app, $actor, __('Timed out waiting for the cloud server to join Bastion.'));
             }
         }
 

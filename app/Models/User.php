@@ -42,7 +42,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $appearance
  * @property int $appearance_version
  * @property bool $blur_ips
- * @property CarbonImmutable|null $marketing_emails_at when they said yes to ServerOS's emails about updates and offers
+ * @property CarbonImmutable|null $marketing_emails_at when they said yes to Bastion's emails about updates and offers
  * @property CarbonImmutable|null $mcp_terms_accepted_at
  * @property CarbonImmutable|null $trial_used_at
  * @property bool $is_admin

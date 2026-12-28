@@ -25,7 +25,7 @@ final class SendTestAlert extends Tool
 
     public function description(): string
     {
-        return 'Posts a test message (“Test from ServerOS: alerts for … will arrive here.”) to a webhook or a Telegram chat, to check alerts will arrive. channel webhook (the default) tries the webhook given, or the workspace’s saved one when left out. channel telegram tries telegram_chat and telegram_token, each falling back to the saved one when left out. It posts to the person’s real channel, so do it when they ask. Returns ok, or what went wrong (not https, can’t be reached from the panel, the status it answered, Telegram turning down the token or the chat). Nothing is saved: update_alert_settings does that.';
+        return 'Posts a test message (“Test from Bastion: alerts for … will arrive here.”) to a webhook or a Telegram chat, to check alerts will arrive. channel webhook (the default) tries the webhook given, or the workspace’s saved one when left out. channel telegram tries telegram_chat and telegram_token, each falling back to the saved one when left out. It posts to the person’s real channel, so do it when they ask. Returns ok, or what went wrong (not https, can’t be reached from the panel, the status it answered, Telegram turning down the token or the chat). Nothing is saved: update_alert_settings does that.';
     }
 
     public function inputSchema(): array

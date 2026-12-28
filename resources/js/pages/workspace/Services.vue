@@ -699,7 +699,7 @@ async function stackAction(
     const managed = stackServices(row).filter(isManaged);
     if (!managed.length) {
         toast.error(
-            trans('Adopt these services first so ServerOS can control them.'),
+            trans('Adopt these services first so Bastion can control them.'),
         );
 
         return;
@@ -735,7 +735,7 @@ async function removeStack(): Promise<void> {
 
     const services = stackServices(row);
     const created = services.filter((s) => s.origin === 'created');
-    // Removing one container ServerOS made takes its whole Compose project.
+    // Removing one container Bastion made takes its whole Compose project.
     const targets = [
         ...created.slice(0, 1),
         ...services.filter((s) => s.origin !== 'created'),
@@ -1489,7 +1489,7 @@ onBeforeUnmount(() => {
                     <TickBox v-model="stackDataSure" class="mt-0.5" />
                     <span>{{
                         $t(
-                            'ServerOS didn’t create these. Delete their Docker volumes anyway.',
+                            'Bastion didn’t create these. Delete their Docker volumes anyway.',
                         )
                     }}</span>
                 </label>

@@ -183,7 +183,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
         />
         <span :class="hint">{{
             $t(
-                'The adopted service that serves the app, like PHP-FPM. ServerOS only releases into folders it already looks after.',
+                'The adopted service that serves the app, like PHP-FPM. Bastion only releases into folders it already looks after.',
             )
         }}</span>
     </label>
@@ -306,7 +306,7 @@ const hint = 'text-[12px]/4 text-(--wf-faint)';
                       'In order, in the new release’s folder, before it goes live. If one fails, the live app is never touched.',
                   )
                 : $t(
-                      'In order, after the checkout. If one fails, ServerOS checks out the last commit again and runs the ones marked On rollback.',
+                      'In order, after the checkout. If one fails, Bastion checks out the last commit again and runs the ones marked On rollback.',
                   )
         }}</span>
     </div>

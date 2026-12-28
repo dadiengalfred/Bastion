@@ -649,7 +649,7 @@ class WorkflowEngine
 
         [$command, $env] = WorkflowText::shell((string) $rules['command'], $run);
         if ($env !== [] && ! DaemonJobQueue::canExecEnv($machine)) {
-            return ['state' => 'failed', 'message' => "Update the ServerOS daemon on {$machine->name} to use placeholders in commands."];
+            return ['state' => 'failed', 'message' => "Update the Bastion daemon on {$machine->name} to use placeholders in commands."];
         }
         $text = WorkflowText::render((string) $rules['command'], $run);
 
@@ -676,7 +676,7 @@ class WorkflowEngine
         if (! str_starts_with($key, 'docker:')) {
             return ['state' => 'failed', 'message' => 'Agents run inside containers; '.$service['name'].' isn’t one.'];
         }
-        // On a package's own machine (ServerOS's) the agent runs nothing of
+        // On a package's own machine (Bastion's) the agent runs nothing of
         // theirs, so it isn't the reason for two-factor that their own
         // machines are.
         if ($machine->hosted_by === null && ! $user->hasEnabledTwoFactorAuthentication()) {
@@ -845,7 +845,7 @@ class WorkflowEngine
         [$owner, $name] = AgentSpec::repository($run, $rules) ?? throw new RuntimeException('The repository the trigger gave isn’t owner/name on GitHub.');
         $github = app(GitHubApp::class);
         $token = $github->writeTokenFor($workflow->workspace, $owner, $name)
-            ?? throw new RuntimeException("ServerOS’s GitHub App can’t write to {$owner}/{$name}. Let it write to the repository, then run this again.");
+            ?? throw new RuntimeException("Bastion’s GitHub App can’t write to {$owner}/{$name}. Let it write to the repository, then run this again.");
 
         return $github->openPullRequest($token, $owner, $name, $changes['base'], AgentSpec::branch($run, $rules), AgentSpec::pullRequestBranch($run, $nodeId),
             $changes['files'], AgentSpec::commitMessage($run, $rules, $outcome), AgentSpec::title($run, $rules), AgentSpec::pullRequestBody($run, $rules, $outcome, (array) ($run->steps[$nodeId]['shots'] ?? [])));
@@ -988,7 +988,7 @@ class WorkflowEngine
         $start = hrtime(true);
         try {
             $request = Http::timeout(15)
-                ->withHeaders(['User-Agent' => 'ServerOS-Workflows/1.0'])
+                ->withHeaders(['User-Agent' => 'Bastion-Workflows/1.0'])
                 ->withOptions(['allow_redirects' => false, 'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ip}"]]]);
             if (is_string($payload)) {
                 $request = $request->withBody($payload, json_validate($payload) ? 'application/json' : 'text/plain');
@@ -1286,7 +1286,7 @@ class WorkflowEngine
             return [$key, null, "That service isn’t on {$machine->name} any more."];
         }
         if (($service['details']['managed'] ?? null) !== 'true') {
-            return [$key, $service, "{$service['name']} isn’t managed by ServerOS yet; adopt it first."];
+            return [$key, $service, "{$service['name']} isn’t managed by Bastion yet; adopt it first."];
         }
 
         return [$key, $service, null];

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the ServerOS panel in Docker on Linux. See docker/dev/README.md.
+# Run the Bastion panel in Docker on Linux. See docker/dev/README.md.
 #
 #   docker/dev/dev.sh setup        first time: .env, dependencies, database
 #   docker/dev/dev.sh up           start the panel, Vite, queue and scheduler

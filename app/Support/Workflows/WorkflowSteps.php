@@ -261,8 +261,8 @@ final class WorkflowSteps
         return match (true) {
             $machine === null => 'Choose the machine the app runs on.',
             ($rules['service'] ?? '') === '' => 'Choose the service the app runs under, like PHP-FPM.',
-            ! $managed((string) $rules['service']) => 'That service isn’t managed by ServerOS; adopt it first.',
-            collect([...ReleaseSpec::list($rules['reload'] ?? ''), ...ReleaseSpec::list($rules['restart'] ?? '')])->contains(fn (string $key) => ! $managed($key)) => 'A service to reload or restart isn’t managed by ServerOS; adopt it first.',
+            ! $managed((string) $rules['service']) => 'That service isn’t managed by Bastion; adopt it first.',
+            collect([...ReleaseSpec::list($rules['reload'] ?? ''), ...ReleaseSpec::list($rules['restart'] ?? '')])->contains(fn (string $key) => ! $managed($key)) => 'A service to reload or restart isn’t managed by Bastion; adopt it first.',
             ! in_array($rules['mode'] ?? 'in_place', ReleaseSpec::MODES, true) => 'Choose how releases go live.',
             ReleaseSpec::atomic($rules) && collect([...ReleaseSpec::list($rules['shared'] ?? ''), ...ReleaseSpec::list($rules['trim'] ?? '')])->contains(fn (string $path) => ! ReleaseSpec::validInside($path)) => 'Shared and trimmed paths are inside the app, like storage or .env.',
             ! ReleaseSpec::validPath((string) ($rules['path'] ?? '')) => 'Enter the app’s folder, like /var/www/app.',

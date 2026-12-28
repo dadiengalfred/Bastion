@@ -34,7 +34,7 @@ const focusRing =
                     >
                         {{
                             ' ' +
-                            $t('The latest from the ServerOS changelog.') +
+                            $t('The latest from the Bastion changelog.') +
                             ' '
                         }}
                     </DialogDescription>

@@ -129,7 +129,7 @@ final class AppEdits
 
     /**
      * The settings' values a spec holds that are the person's own, not the
-     * ones ServerOS adds as it deploys (PORT, and HOST for Railpack).
+     * ones Bastion adds as it deploys (PORT, and HOST for Railpack).
      *
      * @param  array<string, mixed>  $spec
      * @return array<string, string>

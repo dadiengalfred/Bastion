@@ -66,7 +66,7 @@ final class GetWorkspace extends Tool
                 'scopes' => $context->scopes(),
                 'canMakeChanges' => $context->allows(Scopes::WRITE),
                 'canRunCommands' => $context->allows(Scopes::COMMANDS),
-                'experimental' => 'MCP in ServerOS is experimental. Confirm destructive actions with the person before taking them.',
+                'experimental' => 'MCP in Bastion is experimental. Confirm destructive actions with the person before taking them.',
             ],
             'counts' => [
                 'machines' => $machines->count(),

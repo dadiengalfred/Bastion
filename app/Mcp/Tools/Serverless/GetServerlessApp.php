@@ -29,7 +29,7 @@ final class GetServerlessApp extends Tool
 
     public function description(): string
     {
-        return 'One serverless app: what list_serverless_apps says, plus its build settings, its last 20 deploys (number, state: queued, building, activating, succeeded, failed or cancelled; trigger: manual, push or rollback; commit, message, the provider’s version, error, whether it’s live and whether it can be rolled back to), its custom domains with their state and the DNS records still to add, and what ServerOS made at the provider (Worker, Lambda function, S3 bucket, CloudFront distribution). Settings are listed by name only.';
+        return 'One serverless app: what list_serverless_apps says, plus its build settings, its last 20 deploys (number, state: queued, building, activating, succeeded, failed or cancelled; trigger: manual, push or rollback; commit, message, the provider’s version, error, whether it’s live and whether it can be rolled back to), its custom domains with their state and the DNS records still to add, and what Bastion made at the provider (Worker, Lambda function, S3 bucket, CloudFront distribution). Settings are listed by name only.';
     }
 
     public function inputSchema(): array

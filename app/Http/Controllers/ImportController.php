@@ -25,7 +25,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Moving another platform's projects into ServerOS, starting with reading
+ * Moving another platform's projects into Bastion, starting with reading
  * them: a Dokploy or Coolify install through its API, or a project Dokploy
  * exported. Reading takes a workspace admin, since it brings in every app's
  * secrets.
@@ -150,7 +150,7 @@ class ImportController extends Controller
 
         if ($import->source === 'api') {
             $url = ($import->platform === Platform::COOLIFY ? CoolifyApi::normalise($import->label) : DokployApi::normalise($import->label))
-                ?? throw ValidationException::withMessages(['import' => __('ServerOS can’t read that address again. Import it again from the Projects page.')]);
+                ?? throw ValidationException::withMessages(['import' => __('Bastion can’t read that address again. Import it again from the Projects page.')]);
             $credentials = ['url' => $url, 'key' => trim((string) $data['api_key'])];
         } else {
             /** @var UploadedFile $file */
@@ -229,11 +229,11 @@ class ImportController extends Controller
     {
         $this->owned($workspace, $import);
         Gate::authorize('manageSettings', $workspace);
-        // Its items are what lets go of the old container a copy adopted: deleted, it would stay ServerOS's.
+        // Its items are what lets go of the old container a copy adopted: deleted, it would stay Bastion's.
         // Without its machine, there's nothing left to let go of.
         if ($import->items()->where(fn ($q) => $q->whereIn('data_state', DokployData::BUSY)
             ->when($import->machine_id !== null, fn ($q) => $q->orWhereNotNull('data_adopted')))->exists()) {
-            throw ValidationException::withMessages(['import' => __('Wait until its data has copied and ServerOS has let go of :platform’s database containers, then discard it.', ['platform' => Platform::name($import->platform)])]);
+            throw ValidationException::withMessages(['import' => __('Wait until its data has copied and Bastion has let go of :platform’s database containers, then discard it.', ['platform' => Platform::name($import->platform)])]);
         }
 
         $import->delete();

@@ -7,7 +7,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 /**
- * A stand-in for Slack: the Web API methods ServerOS calls (oauth.v2.access,
+ * A stand-in for Slack: the Web API methods Bastion calls (oauth.v2.access,
  * auth.test, conversations.list, chat.postMessage, chat.update, users.info)
  * and the response_url webhooks. It keeps messages by channel and ts,
  * records every call and can fail the next call to a method.

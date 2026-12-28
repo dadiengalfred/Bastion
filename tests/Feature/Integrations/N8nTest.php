@@ -138,7 +138,7 @@ test('connecting n8n lists its workflows with the API key, keeps the key encrypt
     });
     expect($deferred['account']['workflows'])->toHaveCount(2)
         ->and($deferred['account']['workflows'][0])->toMatchArray(['name' => 'Deploy alerts', 'active' => true, 'problem' => null, 'webhook' => ['node' => 'Webhook', 'method' => 'POST', 'answers' => false]])
-        ->and($deferred['account']['workflows'][1]['problem'])->toBe('It doesn’t start with a Webhook trigger. Add one in n8n to start it from ServerOS.')
+        ->and($deferred['account']['workflows'][1]['problem'])->toBe('It doesn’t start with a Webhook trigger. Add one in n8n to start it from Bastion.')
         ->and($deferred['account']['api']['baseUrl'])->toBe('https://panel.example.com/api/v1')
         ->and($deferred['account']['api']['examples'])->toHaveCount(2)
         ->and(json_decode($deferred['account']['api']['examples'][0]['json'], true)['nodes'][0])->toMatchArray([
@@ -187,7 +187,7 @@ test('a key n8n turns down is never saved, and only people who manage machines c
     expect(Integration::query()->count())->toBe(0);
 });
 
-test('the webhook ServerOS calls is read from the workflow’s nodes, as n8n builds its production URL', function () {
+test('the webhook Bastion calls is read from the workflow’s nodes, as n8n builds its production URL', function () {
     $instance = 'https://acme.app.n8n.cloud';
     $hook = fn (array $parameters, array $node = []) => N8nWorkflows::webhook([
         'name' => 'Webhook', 'type' => 'n8n-nodes-base.webhook', 'webhookId' => 'abc-123', 'parameters' => $parameters, ...$node,
@@ -198,8 +198,8 @@ test('the webhook ServerOS calls is read from the workflow’s nodes, as n8n bui
         ->and($hook(['httpMethod' => ['GET', 'PATCH', 'POST'], 'path' => 'x', 'responseMode' => 'lastNode']))->toMatchArray(['method' => 'POST', 'answers' => true])
         ->and($hook(['httpMethod' => 'PUT', 'path' => 'x', 'responseMode' => 'responseNode']))->toMatchArray(['method' => 'PUT', 'answers' => true])
         ->and($hook(['path' => 'x'])['problem'])->toBe('Its webhook only takes GET. Set its HTTP Method to POST.')
-        ->and($hook(['httpMethod' => 'POST', 'path' => 'orders/:id']))->toMatchArray(['url' => null, 'problem' => 'Its webhook path has a route parameter in it. Use a fixed path to start it from ServerOS.'])
-        ->and($hook(['httpMethod' => 'POST', 'path' => 'x', 'authentication' => 'headerAuth'])['problem'])->toBe('Its webhook asks for a login, which ServerOS can’t send. Set its Authentication to None and keep the long random path n8n made.')
+        ->and($hook(['httpMethod' => 'POST', 'path' => 'orders/:id']))->toMatchArray(['url' => null, 'problem' => 'Its webhook path has a route parameter in it. Use a fixed path to start it from Bastion.'])
+        ->and($hook(['httpMethod' => 'POST', 'path' => 'x', 'authentication' => 'headerAuth'])['problem'])->toBe('Its webhook asks for a login, which Bastion can’t send. Set its Authentication to None and keep the long random path n8n made.')
         ->and(N8nWorkflows::webhook(['name' => 'My Hook', 'parameters' => ['httpMethod' => 'POST', 'path' => 'go']], 'wf1', $instance)['url'])->toBe($instance.'/webhook/wf1/my%20hook/go');
 
     $disabled = N8nWorkflows::describe(['id' => 'wf2', 'name' => 'Off', 'nodes' => [['name' => 'Webhook', 'type' => 'n8n-nodes-base.webhook', 'disabled' => true, 'parameters' => ['httpMethod' => 'POST', 'path' => 'x']]]], $instance);
@@ -325,7 +325,7 @@ test('a callback with an error fails the step, and one that never comes runs out
         ->and($second->steps['n']['message'])->toBe('Long job didn’t call back within 5 minutes.');
 });
 
-test('an n8n workflow that’s off fails the step with what to do, and can be turned on from ServerOS', function () {
+test('an n8n workflow that’s off fails the step with what to do, and can be turned on from Bastion', function () {
     $n8n = FakeN8n::install();
     $n8n->legacyActivate = false;
     $id = $n8n->workflow('Deploy alerts', active: false);
@@ -397,38 +397,38 @@ test('the starter workflow gets its own read-only key, kept in n8n as a credenti
         ->and(McpToken::hash(substr($credential['data']['value'], 7)))->toBe($key->token_hash);
 
     $made = $n8n->bodyOf('POST', 'workflows');
-    expect($made['name'])->toBe('ServerOS: list machines')
+    expect($made['name'])->toBe('Bastion: list machines')
         ->and($made)->not->toHaveKey('active')
         ->and(collect($made['nodes'])->pluck('type')->all())->toBe(['n8n-nodes-base.manualTrigger', 'n8n-nodes-base.httpRequest', 'n8n-nodes-base.stickyNote'])
         ->and($made['nodes'][1]['parameters']['url'])->toBe('https://panel.example.com/api/v1/machines')
-        ->and($made['nodes'][1]['credentials'])->toBe(['httpHeaderAuth' => ['id' => $credential['id'], 'name' => 'ServerOS API ('.$workspace->name.')']])
-        ->and($made['connections']['Start']['main'][0][0]['node'])->toBe('List ServerOS machines')
+        ->and($made['nodes'][1]['credentials'])->toBe(['httpHeaderAuth' => ['id' => $credential['id'], 'name' => 'Bastion API ('.$workspace->name.')']])
+        ->and($made['connections']['Start']['main'][0][0]['node'])->toBe('List Bastion machines')
         ->and($made['settings'])->toBe(['executionOrder' => 'v1']);
 
     $secret = substr($credential['data']['value'], 7);
     $account->refresh();
-    expect($account->setting('starter'))->toMatchArray(['name' => 'ServerOS: list machines', 'credential' => $credential['id'], 'key' => $key->id])
+    expect($account->setting('starter'))->toMatchArray(['name' => 'Bastion: list machines', 'credential' => $credential['id'], 'key' => $key->id])
         ->and(json_encode($account->settings))->not->toContain($secret)
-        ->and(Activity::query()->where('action', 'integration.n8n_starter')->sole()->subject)->toBe('ServerOS: list machines');
+        ->and(Activity::query()->where('action', 'integration.n8n_starter')->sole()->subject)->toBe('Bastion: list machines');
 
     $this->getJson('/api/v1/machines', ['Authorization' => 'Bearer '.$secret])->assertOk();
 
     $page = $this->actingAs($workspace->owner)->get($workspace->url('/integrations/'.$account->id));
     $deferred = null;
     $page->assertInertia(function (Assert $p) use (&$deferred) {
-        $p->where('dependents.0', 'The API key ServerOS made for the starter workflow is revoked, so n8n can’t call ServerOS with it.')
+        $p->where('dependents.0', 'The API key Bastion made for the starter workflow is revoked, so n8n can’t call Bastion with it.')
             ->loadDeferredProps(function (Assert $reload) use (&$deferred) {
                 $deferred = $reload->toArray()['props'];
             });
     });
-    expect($deferred['account']['starter'])->toMatchArray(['name' => 'ServerOS: list machines', 'href' => 'https://acme.app.n8n.cloud/workflow/'.$account->setting('starter')['workflow'], 'credential' => true])
+    expect($deferred['account']['starter'])->toMatchArray(['name' => 'Bastion: list machines', 'href' => 'https://acme.app.n8n.cloud/workflow/'.$account->setting('starter')['workflow'], 'credential' => true])
         ->and(json_encode($deferred))->not->toContain($secret);
 
     $this->actingAs($workspace->owner)->delete($workspace->url('/integrations/'.$account->id), ['confirm' => $account->label])->assertRedirect();
     expect($key->refresh()->revoked_at)->not->toBeNull();
 });
 
-test('an n8n key that can’t make credentials still gets the starter workflow, without a ServerOS key', function () {
+test('an n8n key that can’t make credentials still gets the starter workflow, without a Bastion key', function () {
     $n8n = FakeN8n::install();
     $n8n->canMakeCredentials = false;
     $workspace = Workspace::factory()->onPlan(Plan::Pro)->create();

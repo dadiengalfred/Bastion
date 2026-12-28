@@ -13,15 +13,15 @@ use Throwable;
  */
 class PanelReleases
 {
-    public const REPO = 'serveroshq/panel';
+    public const REPO = 'dadiengalfred/Bastion';
 
     /**
      * The script from main, like the self-hosting docs: it stays able to
      * install every published image, and --version pins the one to run.
      */
-    public const SCRIPT = 'https://raw.githubusercontent.com/serveroshq/panel/main/docker/self-hosted/install.sh';
+    public const SCRIPT = 'https://raw.githubusercontent.com/dadiengalfred/Bastion/main/scripts/bastion/install.sh';
 
-    public const IMAGE = 'ghcr.io/serveroshq/panel';
+    public const IMAGE = 'localhost/bastion-panel';
 
     /** @return array{version: string, tag: string, published_at: string|null, url: string, notes: string}|null */
     public function latest(): ?array
@@ -31,7 +31,7 @@ class PanelReleases
             try {
                 $response = Http::timeout(5)
                     ->acceptJson()
-                    ->withHeaders(['User-Agent' => 'ServerOS install MCP'])
+                    ->withHeaders(['User-Agent' => 'Bastion install MCP'])
                     ->get('https://api.github.com/repos/'.self::REPO.'/releases/latest');
             } catch (Throwable) {
                 return false;

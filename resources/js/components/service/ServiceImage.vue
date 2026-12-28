@@ -305,7 +305,7 @@ const key =
                     <p class="text-[12px]/4 text-fg-muted">
                         {{
                             $t(
-                                'In Docker Hub, open :repository, go to Webhooks, name it ServerOS and paste this address. Docker Hub’s API can’t add it for you. Anyone with the address can start a redeploy, so keep it private.',
+                                'In Docker Hub, open :repository, go to Webhooks, name it Bastion and paste this address. Docker Hub’s API can’t add it for you. Anyone with the address can start a redeploy, so keep it private.',
                                 { repository: current.repository },
                             )
                         }}

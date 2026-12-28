@@ -41,7 +41,7 @@ function lastSentDeploy(): array
     return json_decode($request->body(), true)['command']['job'];
 }
 
-test('a repository with nothing ServerOS knows builds with Railpack, with a working address and a forgiving health check', function () {
+test('a repository with nothing Bastion knows builds with Railpack, with a working address and a forgiving health check', function () {
     [$workspace, $machine, $url] = buildMachine();
 
     $this->actingAs($workspace->owner)->postJson($url, [

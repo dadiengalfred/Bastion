@@ -313,8 +313,8 @@ class DaemonGatewayController extends Controller
                     $lines = is_array($payload['log'] ?? null) ? array_values(array_filter($payload['log'], 'is_string')) : [];
                     if ($late) {
                         $lines[] = $state === 'cancelled'
-                            ? 'The machine cancelled it after ServerOS stopped waiting.'
-                            : 'The machine finished it after ServerOS stopped waiting: this is how it went.';
+                            ? 'The machine cancelled it after Bastion stopped waiting.'
+                            : 'The machine finished it after Bastion stopped waiting: this is how it went.';
                     }
                     if ($job->kind === 'database_query' && $lines !== []) {
                         // The database's rows, and the query itself: kept encrypted until read.

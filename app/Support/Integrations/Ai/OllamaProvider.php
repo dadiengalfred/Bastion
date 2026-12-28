@@ -27,7 +27,7 @@ final class OllamaProvider extends AiModelProvider
                 label: self::t('Address'),
                 secret: false,
                 help: Edition::selfHosted()
-                    ? self::t('Where Ollama listens, like http://10.0.0.5:11434. A private address needs MONITORS_ALLOW_PRIVATE=true on this ServerOS.')
+                    ? self::t('Where Ollama listens, like http://10.0.0.5:11434. A private address needs MONITORS_ALLOW_PRIVATE=true on this Bastion.')
                     : self::t('Where Ollama listens, over https, like https://ollama.example.com. Put it behind a proxy that asks for a token.'),
                 placeholder: Edition::selfHosted() ? 'http://10.0.0.5:11434' : 'https://ollama.example.com',
                 rules: ['required', 'string', 'max:255'],

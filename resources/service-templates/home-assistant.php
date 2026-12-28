@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
     environment:
       TZ: ${TIMEZONE}
-    # On first boot, start from a config that trusts the ServerOS proxy.
+    # On first boot, start from a config that trusts the Bastion proxy.
     entrypoint:
       - sh
       - -c

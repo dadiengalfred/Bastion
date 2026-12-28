@@ -29,7 +29,7 @@ final class ExternalLoadBalancerDriver extends LoadBalancerDriver
 
     public function description(): string
     {
-        return self::t('Use your own load balancer or DNS. ServerOS lists each machine’s address, weight, health path and ready-to-copy configs.');
+        return self::t('Use your own load balancer or DNS. Bastion lists each machine’s address, weight, health path and ready-to-copy configs.');
     }
 
     public function needsMultiEntry(): bool
